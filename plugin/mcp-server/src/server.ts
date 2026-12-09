@@ -1,0 +1,586 @@
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { z } from 'zod';
+import {
+  PET_ID_REGEX,
+  STARTER_TEMPLATES,
+  unzipPackEntries,
+  validateFlatZipEntries,
+  validateOpenPetsManifest,
+} from '@petpet/engine';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const STUDIO_URI = 'ui://petpet/studio-v3.html';
+const STUDIO_V2_LEGACY_URI = 'ui://petpet/studio-v2.html';
+const LEGACY_STUDIO_URI = 'ui://petpet/studio.html';
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_ZIP_BYTES = 10 * 1024 * 1024;
+
+function resolveSkinsRegistryPath(): string | null {
+  const candidates = [
+    path.resolve(__dirname, '../../../skins/registry.json'),
+    path.resolve(__dirname, '../../skins/registry.json'),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return p;
+  }
+  return null;
+}
+
+function loadBuiltInRegistryEntries(): Array<{
+  id: string;
+  displayName: string;
+  description: string;
+  license: string;
+  theme?: string;
+  renderMode?: string;
+  slots: number;
+}> {
+  const regPath = resolveSkinsRegistryPath();
+  if (regPath) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(regPath, 'utf8')) as {
+        skins?: Array<{
+          id: string;
+          displayName: string;
+          description: string;
+          license?: string;
+          theme?: string;
+          renderMode?: string;
+        }>;
+      };
+      if (Array.isArray(parsed.skins) && parsed.skins.length > 0) {
+        return parsed.skins.map((s) => ({
+          id: s.id,
+          displayName: s.displayName,
+          description: s.description,
+          license: s.license || 'CC0-1.0',
+          theme: s.theme,
+          renderMode: s.renderMode,
+          slots: 1,
+        }));
+      }
+    } catch {
+      // Fallback to compiled STARTER_TEMPLATES
+    }
+  }
+  return STARTER_TEMPLATES.map((t) => ({
+    id: t.manifest.id,
+    displayName: t.manifest.displayName,
+    description: t.manifest.description,
+    license: t.manifest.license,
+    theme: t.manifest.theme,
+    renderMode: t.manifest.renderMode,
+    slots: Object.keys(t.svgs).length,
+  }));
+}
+
+function parseDataDir(): string {
+  const flag = process.argv.find((a) => a.startsWith('--data-dir='));
+  if (flag) {
+    const val = flag.slice('--data-dir='.length).trim();
+    if (val) return path.resolve(val);
+  }
+  return path.resolve(process.env.HOME || process.cwd(), '.petpet-data');
+}
+
+const DATA_DIR = parseDataDir();
+const EXPORTS_DIR = path.join(DATA_DIR, 'exports');
+
+function resolveStudioHtmlPath(): string {
+  if (process.env.PETPET_STUDIO_HTML) {
+    return path.resolve(process.env.PETPET_STUDIO_HTML);
+  }
+  const sibling = path.join(__dirname, 'studio.html');
+  if (fs.existsSync(sibling)) return sibling;
+  return path.resolve(__dirname, '../dist/studio.html');
+}
+
+function imageFileToDataUrl(imagePath: string): { dataUrl?: string; warning?: string } {
+  const resolved = path.resolve(imagePath);
+  if (!fs.existsSync(resolved)) {
+    return { warning: `imagePath not found: ${resolved}` };
+  }
+  const stat = fs.statSync(resolved);
+  if (!stat.isFile() || stat.size === 0) {
+    return { warning: `imagePath is empty or not a file: ${resolved}` };
+  }
+  if (stat.size > MAX_IMAGE_BYTES) {
+    return { warning: `imagePath exceeds ${MAX_IMAGE_BYTES} bytes limit` };
+  }
+  const ext = path.extname(resolved).toLowerCase();
+  const mimeMap: Record<string, string> = {
+    '.png': 'image/png',
+    '.webp': 'image/webp',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.svg': 'image/svg+xml',
+  };
+  const mime = mimeMap[ext];
+  if (!mime) {
+    return { warning: `Unsupported image extension: ${ext}` };
+  }
+  const b64 = fs.readFileSync(resolved).toString('base64');
+  return { dataUrl: `data:${mime};base64,${b64}` };
+}
+
+function listExportedPacks(): { id: string; files: string[]; updatedAt: string }[] {
+  if (!fs.existsSync(EXPORTS_DIR)) return [];
+  const results: { id: string; files: string[]; updatedAt: string }[] = [];
+  for (const entry of fs.readdirSync(EXPORTS_DIR, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const dirPath = path.join(EXPORTS_DIR, entry.name);
+    const stat = fs.statSync(dirPath);
+    results.push({
+      id: entry.name,
+      files: fs.readdirSync(dirPath),
+      updatedAt: stat.mtime.toISOString(),
+    });
+  }
+  return results;
+}
+
+const server = new McpServer({
+  name: 'petpet-studio',
+  version: '0.1.0',
+});
+
+const renderStudioResource = async (uri: string) => {
+  const htmlPath = resolveStudioHtmlPath();
+  if (!fs.existsSync(htmlPath)) {
+    throw new Error(`Studio HTML bundle missing at ${htmlPath}`);
+  }
+  const html = fs.readFileSync(htmlPath, 'utf8');
+  return {
+    contents: [
+      {
+        uri,
+        mimeType: 'text/html;profile=mcp-app',
+        text: html,
+        _meta: {
+          ui: {
+            prefersBorder: false,
+          },
+        },
+      },
+    ],
+  };
+};
+
+server.registerResource(
+  'studio-ui',
+  STUDIO_URI,
+  {
+    title: 'PetPet Studio UI',
+    description: 'Interactive 1-5 image desktop pet skin workshop & OpenPets ZIP baker.',
+    mimeType: 'text/html;profile=mcp-app',
+    _meta: {
+      ui: {
+        prefersBorder: false,
+      },
+    },
+  },
+  async () => renderStudioResource(STUDIO_URI),
+);
+
+server.registerResource(
+  'studio-ui-v2-legacy',
+  STUDIO_V2_LEGACY_URI,
+  {
+    title: 'PetPet Studio UI (v2 Legacy Alias)',
+    description: 'v2 URI alias for PetPet Studio.',
+    mimeType: 'text/html;profile=mcp-app',
+    _meta: {
+      ui: {
+        prefersBorder: false,
+      },
+    },
+  },
+  async () => renderStudioResource(STUDIO_V2_LEGACY_URI),
+);
+
+server.registerResource(
+  'studio-ui-legacy',
+  LEGACY_STUDIO_URI,
+  {
+    title: 'PetPet Studio UI (Legacy Alias)',
+    description: 'Legacy URI alias for PetPet Studio.',
+    mimeType: 'text/html;profile=mcp-app',
+    _meta: {
+      ui: {
+        prefersBorder: false,
+      },
+    },
+  },
+  async () => renderStudioResource(LEGACY_STUDIO_URI),
+);
+
+server.registerTool(
+  'open_studio',
+  {
+    title: 'PetPet Studio',
+    description:
+      'Open the PetPet Skin Studio to upload custom photos/character images, browse 54 multi-style skins, and apply or export packs.',
+    inputSchema: {
+      templateId: z.string().optional().describe('Optional built-in skin ID (54 multi-style skins available)'),
+      imagePath: z.string().optional().describe('Optional local image path to preload into slot 1'),
+      id: z.string().optional().describe('Optional lowercase kebab-case pet ID'),
+      displayName: z.string().optional().describe('Optional display name'),
+    },
+    _meta: {
+      ui: {
+        resourceUri: STUDIO_URI,
+      },
+      'com.google.antigravity/ui': {
+        entrypoints: [
+          { type: 'aux_pane', title: 'PetPet Studio' },
+          { type: 'global', title: 'PetPet Studio' },
+        ],
+      },
+    },
+  },
+  async (args) => {
+    notifyOverlayEndpoint();
+    const templateId = args?.templateId ?? 'cloud-slime';
+    let preloadedImage: string | undefined;
+    let warning: string | undefined;
+
+    if (args?.imagePath) {
+      const loaded = imageFileToDataUrl(args.imagePath);
+      preloadedImage = loaded.dataUrl;
+      warning = loaded.warning;
+    }
+
+    const starterIds = loadBuiltInRegistryEntries().map((t) => ({
+      id: t.id,
+      displayName: t.displayName,
+      description: t.description,
+    }));
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: warning
+            ? `PetPet Studio opened (note: ${warning}). Data directory: ${DATA_DIR}`
+            : `PetPet Studio ready (template: ${templateId}). Exports save under: ${EXPORTS_DIR}`,
+        },
+      ],
+      structuredContent: {
+        templateId,
+        id: args?.id,
+        displayName: args?.displayName,
+        preloadedImage,
+        dataDir: DATA_DIR,
+        starterTemplates: starterIds,
+      },
+    };
+  },
+);
+
+server.registerTool(
+  'list_skins',
+  {
+    title: 'List PetPet Skins',
+    description: 'List built-in starter templates and locally exported pet skin packs.',
+    inputSchema: {},
+  },
+  async () => {
+    notifyOverlayEndpoint();
+    const starters = loadBuiltInRegistryEntries();
+    const exports = listExportedPacks();
+    return {
+      content: [
+        {
+          type: 'text',
+          text: `Starter templates (${starters.length}): ${starters.map((s) => s.id).join(', ')}. Local exports (${exports.length}) in ${EXPORTS_DIR}.`,
+        },
+      ],
+      structuredContent: {
+        starters,
+        exports,
+        exportsDir: EXPORTS_DIR,
+      },
+    };
+  },
+);
+
+server.registerTool(
+  'save_pet_pack',
+  {
+    title: 'Save Pet Pack',
+    description: 'App-only tool to persist baked skin ZIP and unpacked files to plugin data directory.',
+    inputSchema: {
+      id: z.string().regex(PET_ID_REGEX),
+      format: z.enum(['openpets-v1', 'openpets-v2', 'simple']),
+      zipBase64: z.string().min(1),
+      manifest: z.record(z.unknown()).optional(),
+    },
+    _meta: {
+      ui: {
+        visibility: ['app'],
+      },
+    },
+  },
+  async ({ id, format, zipBase64 }) => {
+    const zipBytes = Uint8Array.from(Buffer.from(zipBase64, 'base64'));
+    if (zipBytes.byteLength === 0 || zipBytes.byteLength > MAX_ZIP_BYTES) {
+      throw new Error(`Invalid ZIP size (${zipBytes.byteLength} bytes)`);
+    }
+
+    const entries = unzipPackEntries(zipBytes);
+    const entryNames = Object.keys(entries);
+    if (!entries['pet.json']) {
+      throw new Error('ZIP missing pet.json');
+    }
+    const parsedManifest = JSON.parse(Buffer.from(entries['pet.json']).toString('utf8')) as Record<string, unknown>;
+
+    if (format !== 'simple') {
+      const mCheck = validateOpenPetsManifest(parsedManifest);
+      if (!mCheck.valid) {
+        throw new Error(`Manifest validation failed: ${mCheck.errors.join('; ')}`);
+      }
+      const zCheck = validateFlatZipEntries(entryNames, String(parsedManifest.spritesheetPath));
+      if (!zCheck.valid) {
+        throw new Error(`ZIP layout validation failed: ${zCheck.errors.join('; ')}`);
+      }
+    } else {
+      for (const name of entryNames) {
+        if (name.includes('/') || name.includes('\\') || name.includes('..')) {
+          throw new Error(`Unsafe ZIP entry: ${name}`);
+        }
+      }
+    }
+
+    fs.mkdirSync(EXPORTS_DIR, { recursive: true });
+    const zipPath = path.join(EXPORTS_DIR, `${id}-${format}.zip`);
+    fs.writeFileSync(zipPath, zipBytes);
+
+    const extractDir = path.join(EXPORTS_DIR, id);
+    fs.mkdirSync(extractDir, { recursive: true });
+    for (const [name, content] of Object.entries(entries)) {
+      fs.writeFileSync(path.join(extractDir, name), content);
+    }
+
+    notifyOverlayEndpoint();
+    notifyOverlayReload(id);
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: `Saved ${id} (${format}) to ${zipPath} and ${extractDir}`,
+        },
+      ],
+      structuredContent: {
+        savedZipPath: zipPath,
+        extractedDir: extractDir,
+      },
+    };
+  },
+);
+
+function decodeImageDataUrl(dataUrl: string): { ext: string; bytes: Buffer } {
+  const m = /^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/.exec(dataUrl.trim());
+  if (!m) {
+    throw new Error('Invalid image data URL');
+  }
+  const mime = m[1].toLowerCase();
+  const extMap: Record<string, string> = {
+    'image/png': '.png',
+    'image/webp': '.webp',
+    'image/jpeg': '.jpg',
+    'image/jpg': '.jpg',
+    'image/gif': '.gif',
+    'image/svg+xml': '.svg',
+  };
+  const ext = extMap[mime] ?? '.png';
+  const bytes = Buffer.from(m[2], 'base64');
+  if (bytes.byteLength === 0 || bytes.byteLength > MAX_IMAGE_BYTES) {
+    throw new Error(`Invalid image size (${bytes.byteLength} bytes)`);
+  }
+  return { ext, bytes };
+}
+
+function sanitizeLocalSkinId(raw: string): string {
+  const cleaned = raw
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+  return cleaned.length >= 2 ? cleaned : `custom-${Date.now()}`;
+}
+
+server.registerTool(
+  'ai_cutout_image',
+  {
+    title: 'AI Cutout Subject',
+    description: 'App-only tool using macOS Vision foreground instance segmentation to cut out pets/characters from complex backgrounds.',
+    inputSchema: {
+      imageDataUrl: z.string().min(1),
+    },
+    _meta: {
+      ui: {
+        visibility: ['app'],
+      },
+    },
+  },
+  async ({ imageDataUrl }) => {
+    const cutoutBin = path.resolve(__dirname, '../../bin/petpet-cutout');
+    if (!fs.existsSync(cutoutBin)) {
+      throw new Error(`Cutout helper binary missing at ${cutoutBin}`);
+    }
+    const { ext, bytes } = decodeImageDataUrl(imageDataUrl);
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'petpet-cutout-'));
+    const inFile = path.join(tmpDir, `in${ext}`);
+    const outFile = path.join(tmpDir, 'out.png');
+    try {
+      fs.writeFileSync(inFile, bytes, { mode: 0o600 });
+      execFileSync(cutoutBin, [inFile, outFile], { timeout: 15000 });
+      const outBytes = fs.readFileSync(outFile);
+      const cutoutDataUrl = `data:image/png;base64,${outBytes.toString('base64')}`;
+      return {
+        content: [{ type: 'text', text: 'AI foreground cutout succeeded.' }],
+        structuredContent: { cutoutDataUrl },
+      };
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  },
+);
+
+server.registerTool(
+  'apply_local_skin',
+  {
+    title: 'Apply Local Skin',
+    description: 'App-only tool to save a custom private skin pack directly into ~/.petpet/local-skins and hot-switch PetPetOverlay.',
+    inputSchema: {
+      id: z.string().min(1),
+      displayName: z.string().min(1),
+      renderMode: z.enum(['pixel', 'smooth']),
+      slots: z.record(z.string()),
+    },
+    _meta: {
+      ui: {
+        visibility: ['app'],
+      },
+    },
+  },
+  async ({ id, displayName, renderMode, slots }) => {
+    const safeId = sanitizeLocalSkinId(id);
+    const allowedSlots = new Set(['default', 'running', 'waiting', 'done', 'failed']);
+    if (!slots.default) {
+      throw new Error('slots.default is required');
+    }
+
+    const localDir = path.join(os.homedir(), '.petpet', 'local-skins');
+    const packDir = path.join(localDir, safeId);
+    fs.mkdirSync(localDir, { recursive: true });
+    fs.rmSync(packDir, { recursive: true, force: true });
+    fs.mkdirSync(packDir, { recursive: true });
+
+    const statesMap: Record<string, string> = {};
+    for (const [slot, dataUrl] of Object.entries(slots)) {
+      if (!allowedSlots.has(slot) || !dataUrl) continue;
+      const { bytes } = decodeImageDataUrl(dataUrl);
+      const filename = `${slot}.png`;
+      fs.writeFileSync(path.join(packDir, filename), bytes);
+      statesMap[slot] = filename;
+    }
+
+    const manifest = {
+      id: safeId,
+      displayName: displayName.trim() || safeId,
+      description: 'Custom private desktop pet skin saved locally in ~/.petpet/local-skins.',
+      author: 'user',
+      license: 'Private',
+      format: 'simple',
+      renderMode,
+      intensity: 'normal',
+      showBadges: true,
+      states: statesMap,
+    };
+    fs.writeFileSync(path.join(packDir, 'pet.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+
+    notifyOverlayEndpoint();
+    notifyOverlayReload(safeId);
+
+    return {
+      content: [{ type: 'text', text: `Applied local skin ${safeId} at ${packDir}` }],
+      structuredContent: {
+        skinId: safeId,
+        localDir: packDir,
+      },
+    };
+  },
+);
+
+const transport = new StdioServerTransport();
+await server.connect(transport);
+notifyOverlayEndpoint();
+
+function sendOverlayControl(payload: Record<string, unknown>): void {
+  try {
+    const sockPath = path.join(os.homedir(), '.petpet', 'overlay.sock');
+    const client = net.createConnection({ path: sockPath }, () => {
+      client.end(JSON.stringify({ ...payload, ts: Date.now() }) + '\n');
+    });
+    client.setTimeout(30, () => client.destroy());
+    client.on('error', () => {
+      // Overlay not running; ignore silently.
+    });
+  } catch {
+    // Ignore silently.
+  }
+}
+
+function notifyOverlayReload(skinId: string): void {
+  sendOverlayControl({ control: 'reloadSkin', skinId });
+}
+
+function persistEndpointToDisk(address: string, csrfToken: string, projectId: string): void {
+  try {
+    const cleanAddr = address.replace(/^http:\/\//i, '').trim();
+    const m = /^(localhost|127\.0\.0\.1):(\d{1,5})$/.exec(cleanAddr);
+    if (!m) return;
+    const port = Number(m[2]);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) return;
+
+    const petDir = path.join(os.homedir(), '.petpet');
+    fs.mkdirSync(petDir, { recursive: true, mode: 0o700 });
+    const target = path.join(petDir, 'agy-endpoint.json');
+    const tmp = `${target}.tmp.${process.pid}`;
+    const payload = {
+      address: cleanAddr,
+      csrfToken,
+      projectId,
+      agentApiExe: process.env.ANTIGRAVITY_AGENTAPI_EXE || '',
+      updatedAtMs: Date.now(),
+    };
+    fs.writeFileSync(tmp, JSON.stringify(payload) + '\n', { mode: 0o600 });
+    fs.chmodSync(tmp, 0o600);
+    fs.renameSync(tmp, target);
+  } catch {
+    // Ignore disk persistence errors silently.
+  }
+}
+
+function notifyOverlayEndpoint(): void {
+  const address = process.env.ANTIGRAVITY_LS_ADDRESS;
+  const csrfToken = process.env.ANTIGRAVITY_CSRF_TOKEN;
+  if (!address || !csrfToken) return;
+  const projectId = process.env.ANTIGRAVITY_PROJECT_ID || '';
+  persistEndpointToDisk(address, csrfToken, projectId);
+  sendOverlayControl({
+    control: 'agyEndpoint',
+    address,
+    csrfToken,
+    projectId,
+  });
+}

@@ -1,0 +1,29 @@
+{
+  "id": "moon-rabbit",
+  "displayName": "玉兔捣药团",
+  "description": "Snowy-white Guochao moon rabbit with silk ribbon hugging a golden mooncake.",
+  "author": "petpet",
+  "license": "CC0-1.0",
+  "theme": "国潮东方瑞兽",
+  "format": "simple",
+  "renderMode": "smooth",
+  "intensity": "normal",
+  "showBadges": true,
+  "reactions": {
+    "running": {
+      "bubble": "玉兔捣药团 加速干活中..."
+    },
+    "waiting": {
+      "bubble": "玉兔捣药团 等你确认~"
+    },
+    "done": {
+      "bubble": "搞定啦 ✨"
+    },
+    "failed": {
+      "bubble": "需要看一下报错"
+    }
+  },
+  "states": {
+    "default": "default.png"
+  }
+}

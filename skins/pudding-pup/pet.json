@@ -1,0 +1,29 @@
+{
+  "id": "pudding-pup",
+  "displayName": "焦糖布丁犬",
+  "description": "Wobbly caramel custard pudding sculpted into a floppy-eared puppy.",
+  "author": "petpet",
+  "license": "CC0-1.0",
+  "theme": "元气甜品拟人",
+  "format": "simple",
+  "renderMode": "smooth",
+  "intensity": "normal",
+  "showBadges": true,
+  "reactions": {
+    "running": {
+      "bubble": "焦糖布丁犬 加速干活中..."
+    },
+    "waiting": {
+      "bubble": "焦糖布丁犬 等你确认~"
+    },
+    "done": {
+      "bubble": "搞定啦 ✨"
+    },
+    "failed": {
+      "bubble": "需要看一下报错"
+    }
+  },
+  "states": {
+    "default": "default.png"
+  }
+}

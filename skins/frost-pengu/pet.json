@@ -1,0 +1,29 @@
+{
+  "id": "frost-pengu",
+  "displayName": "冰晶小企鹅",
+  "description": "16-bit icy-blue arctic baby penguin wrapped in a bright crimson scarf.",
+  "author": "petpet",
+  "license": "CC0-1.0",
+  "theme": "复古街机像素",
+  "format": "simple",
+  "renderMode": "pixel",
+  "intensity": "bouncy",
+  "showBadges": true,
+  "reactions": {
+    "running": {
+      "bubble": "冰晶小企鹅 加速干活中..."
+    },
+    "waiting": {
+      "bubble": "冰晶小企鹅 等你确认~"
+    },
+    "done": {
+      "bubble": "搞定啦 ✨"
+    },
+    "failed": {
+      "bubble": "需要看一下报错"
+    }
+  },
+  "states": {
+    "default": "default.png"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "shiba-coder",
+  "displayName": "柴犬打工人",
+  "description": "Storybook gouache cream Shiba Inu with round glasses and red neckerchief.",
+  "author": "petpet",
+  "license": "CC0-1.0",
+  "theme": "治愈绘本插画",
+  "format": "simple",
+  "renderMode": "smooth",
+  "intensity": "normal",
+  "showBadges": true,
+  "reactions": {
+    "running": {
+      "bubble": "柴犬打工人 加速干活中..."
+    },
+    "waiting": {
+      "bubble": "柴犬打工人 等你确认~"
+    },
+    "done": {
+      "bubble": "搞定啦 ✨"
+    },
+    "failed": {
+      "bubble": "需要看一下报错"
+    }
+  },
+  "states": {
+    "default": "default.png"
+  }
+}

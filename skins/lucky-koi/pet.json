@@ -1,0 +1,29 @@
+{
+  "id": "lucky-koi",
+  "displayName": "锦鲤好运鱼",
+  "description": "Guochao vermilion-and-ivory plump koi fish with flowing golden fins.",
+  "author": "petpet",
+  "license": "CC0-1.0",
+  "theme": "国潮东方瑞兽",
+  "format": "simple",
+  "renderMode": "smooth",
+  "intensity": "normal",
+  "showBadges": true,
+  "reactions": {
+    "running": {
+      "bubble": "锦鲤好运鱼 加速干活中..."
+    },
+    "waiting": {
+      "bubble": "锦鲤好运鱼 等你确认~"
+    },
+    "done": {
+      "bubble": "搞定啦 ✨"
+    },
+    "failed": {
+      "bubble": "需要看一下报错"
+    }
+  },
+  "states": {
+    "default": "default.png"
+  }
+}

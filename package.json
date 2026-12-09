@@ -1,0 +1,34 @@
+{
+  "name": "agy-petpet",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source native 3D & 2.5D macOS desktop pet companion for Antigravity + OpenPets/Codex Pet skin studio.",
+  "license": "MIT",
+  "homepage": "https://github.com/jimmypeng-ai/agy-petpet#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jimmypeng-ai/agy-petpet.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jimmypeng-ai/agy-petpet/issues"
+  },
+  "packageManager": "pnpm@10.20.0",
+  "scripts": {
+    "dev": "pnpm --filter @petpet/studio dev",
+    "test": "pnpm --filter @petpet/engine test",
+    "test:emitter": "node tools/test-emit-cli.mjs",
+    "typecheck": "pnpm --filter @petpet/engine typecheck && pnpm --filter @petpet/studio typecheck && pnpm --filter @petpet/mcp-server typecheck",
+    "build:engine": "pnpm --filter @petpet/engine build",
+    "build:web": "pnpm --filter @petpet/studio build:web",
+    "build:mcp": "pnpm --filter @petpet/studio build:mcp",
+    "build:server": "pnpm --filter @petpet/mcp-server build",
+    "build:overlay": "bash packages/macos-overlay/build.sh",
+    "build:overlay:universal": "bash packages/macos-overlay/build.sh --universal",
+    "build:all": "pnpm build && pnpm build:overlay",
+    "package:release": "bash scripts/package-release.sh",
+    "setup:macos": "bash scripts/install-macos.sh",
+    "start:overlay": "open packages/macos-overlay/dist/PetPetOverlay.app",
+    "build": "pnpm build:engine && pnpm build:web && pnpm build:mcp && pnpm build:server",
+    "validate:skins": "node tools/validate-skins.mjs"
+  }
+}

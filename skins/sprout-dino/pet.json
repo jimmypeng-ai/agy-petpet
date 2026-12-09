@@ -1,0 +1,29 @@
+{
+  "id": "sprout-dino",
+  "displayName": "嫩芽小恐龙",
+  "description": "16-bit mint-green pixel dinosaur topped with a fresh two-leaf sprout.",
+  "author": "petpet",
+  "license": "CC0-1.0",
+  "theme": "元素像素幻兽",
+  "format": "simple",
+  "renderMode": "pixel",
+  "intensity": "bouncy",
+  "showBadges": true,
+  "reactions": {
+    "running": {
+      "bubble": "嫩芽小恐龙 加速干活中..."
+    },
+    "waiting": {
+      "bubble": "嫩芽小恐龙 等你确认~"
+    },
+    "done": {
+      "bubble": "搞定啦 ✨"
+    },
+    "failed": {
+      "bubble": "需要看一下报错"
+    }
+  },
+  "states": {
+    "default": "default.png"
+  }
+}

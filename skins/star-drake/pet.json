@@ -1,0 +1,29 @@
+{
+  "id": "star-drake",
+  "displayName": "星云小幼龙",
+  "description": "16-bit indigo-violet baby dragon with turquoise wings and golden star horn.",
+  "author": "petpet",
+  "license": "CC0-1.0",
+  "theme": "元素像素幻兽",
+  "format": "simple",
+  "renderMode": "pixel",
+  "intensity": "bouncy",
+  "showBadges": true,
+  "reactions": {
+    "running": {
+      "bubble": "星云小幼龙 加速干活中..."
+    },
+    "waiting": {
+      "bubble": "星云小幼龙 等你确认~"
+    },
+    "done": {
+      "bubble": "搞定啦 ✨"
+    },
+    "failed": {
+      "bubble": "需要看一下报错"
+    }
+  },
+  "states": {
+    "default": "default.png"
+  }
+}

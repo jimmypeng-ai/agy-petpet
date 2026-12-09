@@ -1,0 +1,29 @@
+{
+  "id": "cyber-octopus",
+  "displayName": "八爪并发怪",
+  "description": "Electric-violet cel-shaded cyber octopus wearing glowing cyan headphones.",
+  "author": "petpet",
+  "license": "CC0-1.0",
+  "theme": "赛博极客搭子",
+  "format": "simple",
+  "renderMode": "smooth",
+  "intensity": "normal",
+  "showBadges": true,
+  "reactions": {
+    "running": {
+      "bubble": "八爪并发怪 加速干活中..."
+    },
+    "waiting": {
+      "bubble": "八爪并发怪 等你确认~"
+    },
+    "done": {
+      "bubble": "搞定啦 ✨"
+    },
+    "failed": {
+      "bubble": "需要看一下报错"
+    }
+  },
+  "states": {
+    "default": "default.png"
+  }
+}

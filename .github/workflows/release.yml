@@ -1,0 +1,46 @@
+name: Release macOS Universal
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release version tag (e.g. v0.1.0)'
+        required: false
+
+jobs:
+  build-macos-release:
+    runs-on: macos-14
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:engine
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm validate:skins
+      - name: Package universal macOS release archive
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          if [[ "${TAG}" == v* ]]; then
+            bash scripts/package-release.sh --version "${TAG}"
+          else
+            bash scripts/package-release.sh
+          fi
+      - run: pnpm test:emitter
+      - name: Upload GitHub Release assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist-release/PetPet-*-macos-universal.zip
+            dist-release/SHA256SUMS.txt

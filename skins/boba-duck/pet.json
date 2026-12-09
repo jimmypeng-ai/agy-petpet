@@ -1,0 +1,29 @@
+{
+  "id": "boba-duck",
+  "displayName": "珍珠奶茶鸭",
+  "description": "Kawaii sticker duckling peeking out of a brown-sugar boba milk tea cup.",
+  "author": "petpet",
+  "license": "CC0-1.0",
+  "theme": "元气甜品拟人",
+  "format": "simple",
+  "renderMode": "smooth",
+  "intensity": "normal",
+  "showBadges": true,
+  "reactions": {
+    "running": {
+      "bubble": "珍珠奶茶鸭 加速干活中..."
+    },
+    "waiting": {
+      "bubble": "珍珠奶茶鸭 等你确认~"
+    },
+    "done": {
+      "bubble": "搞定啦 ✨"
+    },
+    "failed": {
+      "bubble": "需要看一下报错"
+    }
+  },
+  "states": {
+    "default": "default.png"
+  }
+}

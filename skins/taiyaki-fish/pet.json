@@ -1,0 +1,29 @@
+{
+  "id": "taiyaki-fish",
+  "displayName": "红豆鲷鱼烧",
+  "description": "Golden crispy Japanese waffle taiyaki fish with sweet red-bean tail peek.",
+  "author": "petpet",
+  "license": "CC0-1.0",
+  "theme": "元气甜品拟人",
+  "format": "simple",
+  "renderMode": "smooth",
+  "intensity": "normal",
+  "showBadges": true,
+  "reactions": {
+    "running": {
+      "bubble": "红豆鲷鱼烧 加速干活中..."
+    },
+    "waiting": {
+      "bubble": "红豆鲷鱼烧 等你确认~"
+    },
+    "done": {
+      "bubble": "搞定啦 ✨"
+    },
+    "failed": {
+      "bubble": "需要看一下报错"
+    }
+  },
+  "states": {
+    "default": "default.png"
+  }
+}

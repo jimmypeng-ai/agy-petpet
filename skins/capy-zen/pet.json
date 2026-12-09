@@ -1,0 +1,29 @@
+{
+  "id": "capy-zen",
+  "displayName": "温泉卡皮巴拉",
+  "description": "Warm Japanese picture-book gouache capybara balancing a towel and yuzu.",
+  "author": "petpet",
+  "license": "CC0-1.0",
+  "theme": "治愈绘本插画",
+  "format": "simple",
+  "renderMode": "smooth",
+  "intensity": "normal",
+  "showBadges": true,
+  "reactions": {
+    "running": {
+      "bubble": "温泉卡皮巴拉 加速干活中..."
+    },
+    "waiting": {
+      "bubble": "温泉卡皮巴拉 等你确认~"
+    },
+    "done": {
+      "bubble": "搞定啦 ✨"
+    },
+    "failed": {
+      "bubble": "需要看一下报错"
+    }
+  },
+  "states": {
+    "default": "default.png"
+  }
+}

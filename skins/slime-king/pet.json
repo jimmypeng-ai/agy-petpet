@@ -1,0 +1,29 @@
+{
+  "id": "slime-king",
+  "displayName": "皇冠史莱姆",
+  "description": "Glossy 16-bit cerulean RPG pixel slime wearing a jeweled gold crown.",
+  "author": "petpet",
+  "license": "CC0-1.0",
+  "theme": "元素像素幻兽",
+  "format": "simple",
+  "renderMode": "pixel",
+  "intensity": "bouncy",
+  "showBadges": true,
+  "reactions": {
+    "running": {
+      "bubble": "皇冠史莱姆 加速干活中..."
+    },
+    "waiting": {
+      "bubble": "皇冠史莱姆 等你确认~"
+    },
+    "done": {
+      "bubble": "搞定啦 ✨"
+    },
+    "failed": {
+      "bubble": "需要看一下报错"
+    }
+  },
+  "states": {
+    "default": "default.png"
+  }
+}

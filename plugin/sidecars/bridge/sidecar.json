@@ -1,0 +1,7 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "PetPet Bridge",
+  "description": "Keeps PetPetOverlay connected to Antigravity on startup and enables in-place follow-up messages."
+}

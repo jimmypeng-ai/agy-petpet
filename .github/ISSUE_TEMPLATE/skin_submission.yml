@@ -1,0 +1,28 @@
+name: Open-Source Skin Submission (CC0-1.0)
+description: Propose a new CC0-1.0 original skin pack for the built-in PetPet library
+title: "[Skin]: "
+labels: ["skin", "enhancement"]
+body:
+  - type: input
+    id: skin_id
+    attributes:
+      label: Skin ID (lowercase kebab-case, 2-48 chars)
+      placeholder: e.g. matcha-shiba
+    validations:
+      required: true
+  - type: input
+    id: theme
+    attributes:
+      label: Art Theme / Style
+      placeholder: e.g. 原生真 3D 精选 / 元素像素幻兽 / 治愈绘本插画
+    validations:
+      required: true
+  - type: checkboxes
+    id: license_confirm
+    attributes:
+      label: Copyright & Validation Checklist
+      options:
+        - label: This artwork is 100% original and dedicated under CC0-1.0 (no copyrighted third-party characters or watermarks).
+          required: true
+        - label: Ran `pnpm validate:skins` locally with zero errors.
+          required: true

@@ -1,0 +1,29 @@
+{
+  "id": "wool-lamb",
+  "displayName": "羊毛毡绵羊",
+  "description": "Handmade needle-felted cream wool baby lamb figurine with sky-blue bow.",
+  "author": "petpet",
+  "license": "CC0-1.0",
+  "theme": "毛毡针织治愈",
+  "format": "simple",
+  "renderMode": "smooth",
+  "intensity": "normal",
+  "showBadges": true,
+  "reactions": {
+    "running": {
+      "bubble": "羊毛毡绵羊 加速干活中..."
+    },
+    "waiting": {
+      "bubble": "羊毛毡绵羊 等你确认~"
+    },
+    "done": {
+      "bubble": "搞定啦 ✨"
+    },
+    "failed": {
+      "bubble": "需要看一下报错"
+    }
+  },
+  "states": {
+    "default": "default.png"
+  }
+}

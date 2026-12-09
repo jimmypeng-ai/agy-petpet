@@ -1,0 +1,29 @@
+{
+  "id": "lion-dance-cub",
+  "displayName": "醒狮萌团子",
+  "description": "Festive Guochao vermilion-and-gold southern lion-dance cub mascot.",
+  "author": "petpet",
+  "license": "CC0-1.0",
+  "theme": "国潮东方瑞兽",
+  "format": "simple",
+  "renderMode": "smooth",
+  "intensity": "normal",
+  "showBadges": true,
+  "reactions": {
+    "running": {
+      "bubble": "醒狮萌团子 加速干活中..."
+    },
+    "waiting": {
+      "bubble": "醒狮萌团子 等你确认~"
+    },
+    "done": {
+      "bubble": "搞定啦 ✨"
+    },
+    "failed": {
+      "bubble": "需要看一下报错"
+    }
+  },
+  "states": {
+    "default": "default.png"
+  }
+}

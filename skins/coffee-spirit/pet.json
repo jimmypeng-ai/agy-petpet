@@ -1,0 +1,29 @@
+{
+  "id": "coffee-spirit",
+  "displayName": "续命拿铁杯",
+  "description": "Kawaii ceramic latte mug with cat-ear milk foam and caramel swirl.",
+  "author": "petpet",
+  "license": "CC0-1.0",
+  "theme": "元气甜品拟人",
+  "format": "simple",
+  "renderMode": "smooth",
+  "intensity": "normal",
+  "showBadges": true,
+  "reactions": {
+    "running": {
+      "bubble": "续命拿铁杯 加速干活中..."
+    },
+    "waiting": {
+      "bubble": "续命拿铁杯 等你确认~"
+    },
+    "done": {
+      "bubble": "搞定啦 ✨"
+    },
+    "failed": {
+      "bubble": "需要看一下报错"
+    }
+  },
+  "states": {
+    "default": "default.png"
+  }
+}

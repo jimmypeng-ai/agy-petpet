@@ -1,0 +1,17 @@
+{
+  "name": "petpet",
+  "displayName": "PetPet Studio",
+  "description": "Open-source 3D & 2.5D macOS desktop pet companion and skin studio for Antigravity with 54+ CC0 skins.",
+  "version": "0.1.0",
+  "logo": "assets/logo.png",
+  "homepage": "https://github.com/jimmypeng-ai/agy-petpet",
+  "repository": "https://github.com/jimmypeng-ai/agy-petpet",
+  "author": {
+    "name": "PetPet Contributors"
+  },
+  "suggestedPrompts": [
+    "Open PetPet Studio to preview and export an OpenPets skin pack",
+    "Hatch a new cute pixel desktop pet and load it into PetPet Studio",
+    "List available starter and exported desktop pet skin packs"
+  ]
+}

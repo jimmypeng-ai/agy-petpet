@@ -1,0 +1,664 @@
+{
+  "version": 1,
+  "styles": [
+    {
+      "id": "pixel-elemental",
+      "theme": "元素像素幻兽",
+      "subtitle": "16-bit SNES/GBA Pixel Mascots",
+      "renderMode": "pixel",
+      "cutout": "chroma"
+    },
+    {
+      "id": "storybook-watercolor",
+      "theme": "治愈绘本插画",
+      "subtitle": "Japanese Picture-Book Gouache",
+      "renderMode": "smooth",
+      "cutout": "auto"
+    },
+    {
+      "id": "designer-toy-3d",
+      "theme": "潮玩盲盒 3D",
+      "subtitle": "Matte Collectible Vinyl Figures",
+      "renderMode": "smooth",
+      "cutout": "auto"
+    },
+    {
+      "id": "cyber-geek",
+      "theme": "赛博极客搭子",
+      "subtitle": "Neon Cel-Shaded Dev Buddies",
+      "renderMode": "smooth",
+      "cutout": "auto"
+    },
+    {
+      "id": "kawaii-dessert",
+      "theme": "元气甜品拟人",
+      "subtitle": "Bold Kawaii Sticker Mascots",
+      "renderMode": "smooth",
+      "cutout": "auto"
+    },
+    {
+      "id": "anime-fantasy",
+      "theme": "二次元奇幻宠",
+      "subtitle": "Crisp Cel-Shaded Anime Familiars",
+      "renderMode": "smooth",
+      "cutout": "auto"
+    },
+    {
+      "id": "guochao-mythic",
+      "theme": "国潮东方瑞兽",
+      "subtitle": "Modern Guochao Mythic Companions",
+      "renderMode": "smooth",
+      "cutout": "auto"
+    },
+    {
+      "id": "retro-arcade",
+      "theme": "复古街机像素",
+      "subtitle": "Chunky Handheld Arcade Pixel Art",
+      "renderMode": "pixel",
+      "cutout": "chroma"
+    },
+    {
+      "id": "felt-knit",
+      "theme": "毛毡针织治愈",
+      "subtitle": "Needle-Felted & Amigurumi Plushies",
+      "renderMode": "smooth",
+      "cutout": "auto"
+    }
+  ],
+  "skins": [
+    {
+      "id": "ember-sprite",
+      "displayName": "火焰小精灵",
+      "theme": "元素像素幻兽",
+      "renderMode": "pixel",
+      "cutout": "chroma",
+      "sticker": true,
+      "archetype": "takeoffFlight",
+      "description": "16-bit pixel flame mascot with golden crown fire and warm belly furnace.",
+      "prompt": "16-bit SNES/GBA pixel art cute 2-head chibi flame sprite mascot, large expressive head, flickering golden-orange flame hair, warm cream body, tiny glowing orange furnace core on belly, big glossy dark eyes with bright white pixel catchlights, crisp 1px dark outline (#1A1C2C), zero stray pixels, front 3/4 view"
+    },
+    {
+      "id": "volt-bun",
+      "displayName": "雷电像素兔",
+      "theme": "元素像素幻兽",
+      "renderMode": "pixel",
+      "cutout": "chroma",
+      "sticker": true,
+      "archetype": "electricZap",
+      "description": "16-bit sunny-gold pixel rabbit crackling with bright cyan cheek sparks.",
+      "prompt": "16-bit SNES/GBA pixel art original cute 2-head chibi sunny-gold electric rabbit mascot, tall fluffy bunny ears with dark navy tips, rosy round cheeks with tiny cyan electric sparks attached to cheeks, stubby paws, big sparkling dark eyes with white pixel catchlights, crisp 1px dark pixel outline, front 3/4 view"
+    },
+    {
+      "id": "aqua-shell",
+      "displayName": "泡泡水灵龟",
+      "theme": "元素像素幻兽",
+      "renderMode": "pixel",
+      "cutout": "chroma",
+      "sticker": true,
+      "archetype": "bubbleSplash",
+      "description": "16-bit azure pixel turtle with faceted sapphire shell and droplet tuft.",
+      "prompt": "16-bit SNES/GBA pixel art original cute 2-head chibi sky-blue baby turtle mascot, faceted sapphire-blue back shell, warm cream tummy, tiny glossy water-droplet crest on top of head, happy bright eyes with white pixel catchlights, crisp 1px dark pixel outline, front 3/4 view"
+    },
+    {
+      "id": "sprout-dino",
+      "displayName": "嫩芽小恐龙",
+      "theme": "元素像素幻兽",
+      "renderMode": "pixel",
+      "cutout": "chroma",
+      "sticker": true,
+      "archetype": "zoomiesRun",
+      "description": "16-bit mint-green pixel dinosaur topped with a fresh two-leaf sprout.",
+      "prompt": "16-bit SNES/GBA pixel art cute 2-head chibi mint-green baby dinosaur mascot, round pastel-cream belly, stubby paws, tiny lime-green two-leaf sprout growing on head, big shiny dark eyes with white pixel catchlights, crisp 1px dark pixel outline, front 3/4 view"
+    },
+    {
+      "id": "star-drake",
+      "displayName": "星云小幼龙",
+      "theme": "元素像素幻兽",
+      "renderMode": "pixel",
+      "cutout": "chroma",
+      "sticker": true,
+      "archetype": "takeoffFlight",
+      "description": "16-bit indigo-violet baby dragon with turquoise wings and golden star horn.",
+      "prompt": "16-bit SNES/GBA pixel art cute 2-head chibi indigo-violet baby dragonet mascot, tiny turquoise bat wings, warm golden belly plates, cute glowing star-tipped little horn, big sparkling eyes with white pixel catchlights, crisp 1px dark pixel outline, front 3/4 view"
+    },
+    {
+      "id": "slime-king",
+      "displayName": "皇冠史莱姆",
+      "theme": "元素像素幻兽",
+      "renderMode": "pixel",
+      "cutout": "chroma",
+      "sticker": true,
+      "archetype": "jellySlimeBounce",
+      "description": "Glossy 16-bit cerulean RPG pixel slime wearing a jeweled gold crown.",
+      "prompt": "16-bit SNES/GBA RPG pixel art cute 2-head plump glossy cerulean-blue water slime mascot wearing a shiny golden jeweled mini crown, big expressive glossy eyes with white pixel specular highlights, rosy cheeks, crisp 1px dark outline, front 3/4 view"
+    },
+    {
+      "id": "capy-zen",
+      "displayName": "温泉卡皮巴拉",
+      "theme": "治愈绘本插画",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "zenLevitate",
+      "description": "Warm Japanese picture-book gouache capybara balancing a towel and yuzu.",
+      "prompt": "Warm Japanese picture-book gouache and colored-pencil illustration of a cute plump 2-head chibi capybara sitting upright peacefully with happy half-closed calm eyes, rosy cheeks, tiny folded white onsen towel and bright yuzu orange balanced on head, soft warm hand-inked brown contour"
+    },
+    {
+      "id": "shiba-coder",
+      "displayName": "柴犬打工人",
+      "theme": "治愈绘本插画",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "zoomiesRun",
+      "description": "Storybook gouache cream Shiba Inu with round glasses and red neckerchief.",
+      "prompt": "Warm Japanese picture-book watercolor and gouache illustration of a cute 2-head chibi cream-orange Shiba Inu puppy sitting neatly on stubby paws, wearing tiny round tortoiseshell glasses and a cheerful red neckerchief, warm smiling eyes, gentle hand-inked brown outline"
+    },
+    {
+      "id": "red-panda",
+      "displayName": "抱竹小熊猫",
+      "theme": "治愈绘本插画",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "bashfulShy",
+      "description": "Hand-painted picture-book red panda hugging a fresh bamboo shoot.",
+      "prompt": "Soft Japanese picture-book gouache illustration of a cute 2-head chibi cinnamon-orange red panda hugging a tiny fresh green bamboo shoot, fluffy striped tail curled neatly behind body, rosy cheeks, big glossy dark eyes, warm hand-inked contour"
+    },
+    {
+      "id": "calico-loaf",
+      "displayName": "揣手三花喵",
+      "theme": "治愈绘本插画",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "cozyPurrLoaf",
+      "description": "Cozy storybook calico cat in a tidy tucked-paw cat-loaf crouch.",
+      "prompt": "Cozy Japanese picture-book gouache illustration of a plump 2-head chibi calico cat sitting in a tidy tucked-paw cat-loaf posture, cream coat with warm ginger and charcoal patches, tiny red collar with golden bell, big affectionate eyes, warm hand-inked contour"
+    },
+    {
+      "id": "matcha-frog",
+      "displayName": "抹茶雨蛙",
+      "theme": "治愈绘本插画",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "bubbleSplash",
+      "description": "Storybook chubby matcha-green tree frog holding a miniature lotus leaf umbrella.",
+      "prompt": "Charming Japanese picture-book gouache illustration of a chubby 2-head chibi matcha-green tree frog sitting upright holding a miniature bright emerald lotus leaf above its head like a tiny umbrella, rosy round cheeks, gentle glossy eyes, clean warm ink lineart"
+    },
+    {
+      "id": "cream-hedgehog",
+      "displayName": "奶油小刺猬",
+      "theme": "治愈绘本插画",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "bashfulShy",
+      "description": "Soft storybook cream baby hedgehog hugging a bright red strawberry.",
+      "prompt": "Soft Japanese picture-book watercolor-gouache illustration of a round fluffy 2-head chibi cream-and-caramel baby hedgehog standing on stubby paws holding a bright juicy red strawberry in both hands, sparkling innocent eyes, rosy cheeks, soft hand-inked outline"
+    },
+    {
+      "id": "astro-bear",
+      "displayName": "宇航盲盒熊",
+      "theme": "潮玩盲盒 3D",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "takeoffFlight",
+      "description": "Matte vinyl designer toy bear in retro white-and-coral space suit.",
+      "prompt": "Collectible matte vinyl blind-box 3D designer toy figurine of a cute 2-head chibi polar bear wearing a sleek white-and-coral retro space suit with an open rounded visor helmet and tiny golden star antenna, soft studio lighting, smooth tactile matte plastic finish, crisp silhouette"
+    },
+    {
+      "id": "cloud-bunny",
+      "displayName": "云朵兔盲盒",
+      "theme": "潮玩盲盒 3D",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "jellySlimeBounce",
+      "description": "Pastel sky-blue matte designer toy bunny with fluffy cloud ears.",
+      "prompt": "Collectible matte PVC blind-box 3D designer toy figurine of a chubby pastel sky-blue and white bunny with fluffy rounded cloud-shaped floppy ears, tiny golden star charm on chest, big glossy dark vinyl eyes, soft studio rim light, clean smooth contours"
+    },
+    {
+      "id": "mecha-duck",
+      "displayName": "机甲盲盒鸭",
+      "theme": "潮玩盲盒 3D",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "arcadeClickClack",
+      "description": "Chubby designer vinyl duck wearing chunky white-and-tangerine mini mecha armor.",
+      "prompt": "Collectible matte vinyl blind-box 3D designer toy figurine of a chunky yellow chibi duckling wearing adorable white-and-tangerine mini retro-mecha chest armor and cute teal forehead visor goggles, glossy bead eyes, studio soft light"
+    },
+    {
+      "id": "dream-whale",
+      "displayName": "星海小蓝鲸",
+      "theme": "潮玩盲盒 3D",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "bubbleSplash",
+      "description": "Pastel indigo matte vinyl baby whale upright with crescent gold crown.",
+      "prompt": "Collectible matte vinyl blind-box 3D designer toy figurine of a round chubby pastel-indigo baby whale standing upright on tiny curved tail fin, wearing a miniature golden crescent moon crown, rosy pink cheeks, big glossy dark eyes, studio soft light"
+    },
+    {
+      "id": "sakura-fox",
+      "displayName": "樱花九尾狐",
+      "theme": "潮玩盲盒 3D",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "bashfulShy",
+      "description": "Soft pink-and-ivory matte vinyl toy chibi kitsune with blossom-tipped tails.",
+      "prompt": "Collectible matte PVC blind-box 3D designer toy figurine of a cute 2-head chibi sakura-pink and ivory baby kitsune fox sitting neatly with puffy blossom-tipped tails tucked closely behind, big sparkly resin eyes, tiny coral ribbon bell, studio soft light"
+    },
+    {
+      "id": "honey-bee-cub",
+      "displayName": "蜂蜜小熊崽",
+      "theme": "潮玩盲盒 3D",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "cozyPurrLoaf",
+      "description": "Collectible vinyl bear cub in cozy bumblebee hoodie holding honey dipper.",
+      "prompt": "Collectible matte vinyl blind-box 3D designer toy figurine of a round caramel bear cub wearing a fluffy yellow-and-espresso bumblebee hoodie with cute round antennae and holding a tiny wooden honey dipper, big shiny eyes, studio soft light"
+    },
+    {
+      "id": "cat-terminal",
+      "displayName": "终端黑客猫",
+      "theme": "赛博极客搭子",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "cozyPurrLoaf",
+      "description": "Cel-shaded white hacker cat with glowing cyan visor hugging a mini terminal.",
+      "prompt": "Crisp cel-shaded neo-anime 2-head chibi white hacker cat wearing sleek glowing cyan cyber visor glasses, hugging a miniature dark slate terminal display screen showing bright green '>_ ok' prompt, clean bold dark-navy outline, vibrant cyberpunk accents"
+    },
+    {
+      "id": "pixel-bot",
+      "displayName": "赛博小机宝",
+      "theme": "赛博极客搭子",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "takeoffFlight",
+      "description": "Cel-shaded retro CRT companion bot in slate casing with cyan happy eyes.",
+      "prompt": "Crisp cel-shaded neo-anime 2-head chibi retro-futuristic mini CRT companion robot in slate-blue matte shell, glowing dark screen face displaying cheerful cyan eyes and small smile, tiny spring antenna on top, stubby magnetic arms, bold clean dark outline"
+    },
+    {
+      "id": "keycap-mech",
+      "displayName": "机械键帽灵",
+      "theme": "赛博极客搭子",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "arcadeClickClack",
+      "description": "Cel-shaded sentient mechanical keycap spirit with glowing cyan switch feet.",
+      "prompt": "Crisp cel-shaded neo-anime 2-head chibi sentient cream-and-cyan mechanical keyboard keycap mascot wearing a tiny coral Esc cap beret, glowing translucent cyan switch-stem boots, adorable bright sparkling eyes on front face, bold dark outline"
+    },
+    {
+      "id": "cyber-octopus",
+      "displayName": "八爪并发怪",
+      "theme": "赛博极客搭子",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "electricZap",
+      "description": "Electric-violet cel-shaded cyber octopus wearing glowing cyan headphones.",
+      "prompt": "Vibrant cel-shaded neo-anime 2-head chibi electric-violet cyber octopus mascot wearing oversized glowing cyan gaming headphones, four tidy stubby tentacles in front with cheerful confident smile, sparkling anime eyes, clean bold dark outline"
+    },
+    {
+      "id": "gpu-furnace",
+      "displayName": "显卡小炉灵",
+      "theme": "赛博极客搭子",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "takeoffFlight",
+      "description": "Chibi dual-fan graphics-card spirit with glowing amber-cyan cooling eyes.",
+      "prompt": "Crisp cel-shaded neo-anime 2-head chibi mini dual-fan GPU mascot in sleek dark titanium casing with bright cyan-and-amber glowing fan eyes, tiny energetic cat-ear heatpipe fins on top, stubby paws, bold dark outline"
+    },
+    {
+      "id": "glitch-fox",
+      "displayName": "霓虹数据狐",
+      "theme": "赛博极客搭子",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "electricZap",
+      "description": "Cel-shaded cyber-fox wearing translucent magenta headset with glowing ear stripes.",
+      "prompt": "Crisp cel-shaded neo-anime 2-head chibi cyber silver-white fox wearing translucent neon-magenta and cyan audio headset, glowing cyan circuit cheek markings, fluffy tail curled compactly beside body, bold clean dark outline"
+    },
+    {
+      "id": "boba-duck",
+      "displayName": "珍珠奶茶鸭",
+      "theme": "元气甜品拟人",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "bubbleSplash",
+      "description": "Kawaii sticker duckling peeking out of a brown-sugar boba milk tea cup.",
+      "prompt": "Bold kawaii sticker illustration of a chubby sunny-yellow duckling happily peeking out of a creamy caramel brown-sugar boba milk tea cup with dark tapioca pearls and striped straw, rosy cheeks, thick clean espresso-brown outline, flat vibrant cel colors"
+    },
+    {
+      "id": "onigiri-san",
+      "displayName": "海苔饭团君",
+      "theme": "元气甜品拟人",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "zenLevitate",
+      "description": "Kawaii plump Japanese rice ball mascot wearing crisp nori seaweed belt.",
+      "prompt": "Bold kawaii sticker illustration of a plump snowy-white triangular Japanese onigiri rice ball mascot wrapped neatly at bottom in crisp dark-green nori seaweed belt, tiny salmon-pink cheek blushes, happy sparkling eyes, stubby little arms, clean bold outline"
+    },
+    {
+      "id": "taiyaki-fish",
+      "displayName": "红豆鲷鱼烧",
+      "theme": "元气甜品拟人",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "bashfulShy",
+      "description": "Golden crispy Japanese waffle taiyaki fish with sweet red-bean tail peek.",
+      "prompt": "Bold kawaii sticker illustration of a chubby golden-amber crispy Japanese taiyaki waffle fish mascot standing upright on its tail fin, big sparkly eyes, rosy cheeks, tiny drop of sweet red-bean paste peeking playfully from tail, clean bold brown outline"
+    },
+    {
+      "id": "coffee-spirit",
+      "displayName": "续命拿铁杯",
+      "theme": "元气甜品拟人",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "zenLevitate",
+      "description": "Kawaii ceramic latte mug with cat-ear milk foam and caramel swirl.",
+      "prompt": "Bold kawaii sticker illustration of a cozy sky-cream ceramic latte mug mascot filled with fluffy white milk foam sculpted into tiny cat ears with cocoa eyes, cheerful energetic expression on mug front, tiny stubby paws, clean thick dark outline"
+    },
+    {
+      "id": "pudding-pup",
+      "displayName": "焦糖布丁犬",
+      "theme": "元气甜品拟人",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "jellySlimeBounce",
+      "description": "Wobbly caramel custard pudding sculpted into a floppy-eared puppy.",
+      "prompt": "Bold kawaii sticker illustration of an adorable golden caramel custard pudding shaped into a chubby 2-head floppy-eared puppy mascot, glossy amber caramel cap topped with whipped cream rosette and bright red cherry, happy eyes, clean thick brown outline"
+    },
+    {
+      "id": "dumpling-bun",
+      "displayName": "小笼包团子",
+      "theme": "元气甜品拟人",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "cozyPurrLoaf",
+      "description": "Plump steamed dumpling mascot wearing a tiny bamboo-steamer lid beret.",
+      "prompt": "Bold kawaii sticker illustration of a plump snowy-white steamed baozi dumpling mascot with neat twisted pleats on top, wearing a tiny woven bamboo-steamer rim crown, happy crescent eyes, rosy cheeks, tiny stubby paws, clean bold dark outline"
+    },
+    {
+      "id": "axolotl-axl",
+      "displayName": "粉粉六角龙",
+      "theme": "二次元奇幻宠",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "bubbleSplash",
+      "description": "Cel-shaded pastel-pink anime baby axolotl hugging a luminous pearl.",
+      "prompt": "High-craft cel-shaded Japanese anime 2-head chibi mascot of a sparkling pastel-pink baby axolotl with fluffy coral-pink frilly external gills, big starry jewel eyes with crisp highlights, hugging a tiny glowing pearl, clean anime ink contour"
+    },
+    {
+      "id": "moon-moth",
+      "displayName": "月光绒绒蛾",
+      "theme": "二次元奇幻宠",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "takeoffFlight",
+      "description": "Fluffy cream-and-lavender anime Luna moth familiar with crescent wings.",
+      "prompt": "High-craft cel-shaded Japanese anime 2-head chibi magical Luna moth familiar with fluffy cream neck ruff, feathery lavender antennae, pastel-mint wings with golden moon-crescent markings tucked close, big starry amethyst eyes, clean anime lineart"
+    },
+    {
+      "id": "witch-cat",
+      "displayName": "魔法尖帽喵",
+      "theme": "二次元奇幻宠",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "ghostPhase",
+      "description": "Cel-shaded anime midnight-indigo kitten in oversized starry witch hat.",
+      "prompt": "High-craft cel-shaded Japanese anime 2-head chibi fluffy midnight-indigo kitten wearing a cute starry violet witch hat with gold buckle, bright golden eyes with white anime catchlights, tiny red bow bell collar, clean ink contour"
+    },
+    {
+      "id": "crystal-deer",
+      "displayName": "琉璃小灵鹿",
+      "theme": "二次元奇幻宠",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "zenLevitate",
+      "description": "Anime chibi forest fawn with luminous turquoise crystal mini-antlers.",
+      "prompt": "High-craft cel-shaded Japanese anime 2-head chibi magical forest fawn sitting neatly with glowing translucent turquoise crystal mini-antlers, warm cream-apricot coat with pale star spots, big gentle jewel eyes, clean anime ink outline"
+    },
+    {
+      "id": "cloud-slime",
+      "displayName": "云朵精灵泥",
+      "theme": "二次元奇幻宠",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "jellySlimeBounce",
+      "description": "Glossy pastel-mint anime spirit slime with tiny feathered angel wings.",
+      "prompt": "High-craft cel-shaded Japanese anime 2-head chibi pastel-mint spirit slime mascot with tiny snowy feathered angel wings, glossy jelly sheen, sparkly big star-lit eyes and rosy cheeks, clean crisp ink outline"
+    },
+    {
+      "id": "lantern-spirit",
+      "displayName": "灯笼火狐灵",
+      "theme": "二次元奇幻宠",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "takeoffFlight",
+      "description": "Glowing warm-amber anime paper-lantern fox spirit with crimson tassel.",
+      "prompt": "High-craft cel-shaded Japanese anime 2-head chibi warm glowing amber paper-lantern fox spirit with pointed fluffy fox ears, delicate gold trim rings, cute crimson tassel tail tip, big warm sparkling eyes, clean crisp anime ink contour"
+    },
+    {
+      "id": "jade-dragon",
+      "displayName": "翡翠小瑞龙",
+      "theme": "国潮东方瑞兽",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "takeoffFlight",
+      "description": "Modern Guochao emerald-jade baby Eastern dragon hugging a golden pearl.",
+      "prompt": "Vibrant modern Guochao illustration of a cute plump 2-head chibi emerald-jade baby Eastern Chinese dragon sitting coiled neatly with golden antlers and whiskers, hugging a glowing golden pearl, crisp bold ink outlines, vibrant festival palette"
+    },
+    {
+      "id": "lion-dance-cub",
+      "displayName": "醒狮萌团子",
+      "theme": "国潮东方瑞兽",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "arcadeClickClack",
+      "description": "Festive Guochao vermilion-and-gold southern lion-dance cub mascot.",
+      "prompt": "Vibrant modern Guochao illustration of a joyful plump 2-head chibi Chinese southern lion-dance cub wearing festive vermilion-red, royal gold, and fluffy snowy fur trim, giant expressive sparkling eyes, cute pom-pom forehead crest, clean bold outlines"
+    },
+    {
+      "id": "bamboo-panda",
+      "displayName": "国潮竹韵熊",
+      "theme": "国潮东方瑞兽",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "zenLevitate",
+      "description": "Modern Guochao giant panda in vermilion knot collar hugging a jade scroll.",
+      "prompt": "Vibrant modern Guochao illustration of a chubby 2-head chibi giant panda sitting upright wearing a vermilion silk Chinese-knot collar and hugging a miniature emerald-jade calligraphy scroll, cheerful confident eyes, clean bold ink contours"
+    },
+    {
+      "id": "lucky-koi",
+      "displayName": "锦鲤好运鱼",
+      "theme": "国潮东方瑞兽",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "bubbleSplash",
+      "description": "Guochao vermilion-and-ivory plump koi fish with flowing golden fins.",
+      "prompt": "Vibrant modern Guochao illustration of a plump cute 2-head chibi vermilion-and-white Japanese/Chinese koi fish standing upright on silky flowing golden fins, tiny lucky gold forehead mark, big joyful sparkling eyes, bold clean ink outline"
+    },
+    {
+      "id": "cloud-qilin",
+      "displayName": "祥云小麒麟",
+      "theme": "国潮东方瑞兽",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "zoomiesRun",
+      "description": "Celadon-jade and burnished-gold Guochao baby Qilin with cloud-tuft hooves.",
+      "prompt": "Vibrant modern Guochao illustration of an adorable plump 2-head chibi celadon-jade and burnished-gold baby Qilin mascot sitting proudly with a curled golden horn, fluffy cloud tufts around cheeks and hooves, bright jewel eyes, bold dark outline"
+    },
+    {
+      "id": "moon-rabbit",
+      "displayName": "玉兔捣药团",
+      "theme": "国潮东方瑞兽",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "bashfulShy",
+      "description": "Snowy-white Guochao moon rabbit with silk ribbon hugging a golden mooncake.",
+      "prompt": "Vibrant modern Guochao illustration of a fluffy snowy-white 2-head chibi moon rabbit wearing a vermilion-and-gold silk collar ribbon and hugging a miniature golden carved mooncake, rosy cheeks, big glossy dark eyes, clean crisp ink outline"
+    },
+    {
+      "id": "tamago-chick",
+      "displayName": "拓麻像素鸡",
+      "theme": "复古街机像素",
+      "renderMode": "pixel",
+      "cutout": "chroma",
+      "sticker": true,
+      "archetype": "zoomiesRun",
+      "description": "Chunky retro handheld pixel yellow baby chick inside polka-dot eggshell.",
+      "prompt": "Charming retro 16-bit handheld virtual-pet pixel art of a chunky cute sunny-yellow baby chick popping cheerfully out of a cracked white eggshell decorated with coral-pink polka dots, crisp 1px dark pixel contour, big glossy pixel eyes, front 3/4 view"
+    },
+    {
+      "id": "chest-mimic",
+      "displayName": "宝箱小怪兽",
+      "theme": "复古街机像素",
+      "renderMode": "pixel",
+      "cutout": "chroma",
+      "sticker": true,
+      "archetype": "arcadeClickClack",
+      "description": "16-bit RPG pixel treasure chest brimming with gold coins and cute peeking eyes.",
+      "prompt": "Playful 16-bit RPG pixel art of a cute oak-wood and gold-trimmed treasure chest mascot propped open showing glittering gold coins, tiny ruby gem, and adorable bright wide friendly eyes peeking out from inside, crisp 1px dark pixel outline, front 3/4 view"
+    },
+    {
+      "id": "mushroom-kin",
+      "displayName": "像素红伞菇",
+      "theme": "复古街机像素",
+      "renderMode": "pixel",
+      "cutout": "chroma",
+      "sticker": true,
+      "archetype": "bashfulShy",
+      "description": "16-bit arcade pixel red-cap toadstool buddy with plump cream stem.",
+      "prompt": "Cute 16-bit retro arcade pixel art of a chubby 2-head toadstool mushroom spirit with glossy crimson cap and cream polka dots, plump cream stem body with stubby feet and happy shiny pixel eyes with blush cheeks, crisp 1px dark pixel outline, front 3/4 view"
+    },
+    {
+      "id": "alien-invader",
+      "displayName": "太空像素蟹",
+      "theme": "复古街机像素",
+      "renderMode": "pixel",
+      "cutout": "chroma",
+      "sticker": true,
+      "archetype": "takeoffFlight",
+      "description": "16-bit neon-emerald friendly arcade space critter with tiny bobbing antennae.",
+      "prompt": "Adorable retro 16-bit arcade pixel art of a friendly emerald-mint alien space critter mascot with round head, tiny glowing yellow antennae, big glossy kawaii pixel eyes, stubby waving claws, crisp 1px dark pixel contour, front 3/4 view"
+    },
+    {
+      "id": "ghost-shell",
+      "displayName": "幽灵终端君",
+      "theme": "复古街机像素",
+      "renderMode": "pixel",
+      "cutout": "chroma",
+      "sticker": true,
+      "archetype": "ghostPhase",
+      "description": "16-bit pastel-white pixel arcade ghost wearing tiny dark sunglasses.",
+      "prompt": "Cute 16-bit retro arcade pixel art of a fluffy pastel-white floating friendly ghost mascot wearing tiny cool black pixel sunglasses, rosy pink cheeks, gentle scalloped ghost hem, crisp 1px dark navy pixel contour, front 3/4 view"
+    },
+    {
+      "id": "frost-pengu",
+      "displayName": "冰晶小企鹅",
+      "theme": "复古街机像素",
+      "renderMode": "pixel",
+      "cutout": "chroma",
+      "sticker": true,
+      "archetype": "bubbleSplash",
+      "description": "16-bit icy-blue arctic baby penguin wrapped in a bright crimson scarf.",
+      "prompt": "Chubby 16-bit retro pixel art of an icy sky-blue and white arctic baby penguin mascot wearing a bright crimson knit scarf around its neck, rosy pink pixel cheeks, glossy eyes with white catchlights, crisp 1px dark pixel outline, front 3/4 view"
+    },
+    {
+      "id": "wool-lamb",
+      "displayName": "羊毛毡绵羊",
+      "theme": "毛毡针织治愈",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "cozyPurrLoaf",
+      "description": "Handmade needle-felted cream wool baby lamb figurine with sky-blue bow.",
+      "prompt": "Adorable handmade needle-felted wool craft figurine of a chubby 2-head chibi cream baby lamb standing on stubby hooves with soft fuzzy sculpted wool texture, pastel-pink inner ears, tiny knitted sky-blue bow, glossy black bead eyes, studio soft light"
+    },
+    {
+      "id": "crochet-bear",
+      "displayName": "钩针小泰迪",
+      "theme": "毛毡针织治愈",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "cozyPurrLoaf",
+      "description": "Chunky handmade crochet amigurumi caramel teddy bear with striped scarf.",
+      "prompt": "Cute handmade chunky crochet amigurumi yarn doll of a 2-head chibi caramel teddy bear sitting upright with clearly visible cozy knitted yarn stitches, shiny button eyes, cream muzzle, tiny red-and-cream striped knit scarf, studio soft lighting"
+    },
+    {
+      "id": "plush-seal",
+      "displayName": "团子海豹酱",
+      "theme": "毛毡针织治愈",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "jellySlimeBounce",
+      "description": "Ultra-round snowy-white fleece plush baby harp seal with stitched blush.",
+      "prompt": "Ultra-round plump handmade soft snowy-white fleece plushie toy of a 2-head chibi baby harp seal sitting upright on tiny flippers, glossy black bead eyes, embroidered coral-pink blush stitches, delicate sewn seam detail, soft studio light"
+    },
+    {
+      "id": "felt-owl",
+      "displayName": "毛毡猫头鹰",
+      "theme": "毛毡针织治愈",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "zenLevitate",
+      "description": "Warm-taupe needle-felted baby owl plushie wearing miniature round gold glasses.",
+      "prompt": "Cute handmade needle-felted wool craft figurine of a plump warm-taupe and cream 2-head baby owl plushie wearing delicate miniature round gold wire glasses, tidy wool ear tufts, big shiny black bead eyes, soft wool halo texture, studio light"
+    },
+    {
+      "id": "knit-corgi",
+      "displayName": "针织柯基团",
+      "theme": "毛毡针织治愈",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "zoomiesRun",
+      "description": "Hand-knitted amigurumi golden-and-white corgi plushie with heart patch.",
+      "prompt": "Charming handmade crochet amigurumi yarn plush figurine of a smiling chubby 2-head golden-tan and cream Pembroke corgi sitting upright, visible cozy knit stitch texture, pointy felt-lined ears, tiny red knit heart patch on chest, glossy bead eyes"
+    },
+    {
+      "id": "plush-frog-hat",
+      "displayName": "蛙帽绒绒鸭",
+      "theme": "毛毡针织治愈",
+      "renderMode": "smooth",
+      "cutout": "auto",
+      "sticker": true,
+      "archetype": "bubbleSplash",
+      "description": "Fuzzy cream plush duckling wearing a chunky knitted green frog beanie.",
+      "prompt": "Adorable handmade soft fuzzy cream fleece plushie duckling wearing a chunky knitted emerald-green frog beanie hat with cute round frog eyes sewn on top, tiny orange embroidered beak, rosy stitched cheeks, cozy studio soft light"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "@petpet/studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "homepage": "https://github.com/jimmypeng-ai/agy-petpet#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jimmypeng-ai/agy-petpet.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jimmypeng-ai/agy-petpet/issues"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build:web": "vite build --mode web",
+    "build:mcp": "VITE_BUILD_TARGET=mcp vite build --mode mcp && mv ../../plugin/mcp-server/dist/index.html ../../plugin/mcp-server/dist/studio.html"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.7.5",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@petpet/engine": "workspace:*",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.2",
+    "vite": "^6.3.5",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

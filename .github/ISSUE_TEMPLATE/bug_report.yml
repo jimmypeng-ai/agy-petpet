@@ -1,0 +1,43 @@
+name: Bug Report
+description: Report a bug in PetPetOverlay, PetPet Studio, or the Antigravity plugin
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly, including what you expected to happen.
+    validations:
+      required: true
+  - type: dropdown
+    id: chip
+    attributes:
+      label: Mac Architecture
+      options:
+        - Apple Silicon (arm64)
+        - Intel (x86_64)
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS Version
+      placeholder: e.g. macOS 15.2
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open PetPetOverlay.app...
+        2. Switch skin to...
+        3. Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs or Health Output
+      placeholder: Paste output from curl http://127.0.0.1:19823/health or terminal errors if any.
