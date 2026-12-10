@@ -15,7 +15,7 @@
     "dev": "vite",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "build:web": "vite build --mode web",
-    "build:mcp": "VITE_BUILD_TARGET=mcp vite build --mode mcp && mv ../../plugin/mcp-server/dist/index.html ../../plugin/mcp-server/dist/studio.html"
+    "build:mcp": "vite build --mode mcp && node -e \"require('node:fs').renameSync('../../plugin/mcp-server/dist/index.html', '../../plugin/mcp-server/dist/studio.html')\""
   },
   "dependencies": {
     "@modelcontextprotocol/ext-apps": "^1.7.5",
