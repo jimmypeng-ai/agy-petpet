@@ -12,6 +12,9 @@ final class LocalStudioServer {
     private var running = false
 
     var isAgyConnectedProvider: (() -> Bool)?
+    var skinsProvider: (() -> [LoadedSkin])?
+    var activeSkinIdProvider: (() -> String)?
+    var onSelectSkin: ((_ skinId: String) -> Bool)?
     var onApplyLocalSkin: ((_ skinId: String) -> Void)?
     var onTriggerAiHatch: ((_ prompt: String, _ title: String) -> Bool)?
 
@@ -116,10 +119,20 @@ final class LocalStudioServer {
         switch (parsed.method, parsed.path) {
         case ("GET", "/health"):
             let agyReady = isAgyConnectedProvider?() ?? false
+            let skins = skinsProvider?() ?? []
             writeJSONResponse(fd: fd, status: 200, origin: origin, obj: [
                 "ok": true,
+                "platform": "darwin",
                 "agyConnected": agyReady,
+                "activeSkinId": activeSkinIdProvider?() ?? "",
+                "skinCount": skins.count,
             ])
+
+        case ("GET", "/skins"):
+            handleListSkins(fd: fd, origin: origin)
+
+        case ("POST", "/select-skin"):
+            handleSelectSkin(body: parsed.body, fd: fd, origin: origin)
 
         case ("POST", "/ai-cutout"):
             handleAiCutout(body: parsed.body, fd: fd, origin: origin)
@@ -147,6 +160,62 @@ final class LocalStudioServer {
             }
             writeJSONResponse(fd: fd, status: 404, origin: origin, obj: ["ok": false, "error": "Not found"])
         }
+    }
+
+    private func handleListSkins(fd: Int32, origin: String?) {
+        let skins = skinsProvider?() ?? []
+        let activeId = activeSkinIdProvider?() ?? ""
+        let items: [[String: Any]] = skins.map { skin in
+            let is3D: Bool
+            switch skin.kind {
+            case .procedural3D, .externalModel3D:
+                is3D = true
+            default:
+                is3D = false
+            }
+            let themeValue: Any = skin.theme.map { $0 as Any } ?? NSNull()
+            return [
+                "id": skin.id,
+                "displayName": skin.localizedDisplayName,
+                "theme": themeValue,
+                "sourceLabel": skin.sourceLabel,
+                "is3D": is3D,
+                "prefersPixelCrisp": skin.prefersPixelCrisp,
+            ]
+        }
+        writeJSONResponse(fd: fd, status: 200, origin: origin, obj: [
+            "ok": true,
+            "activeSkinId": activeId,
+            "skins": items,
+        ])
+    }
+
+    private func handleSelectSkin(body: Data, fd: Int32, origin: String?) {
+        guard let obj = try? JSONSerialization.jsonObject(with: body) as? [String: Any] else {
+            writeJSONResponse(fd: fd, status: 400, origin: origin, obj: ["ok": false, "error": "Invalid JSON body"])
+            return
+        }
+        let rawSkinId = (obj["skinId"] as? String) ?? (obj["id"] as? String) ?? ""
+        let skinId = rawSkinId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !skinId.isEmpty else {
+            writeJSONResponse(fd: fd, status: 400, origin: origin, obj: ["ok": false, "error": "Missing skinId"])
+            return
+        }
+
+        let selected = onSelectSkin?(skinId) ?? false
+        guard selected else {
+            writeJSONResponse(fd: fd, status: 404, origin: origin, obj: [
+                "ok": false,
+                "error": "Skin not found: \(skinId)",
+            ])
+            return
+        }
+
+        let activeId = activeSkinIdProvider?() ?? skinId
+        writeJSONResponse(fd: fd, status: 200, origin: origin, obj: [
+            "ok": true,
+            "activeSkinId": activeId,
+        ])
     }
 
     private func handleAiCutout(body: Data, fd: Int32, origin: String?) {

@@ -18,6 +18,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const EMIT_MJS = path.join(REPO_ROOT, 'plugin', 'bin', 'petpet-emit.mjs');
 const WIN_OVERLAY_DIR = path.join(REPO_ROOT, 'packages', 'windows-overlay');
+const MAC_OVERLAY_DIR = path.join(REPO_ROOT, 'packages', 'macos-overlay');
 
 function runNodeEmitter(stdinText, envOverrides = {}) {
   return new Promise((resolve, reject) => {
@@ -580,6 +581,92 @@ function testPowerShellInstallersAndXamlNames() {
   assert.ok(uninstPs1.includes('$PurgeSkins') && uninstPs1.includes('PetPetOverlay'));
 }
 
+function testMacosAndWindowsSelectSkinParity() {
+  const macServerSwift = fs.readFileSync(
+    path.join(MAC_OVERLAY_DIR, 'Sources', 'LocalStudioServer.swift'),
+    'utf8',
+  );
+  const macMainSwift = fs.readFileSync(
+    path.join(MAC_OVERLAY_DIR, 'Sources', 'main.swift'),
+    'utf8',
+  );
+  const macScene3dSwift = fs.readFileSync(
+    path.join(MAC_OVERLAY_DIR, 'Sources', 'PetScene3DView.swift'),
+    'utf8',
+  );
+  const winServerCs = fs.readFileSync(
+    path.join(WIN_OVERLAY_DIR, 'Services', 'LocalStudioServer.cs'),
+    'utf8',
+  );
+  const winSkinLoaderCs = fs.readFileSync(
+    path.join(WIN_OVERLAY_DIR, 'Services', 'SkinLoader.cs'),
+    'utf8',
+  );
+
+  // Both platforms must bind 19823 and guard POST routes with Origin allowlist + X-PetPet-Studio
+  assert.ok(macServerSwift.includes('19823'), 'LocalStudioServer.swift must bind port 19823');
+  assert.ok(macServerSwift.includes('x-petpet-studio'), 'LocalStudioServer.swift must check X-PetPet-Studio');
+  assert.ok(macServerSwift.includes('isAllowedOrigin'), 'LocalStudioServer.swift must check Origin allowlist');
+  assert.ok(winServerCs.includes('19823'), 'LocalStudioServer.cs must bind port 19823');
+  assert.ok(winServerCs.includes('x-petpet-studio'), 'LocalStudioServer.cs must check X-PetPet-Studio');
+  assert.ok(winServerCs.includes('IsAllowedOrigin'), 'LocalStudioServer.cs must check Origin allowlist');
+
+  // Both platforms must implement GET /skins and POST /select-skin
+  assert.ok(
+    /case\s*\(\s*"GET"\s*,\s*"\/skins"\s*\)/.test(macServerSwift),
+    'LocalStudioServer.swift must implement GET /skins',
+  );
+  assert.ok(
+    /case\s*\(\s*"POST"\s*,\s*"\/select-skin"\s*\)/.test(macServerSwift),
+    'LocalStudioServer.swift must implement POST /select-skin',
+  );
+  assert.ok(
+    /case\s*\(\s*"GET"\s*,\s*"\/skins"\s*\)/.test(winServerCs),
+    'LocalStudioServer.cs must implement GET /skins',
+  );
+  assert.ok(
+    /case\s*\(\s*"POST"\s*,\s*"\/select-skin"\s*\)/.test(winServerCs),
+    'LocalStudioServer.cs must implement POST /select-skin',
+  );
+
+  // Verify shared payload keys and error/success statuses across both HTTP servers
+  for (const token of ['onSelectSkin', 'activeSkinId', '"skinId"', '"id"', '400', '404', '200']) {
+    assert.ok(macServerSwift.includes(token), `LocalStudioServer.swift missing ${token}`);
+  }
+  for (const token of ['OnSelectSkin', 'activeSkinId', '"skinId"', '"id"', '400', '404', '200']) {
+    assert.ok(winServerCs.includes(token), `LocalStudioServer.cs missing ${token}`);
+  }
+  for (const field of ['"id"', '"displayName"', '"theme"', '"sourceLabel"', '"is3D"', '"prefersPixelCrisp"']) {
+    assert.ok(macServerSwift.includes(field), `LocalStudioServer.swift GET /skins missing field ${field}`);
+    assert.ok(winServerCs.includes(field), `LocalStudioServer.cs GET /skins missing field ${field}`);
+  }
+
+  // Verify macOS main.swift wires HTTP onSelectSkin, skinsProvider, activeSkinIdProvider, and socket selectSkin
+  for (const token of [
+    'localStudioServer.onSelectSkin',
+    'localStudioServer.skinsProvider',
+    'localStudioServer.activeSkinIdProvider',
+    'ctrl == "selectSkin"',
+    'toast.appliedNewSkin',
+    'caseInsensitiveCompare',
+  ]) {
+    assert.ok(macMainSwift.includes(token), `main.swift missing ${token}`);
+  }
+
+  // Verify all 6 True-3D presets exist on both macOS and Windows
+  for (const pet3dId of [
+    'clay-slime-3d',
+    'voxel-shiba-3d',
+    'clay-capy-3d',
+    'voxel-cat-3d',
+    'clay-bunny-3d',
+    'voxel-dragon-3d',
+  ]) {
+    assert.ok(macScene3dSwift.includes(`"${pet3dId}"`), `PetScene3DView.swift missing 3D pet ${pet3dId}`);
+    assert.ok(winSkinLoaderCs.includes(`"${pet3dId}"`), `SkinLoader.cs missing 3D pet ${pet3dId}`);
+  }
+}
+
 testHooksJsonConfiguration();
 testHelperFunctions();
 await testWindowsHttpHookDeliveryAndReply();
@@ -588,5 +675,6 @@ await testDarwinBinaryDelegation();
 testWindowsCommandLineExtractionRegexes();
 testStudioHttpContractAndWindowsStaticAudit();
 testPowerShellInstallersAndXamlNames();
+testMacosAndWindowsSelectSkinParity();
 
-console.log('test-windows-bridge: 8/8 test suites passed.');
+console.log('test-windows-bridge: 9/9 test suites passed.');
