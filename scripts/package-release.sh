@@ -62,11 +62,13 @@ cp -R "${REPO_ROOT}/plugin/sidecars" "${STAGE_DIR}/plugin/sidecars"
 cp -R "${REPO_ROOT}/plugin/mcp-server/dist" "${STAGE_DIR}/plugin/mcp-server/dist"
 
 cp "${REPO_ROOT}/plugin/bin/petpet-install-skin.mjs" "${STAGE_DIR}/plugin/bin/petpet-install-skin.mjs"
+cp "${REPO_ROOT}/plugin/bin/petpet-emit.mjs" "${STAGE_DIR}/plugin/bin/petpet-emit.mjs"
 cp "${REPO_ROOT}/plugin/bin/petpet-emit" "${STAGE_DIR}/plugin/bin/petpet-emit"
 cp "${REPO_ROOT}/plugin/bin/petpet-cutout" "${STAGE_DIR}/plugin/bin/petpet-cutout"
 cp "${REPO_ROOT}/plugin/bin/petpet-clean-sprite" "${STAGE_DIR}/plugin/bin/petpet-clean-sprite"
 chmod +x \
   "${STAGE_DIR}/plugin/bin/petpet-install-skin.mjs" \
+  "${STAGE_DIR}/plugin/bin/petpet-emit.mjs" \
   "${STAGE_DIR}/plugin/bin/petpet-emit" \
   "${STAGE_DIR}/plugin/bin/petpet-cutout" \
   "${STAGE_DIR}/plugin/bin/petpet-clean-sprite"
