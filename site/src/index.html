@@ -52,8 +52,8 @@
     <!-- 68px Sticky Left Icon Rail -->
     <aside class="appSidebar" aria-label="Primary Navigation">
       <div class="railTop">
-        <a class="brandMark checkerStage" href="#/" aria-label="PetPet">
-          <img src="{{ASSET_ROOT}}/assets/logo.png" alt="PetPet" width="32" height="32">
+        <a class="brandMark" href="#/" aria-label="PetPet">
+          <img src="{{ASSET_ROOT}}/assets/logo.png" alt="PetPet" width="38" height="38">
         </a>
 
         <nav class="railNav" aria-label="Routes">
@@ -148,7 +148,6 @@
                   </svg>
                   <span data-i18n="installBar.copy">Copy</span>
                 </button>
-                <a class="stripMetaLink" href="#/install" data-i18n="installBar.guide">Setup</a>
                 <a class="stripMetaLink" href="https://github.com/jimmypeng-ai/agy-petpet/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="installBar.release">v0.2.0</a>
               </div>
             </div>
@@ -342,31 +341,31 @@
 
               <div class="workbenchStagePane">
                 <div class="stageTelemetryBar">
-                  <span id="tester-telemetry-text">1536x2288 · 8x11 · Cell 192x208 · R0 [1/6]</span>
-                  <div class="fpsChoices">
-                    <span id="tester-mode-badge" class="modeTag" data-i18n="creators.tester.modeSheet">8x11 Sheet</span>
-                    <button type="button" id="toggle-tester-atlas" class="fpsBtn" aria-pressed="false" data-i18n="creators.tester.atlasLabel">8x11 Atlas View</button>
+                  <span id="tester-telemetry-text" data-i18n="creators.tester.teleDefault">1536x2288 · 8x11 · Cell 192x208 · R0 Idle [1/6]</span>
+                  <div class="segCapsule segCapsule--compact" role="group" aria-label="Stage View">
+                    <button type="button" class="segBtn" data-tester-view="cell" aria-pressed="true" data-i18n="creators.tester.viewCell">Cell Stage</button>
+                    <button type="button" class="segBtn" data-tester-view="atlas" aria-pressed="false" data-i18n="creators.tester.viewAtlas">8x11 Atlas</button>
                   </div>
                 </div>
 
-                <div class="testerCanvasWrap checkerStage">
+                <div id="tester-canvas-wrap" class="testerCanvasWrap checkerStage">
                   <canvas id="tester-stage-canvas" width="640" height="256"></canvas>
                 </div>
 
                 <div class="rowMatrixWrap">
                   <span class="fieldLabel" data-i18n="creators.tester.rowsLabel">OPENPETS V2 ACTION ROWS (R0-R10)</span>
                   <div id="tester-row-grid" class="rowMatrixGrid">
-                    <button type="button" class="rowBtn" data-tester-row="0" aria-pressed="true"><span>R0 Idle</span><span class="rowFramesMeta">6f</span></button>
-                    <button type="button" class="rowBtn" data-tester-row="1" aria-pressed="false"><span>R1 Run R</span><span class="rowFramesMeta">8f</span></button>
-                    <button type="button" class="rowBtn" data-tester-row="2" aria-pressed="false"><span>R2 Run L</span><span class="rowFramesMeta">8f</span></button>
-                    <button type="button" class="rowBtn" data-tester-row="3" aria-pressed="false"><span>R3 Wave</span><span class="rowFramesMeta">4f</span></button>
-                    <button type="button" class="rowBtn" data-tester-row="4" aria-pressed="false"><span>R4 Jump</span><span class="rowFramesMeta">5f</span></button>
-                    <button type="button" class="rowBtn" data-tester-row="5" aria-pressed="false"><span>R5 Failed</span><span class="rowFramesMeta">8f</span></button>
-                    <button type="button" class="rowBtn" data-tester-row="6" aria-pressed="false"><span>R6 Wait</span><span class="rowFramesMeta">6f</span></button>
-                    <button type="button" class="rowBtn" data-tester-row="7" aria-pressed="false"><span>R7 Working</span><span class="rowFramesMeta">6f</span></button>
-                    <button type="button" class="rowBtn" data-tester-row="8" aria-pressed="false"><span>R8 Review</span><span class="rowFramesMeta">6f</span></button>
-                    <button type="button" class="rowBtn" data-tester-row="9" aria-pressed="false"><span>R9 Gaze A</span><span class="rowFramesMeta">8f</span></button>
-                    <button type="button" class="rowBtn" data-tester-row="10" aria-pressed="false"><span>R10 Gaze B</span><span class="rowFramesMeta">8f</span></button>
+                    <button type="button" class="rowBtn" data-tester-row="0" aria-pressed="true"><span data-i18n="creators.rows.r0">R0 Idle</span><span class="rowFramesMeta" data-i18n="creators.rows.f6">6f</span></button>
+                    <button type="button" class="rowBtn" data-tester-row="1" aria-pressed="false"><span data-i18n="creators.rows.r1">R1 Run R</span><span class="rowFramesMeta" data-i18n="creators.rows.f8">8f</span></button>
+                    <button type="button" class="rowBtn" data-tester-row="2" aria-pressed="false"><span data-i18n="creators.rows.r2">R2 Run L</span><span class="rowFramesMeta" data-i18n="creators.rows.f8">8f</span></button>
+                    <button type="button" class="rowBtn" data-tester-row="3" aria-pressed="false"><span data-i18n="creators.rows.r3">R3 Wave</span><span class="rowFramesMeta" data-i18n="creators.rows.f4">4f</span></button>
+                    <button type="button" class="rowBtn" data-tester-row="4" aria-pressed="false"><span data-i18n="creators.rows.r4">R4 Jump</span><span class="rowFramesMeta" data-i18n="creators.rows.f5">5f</span></button>
+                    <button type="button" class="rowBtn" data-tester-row="5" aria-pressed="false"><span data-i18n="creators.rows.r5">R5 Failed</span><span class="rowFramesMeta" data-i18n="creators.rows.f8">8f</span></button>
+                    <button type="button" class="rowBtn" data-tester-row="6" aria-pressed="false"><span data-i18n="creators.rows.r6">R6 Wait</span><span class="rowFramesMeta" data-i18n="creators.rows.f6">6f</span></button>
+                    <button type="button" class="rowBtn" data-tester-row="7" aria-pressed="false"><span data-i18n="creators.rows.r7">R7 Working</span><span class="rowFramesMeta" data-i18n="creators.rows.f6">6f</span></button>
+                    <button type="button" class="rowBtn" data-tester-row="8" aria-pressed="false"><span data-i18n="creators.rows.r8">R8 Review</span><span class="rowFramesMeta" data-i18n="creators.rows.f6">6f</span></button>
+                    <button type="button" class="rowBtn" data-tester-row="9" aria-pressed="false"><span data-i18n="creators.rows.r9">R9 Gaze A</span><span class="rowFramesMeta" data-i18n="creators.rows.f8">8f</span></button>
+                    <button type="button" class="rowBtn" data-tester-row="10" aria-pressed="false"><span data-i18n="creators.rows.r10">R10 Gaze B</span><span class="rowFramesMeta" data-i18n="creators.rows.f8">8f</span></button>
                   </div>
                 </div>
               </div>
@@ -416,7 +415,7 @@
                   <span data-i18n="creators.spec.copySnippet">Copy Snippet</span>
                 </button>
               </div>
-              <pre id="recipe-code-pre" class="recipeCodePre">Use hatch-pet (pixel-game preset): create a 16-bit SNES pixel desktop pet of an iced-americano Shiba Inu, 2-head chibi proportions, big glossy eyes with white specular catchlights, dark #1A1C2C pixel contour, centered on pure flat #FFFFFF background with 18% blank margin, then install and hot-switch on my desktop.</pre>
+              <pre id="recipe-code-pre" class="recipeCodePre" data-i18n="creators.spec.recipePixel">Use hatch-pet (pixel-game preset): create a 16-bit SNES pixel desktop pet of an iced-americano Shiba Inu, 2-head chibi proportions, big glossy eyes with white specular catchlights, dark #1A1C2C pixel contour, centered on pure flat #FFFFFF background with 18% blank margin, then install and hot-switch on my desktop.</pre>
             </div>
 
             <!-- 3-Step CC0-1.0 PR Submission Strip -->
@@ -580,8 +579,8 @@
 
       <div id="modal-stage-box" class="modalStageBox checkerStage">
         <canvas id="modal-stage-canvas" width="680" height="230"></canvas>
-        <span class="modalHintOverlay" data-i18n="modal.dragHint">Drag stage to orbit 3D yaw · Click states to preview motion</span>
       </div>
+      <p id="modal-hint-caption" class="modalStageCaption" data-i18n="modal.hint2d">Live OpenPets v2 frame preview · Switch states below</p>
 
       <div class="rowMatrixWrap">
         <span class="fieldLabel" data-i18n="modal.rowsHeading">ACTION STATE PREVIEW</span>

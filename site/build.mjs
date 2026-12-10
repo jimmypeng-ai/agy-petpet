@@ -13,6 +13,7 @@ import { LOCALES } from './src/locales.mjs';
 import {
   REPRESENTATIVE_SHEET_IDS,
   SKIN_TRANSLATIONS,
+  TAG_LABELS,
   THEMES,
   TRUE_3D_PETS,
 } from './src/pets-data.mjs';
@@ -604,7 +605,10 @@ function renderPetCardsHtml(locale, assetRoot, pets) {
       const thName = escapeHtml(th?.name?.[locale] || th?.name?.en || pet.themeId);
       const imgSrc = `${assetRoot}${pet.previewUrl.slice(1)}`;
       const pixClass = pet.renderMode === 'pixel' ? ' pixelated' : '';
-      const formatBadge = pet.is3D ? 'TRUE-3D' : pet.hasSheet ? 'V2 · 8x11' : '2.5D · V2';
+      const badgeKey = pet.is3D ? 'true3d' : pet.hasSheet ? 'sheet' : 'simple';
+      const formatBadge = escapeHtml(TAG_LABELS.formatBadge[badgeKey]?.[locale] || TAG_LABELS.formatBadge[badgeKey].en);
+      const renderTag = escapeHtml(TAG_LABELS.renderMode[pet.renderMode]?.[locale] || pet.renderMode);
+      const locoTag = escapeHtml(TAG_LABELS.locomotion[pet.locomotion]?.[locale] || pet.locomotion);
 
       return `<article class="petCard" data-pet-id="${escapeHtml(pet.id)}" data-theme-id="${escapeHtml(pet.themeId)}">
               <div class="petCardPreview checkerStage">
@@ -639,8 +643,8 @@ function renderPetCardsHtml(locale, assetRoot, pets) {
                 </p>
                 <p class="petDesc">${desc}</p>
                 <div class="petTags">
-                  <span class="tagPill">${escapeHtml(pet.renderMode)}</span>
-                  <span class="tagPill">${escapeHtml(pet.locomotion)}</span>
+                  <span class="tagPill">${renderTag}</span>
+                  <span class="tagPill">${locoTag}</span>
                 </div>
               </div>
               <div class="petCardFooter">
@@ -759,6 +763,9 @@ function renderCollectionRanksHtml(locale, assetRoot, pets) {
     const rankNum = String(idx + 1).padStart(2, '0');
     const title = escapeHtml(th.name[locale] || th.name.en);
     const cnt = counts.get(th.id) || 6;
+    const renderText = typeof th.renderLabel === 'object'
+      ? (th.renderLabel[locale] || th.renderLabel.en)
+      : th.renderLabel;
 
     const thumbs = th.sampleIds
       .map((sid) => {
@@ -783,7 +790,7 @@ function renderCollectionRanksHtml(locale, assetRoot, pets) {
                   </div>
                   <div class="metricCell">
                     <span class="metricLabel">${lblRender}</span>
-                    <span class="metricVal">${escapeHtml(th.renderLabel)}</span>
+                    <span class="metricVal">${escapeHtml(renderText)}</span>
                   </div>
                   <div class="metricCell">
                     <span class="metricLabel">${lblLicense}</span>
@@ -856,11 +863,20 @@ function applyStaticI18nToHtml(rawHtml, locale) {
     }
   );
 
-  // 5. Localize capsule default prompt value
+  // 5. Localize capsule default prompt value & tester default sample name
   const capPrompt = escapeHtml(getDictStr(locale, 'installPage.capsulePromptDefault'));
   out = out.replace(
     /(id="capsule-prompt-input"[^>]*\bvalue=")[^"]*(")/,
     `$1${capPrompt}$2`
+  );
+  const emberNames = {
+    en: 'Ember Flame Sprite',
+    'zh-CN': '火焰小精灵',
+    ja: 'フレイム精霊',
+  };
+  out = out.replace(
+    /(id="tester-name-input"[^>]*\bvalue=")[^"]*(")/,
+    `$1${escapeHtml(emberNames[locale] || emberNames.en)}$2`
   );
 
   return out;

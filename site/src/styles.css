@@ -244,26 +244,26 @@ pre,
 }
 
 .brandMark {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
-  border: 1px solid var(--border);
   display: grid;
   place-items: center;
   margin-bottom: 10px;
   overflow: hidden;
-  transition: border-color 150ms ease, transform 150ms ease;
+  transition: transform 150ms ease, opacity 150ms ease;
 }
 
 .brandMark:hover {
-  border-color: var(--border-strong);
   transform: translateY(-1px);
+  opacity: 0.92;
 }
 
 .brandMark img {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  object-fit: cover;
 }
 
 .railNav {
@@ -524,6 +524,16 @@ html:not([data-theme="dark"]) .iconSun {
 .segBtn.isActive {
   background: var(--primary-bg);
   color: var(--primary-fg);
+}
+
+.segCapsule--compact {
+  padding: 2px;
+}
+
+.segCapsule--compact .segBtn {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 11px;
 }
 
 .segBtn svg {
@@ -791,6 +801,7 @@ html:not([data-theme="dark"]) .iconSun {
 }
 
 .petCard {
+  min-width: 0;
   border-radius: var(--radius-xl);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -853,7 +864,7 @@ html:not([data-theme="dark"]) .iconSun {
   height: 128px;
 }
 
-/* 3 Top-Right 28x28 Circular Quick Actions */
+/* 3 Top-Right 28x28 Circular Quick Actions — quiet at rest, revealed on hover/focus/active */
 .cardQuickActions {
   position: absolute;
   top: 10px;
@@ -862,6 +873,23 @@ html:not([data-theme="dark"]) .iconSun {
   display: flex;
   align-items: center;
   gap: 5px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cardQuickActions {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-2px);
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+
+  .petCard:hover .cardQuickActions,
+  .petCard:focus-within .cardQuickActions,
+  .petCard.isCursorActive .cardQuickActions {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
 }
 
 .cardQuickBtn {
@@ -1068,8 +1096,9 @@ html[data-theme="dark"] .cardQuickBtn.activeSoft {
 }
 
 .creatorFeatureCard {
+  min-width: 0;
   border-radius: var(--radius-xl);
-  border: 1px solid var(--accent-border);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--border));
   background: var(--surface);
   padding: 18px;
   display: flex;
@@ -1087,9 +1116,9 @@ html[data-theme="dark"] .cardQuickBtn.activeSoft {
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  border: 1px solid var(--accent-border);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--accent-soft) 65%, var(--surface));
+  color: var(--accent-deep);
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 600;
@@ -1197,6 +1226,7 @@ html[data-theme="dark"] .monogramBox {
 }
 
 .workbenchControls {
+  min-width: 0;
   padding: 22px;
   border-right: 1px solid var(--border);
   display: flex;
@@ -1299,14 +1329,10 @@ html[data-theme="dark"] .monogramBox {
 }
 
 .sampleChip[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+  border-color: var(--border-strong);
+  background: var(--surface-warm);
+  color: var(--ink);
   font-weight: 600;
-}
-
-html[data-theme="dark"] .sampleChip[aria-pressed="true"] {
-  color: var(--accent-deep);
 }
 
 .sampleChip img {
@@ -1365,14 +1391,10 @@ html[data-theme="dark"] .sampleChip[aria-pressed="true"] {
 }
 
 .toggleSwitchBtn[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+  border-color: var(--border-strong);
+  background: var(--surface-warm);
+  color: var(--ink);
   font-weight: 600;
-}
-
-html[data-theme="dark"] .toggleSwitchBtn[aria-pressed="true"] {
-  color: var(--accent-deep);
 }
 
 .toggleDot {
@@ -1383,7 +1405,7 @@ html[data-theme="dark"] .toggleSwitchBtn[aria-pressed="true"] {
 }
 
 .toggleSwitchBtn[aria-pressed="true"] .toggleDot {
-  background: var(--accent);
+  background: var(--accent-deep);
 }
 
 .fpsRow {
@@ -1430,6 +1452,7 @@ html[data-theme="dark"] .toggleSwitchBtn[aria-pressed="true"] {
 }
 
 .workbenchStagePane {
+  min-width: 0;
   padding: 22px;
   background: color-mix(in srgb, var(--bg) 42%, var(--surface));
   display: flex;
@@ -1465,12 +1488,21 @@ html[data-theme="dark"] .toggleSwitchBtn[aria-pressed="true"] {
   display: grid;
   place-items: center;
   overflow: hidden;
+  transition: min-height 160ms ease;
 }
 
 #tester-stage-canvas {
   width: 100%;
   height: 256px;
   display: block;
+}
+
+.testerCanvasWrap.isAtlasView {
+  min-height: 484px;
+}
+
+.testerCanvasWrap.isAtlasView #tester-stage-canvas {
+  height: 484px;
 }
 
 .rowMatrixWrap {
@@ -1549,6 +1581,7 @@ html[data-theme="dark"] .toggleSwitchBtn[aria-pressed="true"] {
 }
 
 .formatSpecCol {
+  min-width: 0;
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -1637,6 +1670,7 @@ html[data-theme="dark"] .toggleSwitchBtn[aria-pressed="true"] {
 }
 
 .prStepCell {
+  min-width: 0;
   padding: 18px 20px;
   display: flex;
   align-items: flex-start;
@@ -1729,12 +1763,12 @@ html[data-theme="dark"] .toggleSwitchBtn[aria-pressed="true"] {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  border: 1px solid var(--accent-border);
-  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--accent-soft) 65%, var(--surface));
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--accent-ink);
+  color: var(--accent-deep);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -1798,6 +1832,7 @@ html[data-theme="dark"] .rankMonogram {
 }
 
 .installOsPane {
+  min-width: 0;
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -1823,6 +1858,8 @@ html[data-theme="dark"] .rankMonogram {
 }
 
 .cmdBlock {
+  width: 100%;
+  max-width: 100%;
   padding: 13px 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
@@ -1887,6 +1924,7 @@ html[data-theme="dark"] .rankMonogram {
 }
 
 .capsuleCompanionBox {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1911,6 +1949,7 @@ html[data-theme="dark"] .rankMonogram {
 }
 
 .agyCapsuleWidget {
+  min-width: 0;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -1963,6 +2002,7 @@ html[data-theme="dark"] .rankMonogram {
 }
 
 .capsuleInputRow {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1970,6 +2010,7 @@ html[data-theme="dark"] .rankMonogram {
 
 .capsulePromptInput {
   flex: 1;
+  min-width: 0;
   height: 40px;
   padding: 0 12px;
   border-radius: var(--radius-sm);
@@ -2075,14 +2116,11 @@ html[data-theme="dark"] .rankMonogram {
   display: block;
 }
 
-.modalHintOverlay {
-  position: absolute;
-  bottom: 10px;
-  left: 14px;
+.modalStageCaption {
+  margin: -6px 0 0;
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--muted);
-  pointer-events: none;
 }
 
 .modalFooterActions {
@@ -2122,13 +2160,40 @@ html[data-theme="dark"] .rankMonogram {
 
 /* -------------------- Responsive Mobile & Tablet Layout -------------------- */
 
+@media (max-width: 1060px) {
+  .filterRow {
+    overflow: visible;
+  }
+
+  .filterTrack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .filterBtn {
+    height: 29px;
+    padding: 0 11px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .filterBtn[aria-pressed="true"] {
+    border-color: var(--primary-bg);
+  }
+}
+
 @media (max-width: 1040px) {
   .creatorSpotlights {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .workbenchCard {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .workbenchControls {
@@ -2223,7 +2288,7 @@ html[data-theme="dark"] .rankMonogram {
   .prStepsStrip,
   .installGrid,
   .capsuleStage {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .formatSpecCol + .formatSpecCol,
@@ -2239,6 +2304,14 @@ html[data-theme="dark"] .rankMonogram {
 }
 
 @media (max-width: 640px) {
+  .cardQuickActions {
+    display: none;
+  }
+
+  #gallery-engine-note {
+    display: none;
+  }
+
   .installStrip {
     flex-wrap: wrap;
     padding: 8px;

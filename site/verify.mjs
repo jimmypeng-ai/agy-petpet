@@ -196,6 +196,19 @@ function main() {
     for (const phrase of route.mustContain) {
       assert(html.includes(phrase), `Missing pre-rendered localized phrase "${phrase}" in ${route.relPath}`);
     }
+    if (route.locale !== 'en') {
+      const englishLeaks = [
+        '>CREATORS &amp; COLLECTIONS<',
+        '>IN-BROWSER WORKBENCH<',
+        '>SETUP &amp; RUNTIME<',
+        '>R0 Idle<',
+        'Use hatch-pet (pixel-game preset):',
+        '>Gouache 2.5D<',
+      ];
+      for (const leak of englishLeaks) {
+        assert(!html.includes(leak), `Untranslated English leak "${leak}" found in ${route.relPath}`);
+      }
+    }
     const cardMatches = html.match(/<article class="petCard"/g) || [];
     assert(cardMatches.length === 60, `Expected 60 pre-rendered pet cards in ${route.relPath}, got ${cardMatches.length}`);
 

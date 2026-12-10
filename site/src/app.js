@@ -476,13 +476,30 @@
     }
   }
 
+  function prepareHiDpiCanvas(canvas, fallbackW, fallbackH) {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var rect = canvas.getBoundingClientRect();
+    var cssW = rect.width > 8 ? rect.width : fallbackW;
+    var cssH = rect.height > 8 ? rect.height : fallbackH;
+    var targetW = Math.round(cssW * dpr);
+    var targetH = Math.round(cssH * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: cssW, h: cssH, dpr: dpr };
+  }
+
   function mountCardCanvas(card, pet, stage, staticImg) {
     if (card._hasCanvas) return;
     card._hasCanvas = true;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
     var canvas = document.createElement('canvas');
     canvas.className = 'petLiveCanvas';
-    canvas.width = 160;
-    canvas.height = 160;
+    canvas.width = Math.round(128 * dpr);
+    canvas.height = Math.round(128 * dpr);
     canvas.setAttribute('aria-hidden', 'true');
     if (staticImg) staticImg.hidden = true;
     stage.appendChild(canvas);
@@ -492,11 +509,15 @@
       loadImg(assetUrl(pet.previewUrl));
     }
 
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cardCanvases.push({
       card: card,
       pet: pet,
       canvas: canvas,
-      ctx: canvas.getContext('2d'),
+      ctx: ctx,
+      cssW: 128,
+      cssH: 128,
     });
   }
 
@@ -972,11 +993,17 @@
     var title = document.getElementById('modal-pet-title');
     var desc = document.getElementById('modal-pet-desc');
     var cli = document.getElementById('modal-cli-code');
+    var hintCaption = document.getElementById('modal-hint-caption');
+    var testerBtn = document.getElementById('btn-modal-tester');
+    var stageBox = document.getElementById('modal-stage-box');
 
     if (kicker) kicker.textContent = pet.is3D ? t('modal.kicker3d') : t('modal.kicker2d');
     if (title) title.textContent = getPetName(pet);
     if (desc) desc.textContent = getPetDesc(pet);
     if (cli) cli.textContent = buildPetCliSnippet(pet);
+    if (hintCaption) hintCaption.textContent = pet.is3D ? t('modal.dragHint3d') : t('modal.hint2d');
+    if (testerBtn) testerBtn.hidden = Boolean(pet.is3D);
+    if (stageBox) stageBox.style.cursor = pet.is3D ? 'grab' : 'default';
 
     var mBtns = document.querySelectorAll('[data-modal-motion]');
     for (var i = 0; i < mBtns.length; i++) {
@@ -1050,11 +1077,6 @@
       state.tester.cellH = isSheet ? Math.floor(h / 11) : 208;
       state.tester.processedCanvas = null;
       state.tester.loadedImg = img;
-
-      var badge = document.getElementById('tester-mode-badge');
-      if (badge) {
-        badge.textContent = isSheet ? t('creators.tester.modeSheet') : t('creators.tester.modePhoto');
-      }
     };
     img.src = url;
   }
@@ -1144,14 +1166,15 @@
     var src = getTesterProcessedSource();
     var rowSpec = ROW_SPECS[state.tester.activeRow] || ROW_SPECS[0];
     var col = reducedMotion ? 0 : Math.floor(clock * state.tester.fps) % rowSpec.frames;
+    var rowTitle = t('creators.rows.r' + rowSpec.row) || rowSpec.label;
 
     var teleEl = document.getElementById('tester-telemetry-text');
     if (teleEl) {
       var dimLabel =
         state.tester.sourceType === 'sheet'
-          ? state.tester.naturalW + 'x' + state.tester.naturalH + ' · 8x11 · Cell ' + state.tester.cellW + 'x' + state.tester.cellH
-          : state.tester.naturalW + 'x' + state.tester.naturalH + ' · 1-Photo -> Cell 192x208';
-      teleEl.textContent = dimLabel + ' · ' + rowSpec.label + ' [' + (col + 1) + '/' + rowSpec.frames + ']';
+          ? state.tester.naturalW + 'x' + state.tester.naturalH + ' · 8x11 · ' + t('creators.tester.teleCellWord') + ' ' + state.tester.cellW + 'x' + state.tester.cellH
+          : state.tester.naturalW + 'x' + state.tester.naturalH + ' · ' + t('creators.tester.telePhotoPrefix');
+      teleEl.textContent = dimLabel + ' · ' + rowTitle + ' [' + (col + 1) + '/' + rowSpec.frames + ']';
     }
 
     if (!src) {
@@ -1159,21 +1182,64 @@
       return;
     }
 
-    if (state.tester.atlasView && state.tester.sourceType === 'sheet') {
-      var pad = 12;
-      var availH = h - pad * 2;
-      var scale = Math.min((w - pad * 2) / state.tester.naturalW, availH / state.tester.naturalH);
-      var dw = state.tester.naturalW * scale;
-      var dh = state.tester.naturalH * scale;
-      var ox = (w - dw) * 0.5;
+    if (state.tester.atlasView) {
+      var padTop = 14;
+      var padLeft = 36;
+      var availW = w - padLeft - 14;
+      var availH = h - padTop * 2;
+      var atlasAspect = (8 * 192) / (11 * 208);
+      var dh = availH;
+      var dw = dh * atlasAspect;
+      if (dw > availW) {
+        dw = availW;
+        dh = dw / atlasAspect;
+      }
+      var ox = padLeft + (availW - dw) * 0.5;
       var oy = (h - dh) * 0.5;
-
-      ctx.imageSmoothingEnabled = !state.tester.pixelMode;
-      ctx.drawImage(src, ox, oy, dw, dh);
-
       var cellDw = dw / 8;
       var cellDh = dh / 11;
-      ctx.strokeStyle = 'rgba(199, 106, 4, 0.35)';
+
+      ctx.imageSmoothingEnabled = !state.tester.pixelMode;
+
+      if (state.tester.sourceType === 'sheet') {
+        ctx.drawImage(src, ox, oy, dw, dh);
+      } else {
+        for (var rIdx = 0; rIdx < ROW_SPECS.length; rIdx++) {
+          var rs = ROW_SPECS[rIdx];
+          for (var cIdx = 0; cIdx < rs.frames; cIdx++) {
+            var cOff = renderTesterSingleCellOffscreen(src, rs, cIdx);
+            ctx.drawImage(cOff, ox + cIdx * cellDw, oy + rs.row * cellDh, cellDw, cellDh);
+          }
+        }
+      }
+
+      // Subtle 8x11 grid lines & left-margin R0..R10 labels
+      ctx.strokeStyle = state.theme === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(22, 19, 14, 0.09)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(ox, oy, dw, dh);
+      for (var gc = 1; gc < 8; gc++) {
+        ctx.beginPath();
+        ctx.moveTo(ox + gc * cellDw, oy);
+        ctx.lineTo(ox + gc * cellDw, oy + dh);
+        ctx.stroke();
+      }
+      ctx.font = '500 10px "JetBrains Mono", monospace';
+      ctx.textBaseline = 'middle';
+      for (var gr = 0; gr < 11; gr++) {
+        if (gr > 0) {
+          ctx.beginPath();
+          ctx.moveTo(ox, oy + gr * cellDh);
+          ctx.lineTo(ox + dw, oy + gr * cellDh);
+          ctx.stroke();
+        }
+        ctx.fillStyle = gr === rowSpec.row ? '#c76a04' : (state.theme === 'dark' ? '#a39f95' : '#6e685d');
+        ctx.fillText('R' + gr, ox - 24, oy + (gr + 0.5) * cellDh);
+      }
+
+      // Active row wash & active frame cell highlight
+      ctx.fillStyle = 'rgba(199, 106, 4, 0.07)';
+      ctx.fillRect(ox, oy + rowSpec.row * cellDh, dw, cellDh);
+      ctx.strokeStyle = 'rgba(199, 106, 4, 0.45)';
       ctx.lineWidth = 1;
       ctx.strokeRect(ox, oy + rowSpec.row * cellDh, dw, cellDh);
 
@@ -1280,13 +1346,20 @@
     var sBtn = document.getElementById('toggle-tester-sticker');
     var cBtn = document.getElementById('toggle-tester-cutout');
     var gBtn = document.getElementById('toggle-tester-grid');
-    var aBtn = document.getElementById('toggle-tester-atlas');
+    var wrap = document.getElementById('tester-canvas-wrap');
 
     if (pBtn) pBtn.setAttribute('aria-pressed', state.tester.pixelMode ? 'true' : 'false');
     if (sBtn) sBtn.setAttribute('aria-pressed', state.tester.stickerRim ? 'true' : 'false');
     if (cBtn) cBtn.setAttribute('aria-pressed', state.tester.stripWhiteBg ? 'true' : 'false');
     if (gBtn) gBtn.setAttribute('aria-pressed', state.tester.showGrid ? 'true' : 'false');
-    if (aBtn) aBtn.setAttribute('aria-pressed', state.tester.atlasView ? 'true' : 'false');
+    if (wrap) wrap.classList.toggle('isAtlasView', Boolean(state.tester.atlasView));
+
+    var viewBtns = document.querySelectorAll('[data-tester-view]');
+    for (var i = 0; i < viewBtns.length; i++) {
+      var mode = viewBtns[i].getAttribute('data-tester-view');
+      var active = (mode === 'atlas' && state.tester.atlasView) || (mode === 'cell' && !state.tester.atlasView);
+      viewBtns[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
   }
 
   // -------------------- Pure-JS PKZIP & pet.json Starter Pack Generator --------------------
@@ -1450,16 +1523,10 @@
     var slug = (state.tester.slug || 'my-shiba').replace(/"/g, '');
     var dName = (state.tester.displayName || 'My Shiba').replace(/"/g, '');
     if (tab === 'sticker') {
-      return (
-        'Use hatch-pet (chibi-sticker preset): design a 2-head chibi vinyl sticker mascot of ' +
-        dName +
-        ', bold cel-shaded dark-slate outline, bright expressive eyes, centered full-body on pure flat #FFFFFF background with 18% blank margin, then install to my desktop.'
-      );
+      return t('creators.spec.recipeStickerPrefix') + dName + t('creators.spec.recipeStickerSuffix');
     }
     if (tab === 'rescue') {
-      return (
-        'Use hatch-pet (Photo Rescue workflow): inspect ./my-pet-photo.jpg for breed, coat markings, ear shape, pose, and eye color; redraw into a vivid 2-head 16-bit pixel mascot on pure flat #FFFFFF with 18% margin, strip background, add white sticker rim, and hot-switch PetPetOverlay.'
-      );
+      return t('creators.spec.recipeRescue');
     }
     if (tab === 'cli') {
       var renderMode = state.tester.pixelMode ? 'pixel' : 'smooth';
@@ -1473,9 +1540,7 @@
         '  --default "./' + slug + '-raw.png"'
       );
     }
-    return (
-      'Use hatch-pet (pixel-game preset): create a 16-bit SNES pixel desktop pet of an iced-americano Shiba Inu, 2-head chibi proportions, big glossy eyes with white specular catchlights, dark #1A1C2C pixel contour, centered on pure flat #FFFFFF background with 18% blank margin, then install and hot-switch on my desktop.'
-    );
+    return t('creators.spec.recipePixel');
   }
 
   function updateRecipeCode() {
@@ -1531,7 +1596,7 @@
         var rect = entry.card.getBoundingClientRect();
         if (rect.bottom < -60 || rect.top > vh + 60) continue;
         var act = state.hoveredPetId === entry.pet.id && state.globalMotion === 'idle' ? 'working' : state.globalMotion;
-        drawPetOnCanvas(entry.ctx, entry.canvas.width, entry.canvas.height, entry.pet, clock, act, -0.34);
+        drawPetOnCanvas(entry.ctx, entry.cssW, entry.cssH, entry.pet, clock, act, -0.34);
       }
     }
 
@@ -1544,8 +1609,9 @@
     if (state.route === 'install') {
       var capCanvas = document.getElementById('capsule-pet-canvas');
       if (capCanvas) {
+        var capSurface = prepareHiDpiCanvas(capCanvas, 164, 152);
         var capPet = getPetById(state.capsulePetId);
-        drawPetOnCanvas(capCanvas.getContext('2d'), capCanvas.width, capCanvas.height, capPet, clock, state.capsuleMotion, -0.32);
+        drawPetOnCanvas(capSurface.ctx, capSurface.w, capSurface.h, capPet, clock, state.capsuleMotion, -0.32);
       }
     }
 
@@ -1553,8 +1619,9 @@
     if (state.modalOpen) {
       var modCanvas = document.getElementById('modal-stage-canvas');
       if (modCanvas) {
+        var modSurface = prepareHiDpiCanvas(modCanvas, 520, 230);
         var modPet = getPetById(state.modalPetId);
-        drawPetOnCanvas(modCanvas.getContext('2d'), modCanvas.width, modCanvas.height, modPet, clock, state.modalMotion, state.modalYaw);
+        drawPetOnCanvas(modSurface.ctx, modSurface.w, modSurface.h, modPet, clock, state.modalMotion, state.modalYaw);
       }
     }
 
@@ -1566,8 +1633,9 @@
       if (curCanvas && !curCanvas.hidden) {
         curCanvas.style.transform =
           'translate3d(' + Math.round(state.cursorX + 14) + 'px, ' + Math.round(state.cursorY + 12) + 'px, 0)';
+        var curSurface = prepareHiDpiCanvas(curCanvas, 68, 68);
         var curPet = getPetById(state.cursorPetId);
-        drawPetOnCanvas(curCanvas.getContext('2d'), curCanvas.width, curCanvas.height, curPet, clock, state.globalMotion, -0.34);
+        drawPetOnCanvas(curSurface.ctx, curSurface.w, curSurface.h, curPet, clock, state.globalMotion, -0.34);
       }
     }
 
@@ -1723,6 +1791,14 @@
         return;
       }
 
+      // Tester Cell Stage | 8x11 Atlas segmented view switcher
+      var viewBtn = e.target.closest('[data-tester-view]');
+      if (viewBtn) {
+        state.tester.atlasView = viewBtn.getAttribute('data-tester-view') === 'atlas';
+        syncTesterToggleUI();
+        return;
+      }
+
       // Tester row R0-R10 selector
       var rowBtn = e.target.closest('[data-tester-row]');
       if (rowBtn) {
@@ -1842,13 +1918,6 @@
         syncTesterToggleUI();
       });
     }
-    var tAtlas = document.getElementById('toggle-tester-atlas');
-    if (tAtlas) {
-      tAtlas.addEventListener('click', function () {
-        state.tester.atlasView = !state.tester.atlasView;
-        syncTesterToggleUI();
-      });
-    }
 
     var slugIn = document.getElementById('tester-slug-input');
     if (slugIn) {
@@ -1921,6 +1990,8 @@
     var modalStageBox = document.getElementById('modal-stage-box');
     if (modalStageBox) {
       modalStageBox.addEventListener('pointerdown', function (e) {
+        var curModPet = getPetById(state.modalPetId);
+        if (!curModPet || !curModPet.is3D) return;
         state.modalDragging = true;
         state.modalDragStartX = e.clientX;
         state.modalDragBaseYaw = state.modalYaw;
