@@ -25647,34 +25647,102 @@ function resolveSkinsRegistryPath() {
   }
   return null;
 }
+var TRUE_3D_COMPANIONS = [
+  {
+    id: "clay-slime-3d",
+    displayName: "3D \u8F6F\u9676\u4E91\u6735\u53F2\u83B1\u59C6",
+    description: "Mint soft-clay body with cloud puff crown and orbiting gold octahedron star.",
+    license: "MIT",
+    theme: "\u539F\u751F\u771F 3D \u7CBE\u9009",
+    renderMode: "3d-clay",
+    is3D: true,
+    slots: 0
+  },
+  {
+    id: "voxel-shiba-3d",
+    displayName: "3D \u4F53\u7D20\u6781\u5BA2\u67F4\u72AC",
+    description: "Articulated voxel Shiba Inu with red scarf, head tracking, wagging tail, and tapping paws.",
+    license: "MIT",
+    theme: "\u539F\u751F\u771F 3D \u7CBE\u9009",
+    renderMode: "3d-voxel",
+    is3D: true,
+    slots: 0
+  },
+  {
+    id: "clay-capy-3d",
+    displayName: "3D \u8F6F\u9676\u4F5B\u7CFB\u6C34\u8C5A",
+    description: "Warm cocoa matte-clay capybara loaf balancing a swaying citrus yuzu on its head.",
+    license: "MIT",
+    theme: "\u539F\u751F\u771F 3D \u7CBE\u9009",
+    renderMode: "3d-clay",
+    is3D: true,
+    slots: 0
+  },
+  {
+    id: "voxel-cat-3d",
+    displayName: "3D \u4F53\u7D20\u7EC8\u7AEF\u9ED1\u732B",
+    description: "Midnight voxel cat with cyan chest terminal display, emerald eyes, and articulated tail.",
+    license: "MIT",
+    theme: "\u539F\u751F\u771F 3D \u7CBE\u9009",
+    renderMode: "3d-voxel",
+    is3D: true,
+    slots: 0
+  },
+  {
+    id: "clay-bunny-3d",
+    displayName: "3D \u8F6F\u9676\u7CEF\u7C73\u56E2\u5154",
+    description: "Ivory soft-clay mochi bunny with articulated floppy ears, cotton tail, and mini carrot.",
+    license: "MIT",
+    theme: "\u539F\u751F\u771F 3D \u7CBE\u9009",
+    renderMode: "3d-clay",
+    is3D: true,
+    slots: 0
+  },
+  {
+    id: "voxel-dragon-3d",
+    displayName: "3D \u4F53\u7D20\u7FE1\u7FE0\u5E7C\u9F99",
+    description: "Emerald-jade voxel baby dragon with burnished gold horns, spiked tail, and flapping wings.",
+    license: "MIT",
+    theme: "\u539F\u751F\u771F 3D \u7CBE\u9009",
+    renderMode: "3d-voxel",
+    is3D: true,
+    slots: 0
+  }
+];
 function loadBuiltInRegistryEntries() {
   const regPath = resolveSkinsRegistryPath();
+  let skins2D = null;
   if (regPath) {
     try {
       const parsed = JSON.parse(fs.readFileSync(regPath, "utf8"));
       if (Array.isArray(parsed.skins) && parsed.skins.length > 0) {
-        return parsed.skins.map((s) => ({
+        skins2D = parsed.skins.map((s) => ({
           id: s.id,
           displayName: s.displayName,
           description: s.description,
           license: s.license || "CC0-1.0",
           theme: s.theme,
           renderMode: s.renderMode,
+          is3D: false,
           slots: 1
         }));
       }
     } catch {
     }
   }
-  return STARTER_TEMPLATES.map((t) => ({
-    id: t.manifest.id,
-    displayName: t.manifest.displayName,
-    description: t.manifest.description,
-    license: t.manifest.license,
-    theme: t.manifest.theme,
-    renderMode: t.manifest.renderMode,
-    slots: Object.keys(t.svgs).length
-  }));
+  if (!skins2D) {
+    skins2D = STARTER_TEMPLATES.map((t) => ({
+      id: t.manifest.id,
+      displayName: t.manifest.displayName,
+      description: t.manifest.description,
+      license: t.manifest.license,
+      theme: t.manifest.theme,
+      renderMode: t.manifest.renderMode,
+      is3D: false,
+      slots: Object.keys(t.svgs).length
+    }));
+  }
+  return [...TRUE_3D_COMPANIONS, ...skins2D];
 }
 function parseDataDir() {
   const flag = process.argv.find((a) => a.startsWith("--data-dir="));
@@ -25810,9 +25878,9 @@ server.registerTool(
   "open_studio",
   {
     title: "PetPet Studio",
-    description: "Open the PetPet Skin Studio to upload custom photos/character images, browse 54 multi-style skins, and apply or export packs.",
+    description: "Open the PetPet Skin Studio to upload custom photos/character images, browse 60 companions (6 Native True-3D + 54 CC0-1.0 2.5D skins), and apply or export packs.",
     inputSchema: {
-      templateId: external_exports.string().optional().describe("Optional built-in skin ID (54 multi-style skins available)"),
+      templateId: external_exports.string().optional().describe("Optional built-in skin ID (60 companions: 6 Native True-3D + 54 CC0-1.0 2.5D skins available)"),
       imagePath: external_exports.string().optional().describe("Optional local image path to preload into slot 1"),
       id: external_exports.string().optional().describe("Optional lowercase kebab-case pet ID"),
       displayName: external_exports.string().optional().describe("Optional display name"),
@@ -25894,6 +25962,127 @@ server.registerTool(
         starters,
         exports,
         exportsDir: EXPORTS_DIR
+      }
+    };
+  }
+);
+async function postSelectSkinHttp(skinId) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 800);
+  try {
+    const res = await fetch("http://127.0.0.1:19823/select-skin", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-PetPet-Studio": "1"
+      },
+      body: JSON.stringify({ skinId }),
+      signal: controller.signal
+    });
+    const json = await res.json().catch(() => ({}));
+    return {
+      reachable: true,
+      ok: res.ok && json.ok !== false,
+      status: res.status,
+      activeSkinId: json.activeSkinId,
+      error: json.error
+    };
+  } catch (err2) {
+    return {
+      reachable: false,
+      ok: false,
+      error: err2 instanceof Error ? err2.message : String(err2)
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function findAvailableSkin(skinId) {
+  const trimmed = skinId.trim();
+  if (!trimmed || trimmed.includes("/") || trimmed.includes("\\") || trimmed.includes("..")) {
+    return null;
+  }
+  const builtIn = loadBuiltInRegistryEntries().find(
+    (s) => s.id.toLowerCase() === trimmed.toLowerCase()
+  );
+  if (builtIn) {
+    return { id: builtIn.id, source: "builtin", displayName: builtIn.displayName };
+  }
+  const localDir = path.join(os.homedir(), ".petpet", "local-skins", trimmed);
+  if (fs.existsSync(localDir) && fs.statSync(localDir).isDirectory()) {
+    return { id: trimmed, source: "local-skins", displayName: trimmed };
+  }
+  const exportDir = path.join(EXPORTS_DIR, trimmed);
+  if (fs.existsSync(exportDir) && fs.statSync(exportDir).isDirectory()) {
+    return { id: trimmed, source: "exports", displayName: trimmed };
+  }
+  return null;
+}
+server.registerTool(
+  "select_skin",
+  {
+    title: "Select Desktop Pet Skin",
+    description: "Switch the active PetPet desktop companion immediately to any of the 60 built-in pets (6 Native True-3D + 54 CC0-1.0 2.5D skins) or a local custom skin.",
+    inputSchema: {
+      skinId: external_exports.string().min(1).describe("Pet skin ID to activate (e.g. voxel-shiba-3d, clay-slime-3d, ember-sprite)"),
+      lang: external_exports.string().optional().describe("Optional locale for status message (zh-CN, en, ja)")
+    }
+  },
+  async ({ skinId, lang }) => {
+    const resolvedLang = resolvePetLocale(lang);
+    const match = findAvailableSkin(skinId);
+    if (!match) {
+      const msg = resolvedLang === "zh-CN" ? `\u672A\u627E\u5230\u76AE\u80A4 "${skinId}"\u3002\u8BF7\u5148\u8C03\u7528 list_skins \u67E5\u770B\u5168\u90E8 60 \u6B3E\u5185\u7F6E\u5BA0\u7269\u6216\u672C\u5730\u5BFC\u51FA\u5217\u8868\u3002` : resolvedLang === "ja" ? `\u30B9\u30AD\u30F3 "${skinId}" \u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3002list_skins \u3067\u516860\u7A2E\u985E\u306E\u5185\u8535\u30DA\u30C3\u30C8\u3084\u30ED\u30FC\u30AB\u30EB\u30B9\u30AD\u30F3\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : `Skin "${skinId}" not found in built-in 60 companions, ~/.petpet/local-skins, or ${EXPORTS_DIR}. Call list_skins to see valid IDs.`;
+      return {
+        isError: true,
+        content: [{ type: "text", text: msg }],
+        structuredContent: { ok: false, skinId, error: msg }
+      };
+    }
+    const displayName = match.source === "builtin" ? translateSkinName(match.id, resolvedLang, match.displayName) : match.displayName;
+    notifyOverlayEndpoint();
+    sendOverlayControl({ control: "selectSkin", skinId: match.id });
+    const httpRes = await postSelectSkinHttp(match.id);
+    if (httpRes.ok) {
+      const activeId = httpRes.activeSkinId ?? match.id;
+      const msg = resolvedLang === "zh-CN" ? `\u5DF2\u5C06\u684C\u9762\u5BA0\u7269\u5207\u6362\u4E3A\u300C${displayName}\u300D(${activeId})\u3002` : resolvedLang === "ja" ? `\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30DA\u30C3\u30C8\u3092\u300C${displayName}\u300D(${activeId}) \u306B\u5207\u308A\u66FF\u3048\u307E\u3057\u305F\u3002` : `Switched desktop pet to "${displayName}" (${activeId}).`;
+      return {
+        content: [{ type: "text", text: msg }],
+        structuredContent: {
+          ok: true,
+          skinId: match.id,
+          activeSkinId: activeId,
+          displayName,
+          source: match.source,
+          overlayConnected: true
+        }
+      };
+    }
+    if (httpRes.reachable) {
+      const msg = resolvedLang === "zh-CN" ? `\u684C\u9762\u7AEF\u5DF2\u6536\u5230\u5207\u6362\u8BF7\u6C42\uFF0C\u4F46\u672A\u52A0\u8F7D\u76AE\u80A4 "${match.id}" (${httpRes.error || `HTTP ${httpRes.status}`})\u3002\u82E5\u76AE\u80A4\u521A\u5BFC\u51FA\u5728 ${EXPORTS_DIR}\uFF0C\u8BF7\u5148\u901A\u8FC7 Studio \u70B9\u51FB\u300C\u4E00\u952E\u6362\u5230\u684C\u9762\u5BA0\u7269\u300D\u5199\u5165\u672C\u5730\u76AE\u80A4\u5E93\u3002` : resolvedLang === "ja" ? `\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30A2\u30D7\u30EA\u306F\u5FDC\u7B54\u3057\u307E\u3057\u305F\u304C\u3001\u30B9\u30AD\u30F3 "${match.id}" \u304C\u672A\u8AAD\u307F\u8FBC\u307F\u3067\u3059 (${httpRes.error || `HTTP ${httpRes.status}`})\u3002${EXPORTS_DIR} \u306B\u3042\u308B\u5834\u5408\u306F Studio \u304B\u3089\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u3078\u9069\u7528\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : `Overlay responded but could not activate "${match.id}" (${httpRes.error || `HTTP ${httpRes.status}`}). If exported to ${EXPORTS_DIR}, apply it via PetPet Studio to install into ~/.petpet/local-skins.`;
+      return {
+        content: [{ type: "text", text: msg }],
+        structuredContent: {
+          ok: false,
+          skinId: match.id,
+          displayName,
+          source: match.source,
+          overlayConnected: true,
+          error: httpRes.error
+        }
+      };
+    }
+    const offlineInstructions = resolvedLang === "zh-CN" ? `\u76AE\u80A4\u300C${displayName}\u300D(${match.id}) \u6821\u9A8C\u901A\u8FC7\uFF0C\u4F46\u672A\u68C0\u6D4B\u5230 PetPetOverlay \u684C\u9762\u7AEF\u8FD0\u884C\u3002\u8BF7\u5148\u542F\u52A8\u684C\u9762\u7AEF\uFF08macOS: open /Applications/PetPetOverlay.app \u6216\u8FD0\u884C bash <(curl -fsSL https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh)\uFF1BWindows: irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex\uFF09\u540E\u518D\u5207\u6362\u3002` : resolvedLang === "ja" ? `\u30B9\u30AD\u30F3\u300C${displayName}\u300D(${match.id}) \u306F\u6709\u52B9\u3067\u3059\u304C\u3001PetPetOverlay \u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30A2\u30D7\u30EA\u304C\u8D77\u52D5\u3057\u3066\u3044\u307E\u305B\u3093\u3002\u8D77\u52D5\u307E\u305F\u306F\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\uFF08macOS: open /Applications/PetPetOverlay.app \u307E\u305F\u306F quick-install.sh / Windows: quick-install.ps1\uFF09\u5F8C\u306B\u518D\u5B9F\u884C\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : `Skin "${displayName}" (${match.id}) is valid, but PetPetOverlay desktop app is not running yet. Launch or install it first \u2014 macOS: \`open /Applications/PetPetOverlay.app\` or \`bash <(curl -fsSL https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh)\`; Windows: \`irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex\`.`;
+    return {
+      content: [{ type: "text", text: offlineInstructions }],
+      structuredContent: {
+        ok: false,
+        skinId: match.id,
+        displayName,
+        source: match.source,
+        overlayConnected: false,
+        socketNotified: true,
+        instructions: offlineInstructions
       }
     };
   }

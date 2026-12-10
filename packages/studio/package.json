@@ -14,7 +14,10 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "sync:registry": "node scripts/sync-registry-thumbs.mjs",
+    "prebuild:web": "node scripts/sync-registry-thumbs.mjs",
     "build:web": "vite build --mode web",
+    "prebuild:mcp": "node scripts/sync-registry-thumbs.mjs",
     "build:mcp": "vite build --mode mcp && node -e \"require('node:fs').renameSync('../../plugin/mcp-server/dist/index.html', '../../plugin/mcp-server/dist/studio.html')\""
   },
   "dependencies": {

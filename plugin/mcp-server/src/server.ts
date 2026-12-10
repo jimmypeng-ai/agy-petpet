@@ -36,16 +36,83 @@ function resolveSkinsRegistryPath(): string | null {
   return null;
 }
 
-function loadBuiltInRegistryEntries(): Array<{
+interface BuiltInCompanionEntry {
   id: string;
   displayName: string;
   description: string;
   license: string;
   theme?: string;
   renderMode?: string;
+  is3D?: boolean;
   slots: number;
-}> {
+}
+
+const TRUE_3D_COMPANIONS: readonly BuiltInCompanionEntry[] = [
+  {
+    id: 'clay-slime-3d',
+    displayName: '3D 软陶云朵史莱姆',
+    description: 'Mint soft-clay body with cloud puff crown and orbiting gold octahedron star.',
+    license: 'MIT',
+    theme: '原生真 3D 精选',
+    renderMode: '3d-clay',
+    is3D: true,
+    slots: 0,
+  },
+  {
+    id: 'voxel-shiba-3d',
+    displayName: '3D 体素极客柴犬',
+    description: 'Articulated voxel Shiba Inu with red scarf, head tracking, wagging tail, and tapping paws.',
+    license: 'MIT',
+    theme: '原生真 3D 精选',
+    renderMode: '3d-voxel',
+    is3D: true,
+    slots: 0,
+  },
+  {
+    id: 'clay-capy-3d',
+    displayName: '3D 软陶佛系水豚',
+    description: 'Warm cocoa matte-clay capybara loaf balancing a swaying citrus yuzu on its head.',
+    license: 'MIT',
+    theme: '原生真 3D 精选',
+    renderMode: '3d-clay',
+    is3D: true,
+    slots: 0,
+  },
+  {
+    id: 'voxel-cat-3d',
+    displayName: '3D 体素终端黑猫',
+    description: 'Midnight voxel cat with cyan chest terminal display, emerald eyes, and articulated tail.',
+    license: 'MIT',
+    theme: '原生真 3D 精选',
+    renderMode: '3d-voxel',
+    is3D: true,
+    slots: 0,
+  },
+  {
+    id: 'clay-bunny-3d',
+    displayName: '3D 软陶糯米团兔',
+    description: 'Ivory soft-clay mochi bunny with articulated floppy ears, cotton tail, and mini carrot.',
+    license: 'MIT',
+    theme: '原生真 3D 精选',
+    renderMode: '3d-clay',
+    is3D: true,
+    slots: 0,
+  },
+  {
+    id: 'voxel-dragon-3d',
+    displayName: '3D 体素翡翠幼龙',
+    description: 'Emerald-jade voxel baby dragon with burnished gold horns, spiked tail, and flapping wings.',
+    license: 'MIT',
+    theme: '原生真 3D 精选',
+    renderMode: '3d-voxel',
+    is3D: true,
+    slots: 0,
+  },
+];
+
+function loadBuiltInRegistryEntries(): BuiltInCompanionEntry[] {
   const regPath = resolveSkinsRegistryPath();
+  let skins2D: BuiltInCompanionEntry[] | null = null;
   if (regPath) {
     try {
       const parsed = JSON.parse(fs.readFileSync(regPath, 'utf8')) as {
@@ -59,13 +126,14 @@ function loadBuiltInRegistryEntries(): Array<{
         }>;
       };
       if (Array.isArray(parsed.skins) && parsed.skins.length > 0) {
-        return parsed.skins.map((s) => ({
+        skins2D = parsed.skins.map((s) => ({
           id: s.id,
           displayName: s.displayName,
           description: s.description,
           license: s.license || 'CC0-1.0',
           theme: s.theme,
           renderMode: s.renderMode,
+          is3D: false,
           slots: 1,
         }));
       }
@@ -73,15 +141,19 @@ function loadBuiltInRegistryEntries(): Array<{
       // Fallback to compiled STARTER_TEMPLATES
     }
   }
-  return STARTER_TEMPLATES.map((t) => ({
-    id: t.manifest.id,
-    displayName: t.manifest.displayName,
-    description: t.manifest.description,
-    license: t.manifest.license,
-    theme: t.manifest.theme,
-    renderMode: t.manifest.renderMode,
-    slots: Object.keys(t.svgs).length,
-  }));
+  if (!skins2D) {
+    skins2D = STARTER_TEMPLATES.map((t) => ({
+      id: t.manifest.id,
+      displayName: t.manifest.displayName,
+      description: t.manifest.description,
+      license: t.manifest.license,
+      theme: t.manifest.theme,
+      renderMode: t.manifest.renderMode,
+      is3D: false,
+      slots: Object.keys(t.svgs).length,
+    }));
+  }
+  return [...TRUE_3D_COMPANIONS, ...skins2D];
 }
 
 function parseDataDir(): string {
@@ -229,9 +301,12 @@ server.registerTool(
   {
     title: 'PetPet Studio',
     description:
-      'Open the PetPet Skin Studio to upload custom photos/character images, browse 54 multi-style skins, and apply or export packs.',
+      'Open the PetPet Skin Studio to upload custom photos/character images, browse 60 companions (6 Native True-3D + 54 CC0-1.0 2.5D skins), and apply or export packs.',
     inputSchema: {
-      templateId: z.string().optional().describe('Optional built-in skin ID (54 multi-style skins available)'),
+      templateId: z
+        .string()
+        .optional()
+        .describe('Optional built-in skin ID (60 companions: 6 Native True-3D + 54 CC0-1.0 2.5D skins available)'),
       imagePath: z.string().optional().describe('Optional local image path to preload into slot 1'),
       id: z.string().optional().describe('Optional lowercase kebab-case pet ID'),
       displayName: z.string().optional().describe('Optional display name'),
@@ -319,6 +394,172 @@ server.registerTool(
         starters,
         exports,
         exportsDir: EXPORTS_DIR,
+      },
+    };
+  },
+);
+
+async function postSelectSkinHttp(
+  skinId: string,
+): Promise<{ reachable: boolean; ok: boolean; status?: number; activeSkinId?: string; error?: string }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 800);
+  try {
+    const res = await fetch('http://127.0.0.1:19823/select-skin', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-PetPet-Studio': '1',
+      },
+      body: JSON.stringify({ skinId }),
+      signal: controller.signal,
+    });
+    const json = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      activeSkinId?: string;
+      error?: string;
+    };
+    return {
+      reachable: true,
+      ok: res.ok && json.ok !== false,
+      status: res.status,
+      activeSkinId: json.activeSkinId,
+      error: json.error,
+    };
+  } catch (err) {
+    return {
+      reachable: false,
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function findAvailableSkin(skinId: string): {
+  id: string;
+  source: 'builtin' | 'local-skins' | 'exports';
+  displayName: string;
+} | null {
+  const trimmed = skinId.trim();
+  if (!trimmed || trimmed.includes('/') || trimmed.includes('\\') || trimmed.includes('..')) {
+    return null;
+  }
+  const builtIn = loadBuiltInRegistryEntries().find(
+    (s) => s.id.toLowerCase() === trimmed.toLowerCase(),
+  );
+  if (builtIn) {
+    return { id: builtIn.id, source: 'builtin', displayName: builtIn.displayName };
+  }
+
+  const localDir = path.join(os.homedir(), '.petpet', 'local-skins', trimmed);
+  if (fs.existsSync(localDir) && fs.statSync(localDir).isDirectory()) {
+    return { id: trimmed, source: 'local-skins', displayName: trimmed };
+  }
+
+  const exportDir = path.join(EXPORTS_DIR, trimmed);
+  if (fs.existsSync(exportDir) && fs.statSync(exportDir).isDirectory()) {
+    return { id: trimmed, source: 'exports', displayName: trimmed };
+  }
+  return null;
+}
+
+server.registerTool(
+  'select_skin',
+  {
+    title: 'Select Desktop Pet Skin',
+    description:
+      'Switch the active PetPet desktop companion immediately to any of the 60 built-in pets (6 Native True-3D + 54 CC0-1.0 2.5D skins) or a local custom skin.',
+    inputSchema: {
+      skinId: z.string().min(1).describe('Pet skin ID to activate (e.g. voxel-shiba-3d, clay-slime-3d, ember-sprite)'),
+      lang: z.string().optional().describe('Optional locale for status message (zh-CN, en, ja)'),
+    },
+  },
+  async ({ skinId, lang }) => {
+    const resolvedLang = resolvePetLocale(lang);
+    const match = findAvailableSkin(skinId);
+    if (!match) {
+      const msg =
+        resolvedLang === 'zh-CN'
+          ? `未找到皮肤 "${skinId}"。请先调用 list_skins 查看全部 60 款内置宠物或本地导出列表。`
+          : resolvedLang === 'ja'
+            ? `スキン "${skinId}" が見つかりません。list_skins で全60種類の内蔵ペットやローカルスキンを確認してください。`
+            : `Skin "${skinId}" not found in built-in 60 companions, ~/.petpet/local-skins, or ${EXPORTS_DIR}. Call list_skins to see valid IDs.`;
+      return {
+        isError: true,
+        content: [{ type: 'text', text: msg }],
+        structuredContent: { ok: false, skinId, error: msg },
+      };
+    }
+
+    const displayName =
+      match.source === 'builtin'
+        ? translateSkinName(match.id, resolvedLang, match.displayName)
+        : match.displayName;
+
+    notifyOverlayEndpoint();
+    sendOverlayControl({ control: 'selectSkin', skinId: match.id });
+    const httpRes = await postSelectSkinHttp(match.id);
+
+    if (httpRes.ok) {
+      const activeId = httpRes.activeSkinId ?? match.id;
+      const msg =
+        resolvedLang === 'zh-CN'
+          ? `已将桌面宠物切换为「${displayName}」(${activeId})。`
+          : resolvedLang === 'ja'
+            ? `デスクトップペットを「${displayName}」(${activeId}) に切り替えました。`
+            : `Switched desktop pet to "${displayName}" (${activeId}).`;
+      return {
+        content: [{ type: 'text', text: msg }],
+        structuredContent: {
+          ok: true,
+          skinId: match.id,
+          activeSkinId: activeId,
+          displayName,
+          source: match.source,
+          overlayConnected: true,
+        },
+      };
+    }
+
+    if (httpRes.reachable) {
+      const msg =
+        resolvedLang === 'zh-CN'
+          ? `桌面端已收到切换请求，但未加载皮肤 "${match.id}" (${httpRes.error || `HTTP ${httpRes.status}`})。若皮肤刚导出在 ${EXPORTS_DIR}，请先通过 Studio 点击「一键换到桌面宠物」写入本地皮肤库。`
+          : resolvedLang === 'ja'
+            ? `デスクトップアプリは応答しましたが、スキン "${match.id}" が未読み込みです (${httpRes.error || `HTTP ${httpRes.status}`})。${EXPORTS_DIR} にある場合は Studio からデスクトップへ適用してください。`
+            : `Overlay responded but could not activate "${match.id}" (${httpRes.error || `HTTP ${httpRes.status}`}). If exported to ${EXPORTS_DIR}, apply it via PetPet Studio to install into ~/.petpet/local-skins.`;
+      return {
+        content: [{ type: 'text', text: msg }],
+        structuredContent: {
+          ok: false,
+          skinId: match.id,
+          displayName,
+          source: match.source,
+          overlayConnected: true,
+          error: httpRes.error,
+        },
+      };
+    }
+
+    const offlineInstructions =
+      resolvedLang === 'zh-CN'
+        ? `皮肤「${displayName}」(${match.id}) 校验通过，但未检测到 PetPetOverlay 桌面端运行。请先启动桌面端（macOS: open /Applications/PetPetOverlay.app 或运行 bash <(curl -fsSL https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh)；Windows: irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex）后再切换。`
+        : resolvedLang === 'ja'
+          ? `スキン「${displayName}」(${match.id}) は有効ですが、PetPetOverlay デスクトップアプリが起動していません。起動またはインストール（macOS: open /Applications/PetPetOverlay.app または quick-install.sh / Windows: quick-install.ps1）後に再実行してください。`
+          : `Skin "${displayName}" (${match.id}) is valid, but PetPetOverlay desktop app is not running yet. Launch or install it first — macOS: \`open /Applications/PetPetOverlay.app\` or \`bash <(curl -fsSL https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh)\`; Windows: \`irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex\`.`;
+
+    return {
+      content: [{ type: 'text', text: offlineInstructions }],
+      structuredContent: {
+        ok: false,
+        skinId: match.id,
+        displayName,
+        source: match.source,
+        overlayConnected: false,
+        socketNotified: true,
+        instructions: offlineInstructions,
       },
     };
   },

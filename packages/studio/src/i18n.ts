@@ -131,6 +131,7 @@ export interface StudioMessages {
   aiCopyPromptBtn: string;
 
   pixelTag: string;
+  true3dTag: string;
 
   heroDropTitle: string;
   heroDropSub: string;
@@ -195,6 +196,10 @@ export interface StudioMessages {
   stageResume: string;
   stagePause: string;
   stageBackdropAria: string;
+  stageOrbitHint: string;
+  stageOrbitReset: string;
+  stageTrue3DHud: string;
+  true3dCustomNotice: string;
   backdropChecker: string;
   backdropDarkDesk: string;
   backdropLightDesk: string;
@@ -217,8 +222,16 @@ export interface StudioMessages {
   statusZipImportFailed: string;
   statusApplyingToDesktop: string;
   statusAppliedToDesktop: string;
+  statusSelectingBuiltIn: string;
+  statusSelectedBuiltIn: string;
+  statusTrue3DOfflinePrompt: string;
   statusOverlayOfflineDownloaded: string;
   statusApplyFailed: string;
+  offlineInstallBannerTitle: string;
+  offlineInstallBannerBody: string;
+  offlineInstallCopyMac: string;
+  offlineInstallCopyWin: string;
+  statusInstallCmdCopied: string;
   statusAiNeedInput: string;
   statusAiSubmitting: string;
   statusAiStarted: string;
@@ -306,6 +319,7 @@ export const STUDIO_MESSAGES: Record<PetLocale, StudioMessages> = {
     aiCopyPromptBtn: '复制提示词',
 
     pixelTag: '像素',
+    true3dTag: '真3D',
 
     heroDropTitle: '+ 选择 / 拖入本地图片或 .zip 包',
     heroDropSub: '支持自家猫狗照、表情包、角色图（仅保留在本地）',
@@ -370,6 +384,10 @@ export const STUDIO_MESSAGES: Record<PetLocale, StudioMessages> = {
     stageResume: '继续',
     stagePause: '暂停',
     stageBackdropAria: '预览背景',
+    stageOrbitHint: '拖拽旋转 3D 视角',
+    stageOrbitReset: '重置视角',
+    stageTrue3DHud: '{rowLabel} · 原生真 3D 预览',
+    true3dCustomNotice: '当前选中原生真 3D 模型（桌面端由 SceneKit / WPF 实时渲染）。上传图片或粘贴截图即可创建自定义 2.5D 皮肤。',
     backdropChecker: '透明棋盘',
     backdropDarkDesk: '深色桌面',
     backdropLightDesk: '浅色桌面',
@@ -392,8 +410,16 @@ export const STUDIO_MESSAGES: Record<PetLocale, StudioMessages> = {
     statusZipImportFailed: '导入 ZIP 失败: {error}',
     statusApplyingToDesktop: '正在保存到本机私有库并切换桌面宠物…',
     statusAppliedToDesktop: '已为桌面换上「{name}」，可随时在桌面控制中心切换',
+    statusSelectingBuiltIn: '正在切换桌面宠物为「{name}」…',
+    statusSelectedBuiltIn: '已将桌面宠物切换为「{name}」（原生直切）',
+    statusTrue3DOfflinePrompt: '未检测到本地桌面端：请先打开或安装 PetPetOverlay，即可一键切换「{name}」',
     statusOverlayOfflineDownloaded: '未检测到桌面端运行，已下载 {file}；也可先打开 PetPetOverlay 后再一键换装',
     statusApplyFailed: '应用失败: {error}',
+    offlineInstallBannerTitle: '桌面端尚未连接（独立预览模式）',
+    offlineInstallBannerBody: '可离线预览全套 60 款伴侣并导出 .zip；安装或启动 PetPetOverlay 即可一键换上桌面：',
+    offlineInstallCopyMac: '复制 macOS 安装命令',
+    offlineInstallCopyWin: '复制 Windows 安装命令',
+    statusInstallCmdCopied: '已复制 {os} 安装命令到剪贴板，在终端运行即可安装桌面端',
     statusAiNeedInput: '请先输入一句宠物描述，或上传一张参考图',
     statusAiSubmitting: '正在提交 AI 定制任务到 AGY…',
     statusAiStarted: '已发送至 AGY 后台绘制，完成后桌面宠物将自动热切换',
@@ -480,6 +506,7 @@ export const STUDIO_MESSAGES: Record<PetLocale, StudioMessages> = {
     aiCopyPromptBtn: 'Copy Prompt',
 
     pixelTag: 'Pixel',
+    true3dTag: '3D',
 
     heroDropTitle: '+ Choose or Drop Local Image / .zip Pack',
     heroDropSub: 'Supports pet photos, stickers, or character art (stored locally only)',
@@ -544,6 +571,10 @@ export const STUDIO_MESSAGES: Record<PetLocale, StudioMessages> = {
     stageResume: 'Resume',
     stagePause: 'Pause',
     stageBackdropAria: 'Preview backdrop',
+    stageOrbitHint: 'Drag to orbit 3D',
+    stageOrbitReset: 'Reset angle',
+    stageTrue3DHud: '{rowLabel} · Native True-3D',
+    true3dCustomNotice: 'Native True-3D rig active (rendered via SceneKit / WPF on desktop). Drop or paste an image anytime to craft a custom 2.5D skin.',
     backdropChecker: 'Checkerboard',
     backdropDarkDesk: 'Dark Desk',
     backdropLightDesk: 'Light Desk',
@@ -566,8 +597,16 @@ export const STUDIO_MESSAGES: Record<PetLocale, StudioMessages> = {
     statusZipImportFailed: 'ZIP import failed: {error}',
     statusApplyingToDesktop: 'Saving to local skin library and switching desktop pet…',
     statusAppliedToDesktop: 'Applied "{name}" to desktop pet. Switch anytime in Control Center.',
+    statusSelectingBuiltIn: 'Switching desktop pet to "{name}"…',
+    statusSelectedBuiltIn: 'Switched desktop pet to "{name}" natively.',
+    statusTrue3DOfflinePrompt: 'Desktop overlay offline: launch or install PetPetOverlay to switch to "{name}".',
     statusOverlayOfflineDownloaded: 'Desktop overlay not detected; downloaded {file}. Launch PetPetOverlay for 1-click hot-swap.',
     statusApplyFailed: 'Apply failed: {error}',
+    offlineInstallBannerTitle: 'Desktop App Offline (Standalone Preview)',
+    offlineInstallBannerBody: 'Preview all 60 companions & export .zip packs offline. Launch or install PetPetOverlay for 1-click live switching:',
+    offlineInstallCopyMac: 'Copy macOS Install',
+    offlineInstallCopyWin: 'Copy Windows Install',
+    statusInstallCmdCopied: 'Copied {os} install command to clipboard. Run it in your terminal to install PetPetOverlay.',
     statusAiNeedInput: 'Enter a short pet description or attach a reference photo first.',
     statusAiSubmitting: 'Submitting AI pet generation task to AGY…',
     statusAiStarted: 'Sent to AGY in background. Your desktop pet will hot-swap automatically once finished.',
@@ -654,6 +693,7 @@ export const STUDIO_MESSAGES: Record<PetLocale, StudioMessages> = {
     aiCopyPromptBtn: 'プロンプトをコピー',
 
     pixelTag: 'ドット',
+    true3dTag: '真3D',
 
     heroDropTitle: '+ ローカル画像または .zip パックを選択 / ドロップ',
     heroDropSub: 'ペット写真・スタンプ・立ち絵に対応（ローカルのみに保存）',
@@ -718,6 +758,10 @@ export const STUDIO_MESSAGES: Record<PetLocale, StudioMessages> = {
     stageResume: '再生',
     stagePause: '一時停止',
     stageBackdropAria: 'プレビュー背景',
+    stageOrbitHint: 'ドラッグで3D回転',
+    stageOrbitReset: '角度をリセット',
+    stageTrue3DHud: '{rowLabel} · ネイティブ真3D',
+    true3dCustomNotice: 'ネイティブ真3Dモデルを選択中です（デスクトップでは SceneKit / WPF で描画されます）。画像をドロップまたは貼り付けるとカスタム 2.5D スキンを作成できます。',
     backdropChecker: '透過チェッカー',
     backdropDarkDesk: 'ダークデスク',
     backdropLightDesk: 'ライトデスク',
@@ -740,8 +784,16 @@ export const STUDIO_MESSAGES: Record<PetLocale, StudioMessages> = {
     statusZipImportFailed: 'ZIP 読み込み失敗: {error}',
     statusApplyingToDesktop: 'ローカルライブラリに保存してデスクトップペットを切り替え中…',
     statusAppliedToDesktop: '「{name}」をデスクトップに適用しました。コントロールセンターからいつでも切り替え可能です',
+    statusSelectingBuiltIn: 'デスクトップペットを「{name}」に切り替え中…',
+    statusSelectedBuiltIn: 'デスクトップペットを「{name}」にネイティブ切り替えしました',
+    statusTrue3DOfflinePrompt: 'デスクトップアプリ未接続：PetPetOverlay を起動または導入すると「{name}」に切り替えできます',
     statusOverlayOfflineDownloaded: 'デスクトップアプリ未起動のため {file} をダウンロードしました。PetPetOverlay 起動中はワンクリック適用が可能です',
     statusApplyFailed: '適用失敗: {error}',
+    offlineInstallBannerTitle: 'デスクトップ未接続（スタンドアロンモード）',
+    offlineInstallBannerBody: '全60体のプレビューと .zip 書き出しが利用可能です。PetPetOverlay を起動・導入するとワンクリック適用できます：',
+    offlineInstallCopyMac: 'macOS 導入コマンド',
+    offlineInstallCopyWin: 'Windows 導入コマンド',
+    statusInstallCmdCopied: '{os} 用インストールコマンドをコピーしました。ターミナルで実行してください',
     statusAiNeedInput: 'ペットの説明を入力するか、参考写真を添付してください',
     statusAiSubmitting: 'AI カスタム生成タスクを AGY に送信中…',
     statusAiStarted: 'AGY バックグラウンド生成を開始しました。完了後に自動で切り替わります',

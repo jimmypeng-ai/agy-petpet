@@ -39,6 +39,15 @@ export interface ApplyLocalSkinResponse {
   localDir?: string;
 }
 
+export interface SelectSkinResponse {
+  ok: boolean;
+  activeSkinId?: string;
+  via?: 'mcp' | 'http';
+  offline?: boolean;
+  notFound?: boolean;
+  error?: string;
+}
+
 export interface AiHatchParams {
   prompt: string;
   stylePreset: string;
@@ -260,6 +269,76 @@ export class StudioBridge {
       return null;
     }
     return this.postLocalDaemon<ApplyLocalSkinResponse>('/apply-local-skin', params);
+  }
+
+  async selectBuiltInSkin(skinId: string, lang?: string): Promise<SelectSkinResponse> {
+    if (this.canSaveToDisk() && this.app && this.connected) {
+      try {
+        const result = await this.app.callServerTool({
+          name: 'select_skin',
+          arguments: lang ? { skinId, lang } : { skinId },
+        });
+        const sc = result.structuredContent as
+          | { ok?: boolean; activeSkinId?: string; overlayConnected?: boolean; error?: string }
+          | undefined;
+        if (sc?.ok) {
+          return {
+            ok: true,
+            activeSkinId: sc.activeSkinId ?? skinId,
+            via: 'mcp',
+          };
+        }
+        if (sc?.overlayConnected === false) {
+          return { ok: false, offline: true, error: sc.error };
+        }
+      } catch {
+        // Fall back to loopback overlay HTTP bridge
+      }
+    }
+
+    if (!this.localDaemonReady) {
+      await this.probeLocalDaemon();
+    }
+    if (!this.localDaemonReady) {
+      return { ok: false, offline: true };
+    }
+
+    try {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 1400);
+      const res = await fetch(`${LOCAL_DAEMON_BASE}/select-skin`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-PetPet-Studio': '1',
+        },
+        body: JSON.stringify({ skinId }),
+        signal: controller.signal,
+      });
+      window.clearTimeout(timer);
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        activeSkinId?: string;
+        error?: string;
+      };
+      if (res.ok) {
+        return {
+          ok: true,
+          activeSkinId: json.activeSkinId ?? skinId,
+          via: 'http',
+        };
+      }
+      if (res.status === 404) {
+        return { ok: false, notFound: true, error: json.error || `Skin not found: ${skinId}` };
+      }
+      return { ok: false, error: json.error || `HTTP ${res.status}` };
+    } catch (err) {
+      return {
+        ok: false,
+        offline: true,
+        error: err instanceof Error ? err.message : String(err),
+      };
+    }
   }
 
   async fetchRegistrySkins(): Promise<Array<RegistrySkinEntry & { previewUrl: string }>> {

@@ -10,7 +10,6 @@ import {
   getRowSpecs,
   getSharedUiLabels,
   getSheetDimensions,
-  getTemplateDataUrls,
   loadImageElement,
   processSourceBitmap,
   resolvePetLocale,
@@ -47,8 +46,20 @@ import {
 } from './i18n';
 import { StudioBridge } from './mcpBridge';
 import { PETPET_LOGO_DATA_URL } from './assets/logoDataUrl';
+import { GENERATED_REGISTRY_SKINS } from './generatedRegistry';
+import {
+  TRUE_3D_RIGS,
+  getTrue3DThumbnailDataUrl,
+  isTrue3DPetId,
+  type True3DPetId,
+} from './true3d';
 
 const ALL_THEME_FILTER = '__all__';
+
+const INSTALL_CMD_MAC =
+  'bash <(curl -fsSL https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh)';
+const INSTALL_CMD_WIN =
+  'irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex';
 
 const DEFAULT_CUSTOM_PET_NAMES = new Set<string>([
   STUDIO_MESSAGES['zh-CN'].defaultCustomPetName,
@@ -135,8 +146,6 @@ function sanitizeDisplayNameFromFilename(raw: string | undefined, fallbackLabel:
   return looksLikeHash ? fallbackLabel : trimmed;
 }
 
-const DEFAULT_TEMPLATE = STARTER_TEMPLATES[0]; // ember-sprite
-
 interface GallerySkinItem {
   id: string;
   displayName: string;
@@ -145,6 +154,9 @@ interface GallerySkinItem {
   license: string;
   theme: string;
   renderMode: 'pixel' | 'smooth';
+  displayRenderMode?: 'pixel' | 'smooth' | '3d-clay' | '3d-voxel';
+  is3D?: boolean;
+  rigStyle?: 'soft-clay' | 'voxel';
   intensity: MotionIntensity;
   showBadges: boolean;
   previewUrl: string;
@@ -158,22 +170,62 @@ interface LowQualityState {
   rawReason?: string;
 }
 
-const INITIAL_GALLERY_ITEMS: GallerySkinItem[] = STARTER_TEMPLATES.map((tpl) => {
-  const urls = getTemplateDataUrls(tpl);
-  return {
-    id: tpl.manifest.id,
-    displayName: tpl.manifest.displayName,
-    description: tpl.manifest.description,
-    author: tpl.manifest.author,
-    license: tpl.manifest.license,
-    theme: tpl.manifest.theme ?? '其他主题',
-    renderMode: tpl.manifest.renderMode ?? 'smooth',
-    intensity: tpl.manifest.intensity ?? 'normal',
-    showBadges: tpl.manifest.showBadges ?? true,
-    previewUrl: urls.default ?? '',
-    slotUrls: urls,
-  };
-});
+const TRUE_3D_GALLERY_ITEMS: GallerySkinItem[] = TRUE_3D_RIGS.map((rig) => ({
+  id: rig.id,
+  displayName: rig.displayName,
+  description: rig.description,
+  author: rig.author,
+  license: rig.license,
+  theme: rig.theme,
+  renderMode: 'smooth',
+  displayRenderMode: rig.renderMode,
+  is3D: true,
+  rigStyle: rig.rigStyle,
+  intensity: 'normal',
+  showBadges: true,
+  previewUrl: '',
+  slotUrls: {},
+}));
+
+const REGISTRY_GALLERY_ITEMS: GallerySkinItem[] = GENERATED_REGISTRY_SKINS.map((skin) => ({
+  id: skin.id,
+  displayName: skin.displayName,
+  description: skin.description,
+  author: skin.author,
+  license: skin.license,
+  theme: skin.theme,
+  renderMode: skin.renderMode,
+  displayRenderMode: skin.renderMode,
+  is3D: false,
+  intensity: skin.renderMode === 'pixel' ? 'bouncy' : 'normal',
+  showBadges: true,
+  previewUrl: skin.previewDataUrl,
+  slotUrls: { default: skin.previewDataUrl },
+}));
+
+const INITIAL_GALLERY_ITEMS: GallerySkinItem[] = [
+  ...TRUE_3D_GALLERY_ITEMS,
+  ...REGISTRY_GALLERY_ITEMS,
+];
+
+function detectInitialTemplateId(): string {
+  if (typeof window !== 'undefined') {
+    try {
+      const q = new URLSearchParams(window.location.search).get('templateId')?.trim();
+      if (q && INITIAL_GALLERY_ITEMS.some((item) => item.id === q)) {
+        return q;
+      }
+    } catch {
+      // Ignore URL parsing issues
+    }
+  }
+  return INITIAL_GALLERY_ITEMS.find((item) => item.id === 'ember-sprite')?.id ?? INITIAL_GALLERY_ITEMS[0].id;
+}
+
+function getInitialGalleryItem(): GallerySkinItem {
+  const initialId = detectInitialTemplateId();
+  return INITIAL_GALLERY_ITEMS.find((item) => item.id === initialId) ?? INITIAL_GALLERY_ITEMS[0];
+}
 
 function IconGridSvg() {
   return (
@@ -229,29 +281,37 @@ export function App() {
   const msg = STUDIO_MESSAGES[locale];
   const sharedUi = getSharedUiLabels(locale);
 
+  const [initialBootItem] = useState<GallerySkinItem>(() => getInitialGalleryItem());
+
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [leftTab, setLeftTab] = useState<LeftTab>('gallery');
   const [galleryItems, setGalleryItems] = useState<GallerySkinItem[]>(INITIAL_GALLERY_ITEMS);
   const [selectedThemeFilter, setSelectedThemeFilter] = useState<string>(ALL_THEME_FILTER);
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string>(DEFAULT_TEMPLATE.manifest.id);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>(initialBootItem.id);
+  const selectedTemplateIdRef = useRef<string>(selectedTemplateId);
+  selectedTemplateIdRef.current = selectedTemplateId;
+  const [builtInModified, setBuiltInModified] = useState<boolean>(false);
+  const builtInModifiedRef = useRef<boolean>(builtInModified);
+  builtInModifiedRef.current = builtInModified;
+
   const [uploadMode, setUploadMode] = useState<'1-image' | '5-expression'>('1-image');
   const [slotUrls, setSlotUrls] = useState<Partial<Record<ExpressionSlotId, string>>>(() =>
-    getTemplateDataUrls(DEFAULT_TEMPLATE),
+    initialBootItem.is3D ? {} : { ...initialBootItem.slotUrls },
   );
   const [rawSlotUrls, setRawSlotUrls] = useState<Partial<Record<ExpressionSlotId, string>>>({});
   const [bitmaps, setBitmaps] = useState<Partial<Record<ExpressionSlotId, ProcessedSlotBitmap>>>({});
 
-  const [id, setId] = useState(DEFAULT_TEMPLATE.manifest.id);
+  const [id, setId] = useState(initialBootItem.id);
   const [displayName, setDisplayName] = useState(() =>
-    translateSkinName(DEFAULT_TEMPLATE.manifest.id, locale, DEFAULT_TEMPLATE.manifest.displayName),
+    translateSkinName(initialBootItem.id, locale, initialBootItem.displayName),
   );
-  const [description, setDescription] = useState(DEFAULT_TEMPLATE.manifest.description);
-  const [author, setAuthor] = useState('community');
-  const [license, setLicense] = useState('CC0-1.0');
+  const [description, setDescription] = useState(initialBootItem.description);
+  const [author, setAuthor] = useState(initialBootItem.author);
+  const [license, setLicense] = useState(initialBootItem.license);
   const [spriteVersion, setSpriteVersion] = useState<SpriteVersion>(2);
-  const [renderMode, setRenderMode] = useState<'pixel' | 'smooth'>(DEFAULT_TEMPLATE.manifest.renderMode ?? 'pixel');
-  const [intensity, setIntensity] = useState<MotionIntensity>(DEFAULT_TEMPLATE.manifest.intensity ?? 'bouncy');
-  const [showBadges, setShowBadges] = useState(true);
+  const [renderMode, setRenderMode] = useState<'pixel' | 'smooth'>(initialBootItem.renderMode);
+  const [intensity, setIntensity] = useState<MotionIntensity>(initialBootItem.intensity);
+  const [showBadges, setShowBadges] = useState(initialBootItem.showBadges);
   const [scale, setScale] = useState(1.0);
   const [offsetY, setOffsetY] = useState(0);
 
@@ -324,7 +384,11 @@ export function App() {
   const templateThumbMap = useMemo(() => {
     const map: Record<string, string> = {};
     for (const tpl of galleryItems) {
-      map[tpl.id] = tpl.previewUrl;
+      if (tpl.is3D && isTrue3DPetId(tpl.id)) {
+        map[tpl.id] = tpl.previewUrl || getTrue3DThumbnailDataUrl(tpl.id);
+      } else {
+        map[tpl.id] = tpl.previewUrl;
+      }
     }
     return map;
   }, [galleryItems]);
@@ -342,11 +406,57 @@ export function App() {
     return lowQualityState.rawReason ?? msg.lowQualityFallbackReason;
   }, [lowQualityState, locale, msg.lowQualityFallbackReason]);
 
-  const applyTemplate = async (tplId: string, targetLocale: PetLocale = localeRef.current) => {
+  const applyTemplate = async (
+    tplId: string,
+    targetLocale: PetLocale = localeRef.current,
+    notifyDesktopIf3D = false,
+  ) => {
     const found =
       galleryItems.find((t) => t.id === tplId) ??
       INITIAL_GALLERY_ITEMS.find((t) => t.id === tplId);
     if (!found) return;
+
+    const curMsg = STUDIO_MESSAGES[targetLocale];
+    const localizedName = translateSkinName(found.id, targetLocale, found.displayName);
+
+    if (found.is3D && isTrue3DPetId(found.id)) {
+      setSelectedTemplateId(found.id);
+      setBuiltInModified(false);
+      setSlotUrls({});
+      setRawSlotUrls({});
+      setBitmaps({});
+      setUploadMode('1-image');
+      setId(found.id);
+      setDisplayName(localizedName);
+      setDescription(found.description);
+      setAuthor(found.author);
+      setLicense(found.license);
+      setRenderMode('smooth');
+      setIntensity('normal');
+      setShowBadges(true);
+      setCutoutMode('none');
+      setCustomKeyHex(null);
+      setStyleEffect('none');
+      setEnhancePhoto(false);
+      setLowQualityState(null);
+      setShowGrid(false);
+      setExportStatus('');
+
+      if (notifyDesktopIf3D && bridgeRef.current) {
+        setExportStatus(formatStudioTemplate(curMsg.statusSelectingBuiltIn, { name: localizedName }));
+        const res = await bridgeRef.current.selectBuiltInSkin(found.id, targetLocale);
+        if (res.ok) {
+          setOverlayBridgeReady(true);
+          setExportStatus(formatStudioTemplate(curMsg.statusSelectedBuiltIn, { name: localizedName }));
+        } else if (res.offline) {
+          setOverlayBridgeReady(false);
+          setExportStatus(formatStudioTemplate(curMsg.statusTrue3DOfflinePrompt, { name: localizedName }));
+        } else if (res.error) {
+          setExportStatus(formatStudioTemplate(curMsg.statusApplyFailed, { error: res.error }));
+        }
+      }
+      return;
+    }
 
     const resolvedSlots: Partial<Record<ExpressionSlotId, string>> = {};
     for (const [slot, url] of Object.entries(found.slotUrls) as Array<[ExpressionSlotId, string | undefined]>) {
@@ -356,26 +466,30 @@ export function App() {
       } else {
         try {
           const resp = await fetch(url);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
           const blob = await resp.blob();
           resolvedSlots[slot] = await fileToDataUrl(blob);
         } catch {
-          resolvedSlots[slot] = url;
+          resolvedSlots[slot] = slot === 'default' && found.previewUrl ? found.previewUrl : url;
         }
       }
     }
 
     setSelectedTemplateId(found.id);
+    setBuiltInModified(false);
     setSlotUrls(resolvedSlots);
     setRawSlotUrls({});
     setUploadMode(Object.keys(resolvedSlots).length > 1 ? '5-expression' : '1-image');
     setId(found.id);
-    setDisplayName(translateSkinName(found.id, targetLocale, found.displayName));
+    setDisplayName(localizedName);
     setDescription(found.description);
     setAuthor(found.author);
     setLicense(found.license);
     setRenderMode(found.renderMode);
     setIntensity(found.intensity);
     setShowBadges(found.showBadges);
+    setScale(1.0);
+    setOffsetY(0);
     setCutoutMode('none');
     setCustomKeyHex(null);
     setStyleEffect('none');
@@ -400,21 +514,59 @@ export function App() {
         if (st.overlayConnected) {
           void bridge.fetchRegistrySkins().then((remote) => {
             if (remote.length === 0) return;
-            setGalleryItems(
-              remote.map((r) => ({
+            const remoteById = new Map(remote.map((r) => [r.id, r]));
+            const upgradedRegistry: GallerySkinItem[] = REGISTRY_GALLERY_ITEMS.map((item) => {
+              const r = remoteById.get(item.id);
+              if (!r) return item;
+              return {
+                ...item,
+                displayName: r.displayName || item.displayName,
+                description: r.description || item.description,
+                author: r.author || item.author,
+                license: r.license || item.license,
+                theme: r.theme || item.theme,
+                renderMode: r.renderMode ?? item.renderMode,
+                displayRenderMode: r.renderMode ?? item.renderMode,
+                slotUrls: { default: r.previewUrl },
+              };
+            });
+            const knownIds = new Set(INITIAL_GALLERY_ITEMS.map((i) => i.id));
+            const extras: GallerySkinItem[] = remote
+              .filter((r) => !knownIds.has(r.id))
+              .map((r) => ({
                 id: r.id,
                 displayName: r.displayName,
                 description: r.description,
                 author: r.author || 'petpet',
                 license: r.license || 'CC0-1.0',
-                theme: r.theme || '精选皮肤',
+                theme: r.theme || '其他主题',
                 renderMode: r.renderMode ?? 'smooth',
+                displayRenderMode: r.renderMode ?? 'smooth',
+                is3D: false,
                 intensity: (r.renderMode ?? 'smooth') === 'pixel' ? 'bouncy' : 'normal',
                 showBadges: true,
                 previewUrl: r.previewUrl,
                 slotUrls: { default: r.previewUrl },
-              })),
-            );
+              }));
+            setGalleryItems([...TRUE_3D_GALLERY_ITEMS, ...upgradedRegistry, ...extras]);
+
+            const activeId = selectedTemplateIdRef.current;
+            if (activeId !== 'custom' && !builtInModifiedRef.current && !isTrue3DPetId(activeId)) {
+              const activeRemote = remoteById.get(activeId);
+              if (activeRemote?.previewUrl) {
+                void fetch(activeRemote.previewUrl)
+                  .then((resp) => (resp.ok ? resp.blob() : Promise.reject(new Error('fetch failed'))))
+                  .then((blob) => fileToDataUrl(blob))
+                  .then((hdUrl) => {
+                    if (selectedTemplateIdRef.current === activeId && !builtInModifiedRef.current) {
+                      setSlotUrls((prev) => ({ ...prev, default: hdUrl }));
+                    }
+                  })
+                  .catch(() => {
+                    // Keep embedded 96x96 thumbnail fallback
+                  });
+              }
+            }
           });
         }
       },
@@ -426,10 +578,12 @@ export function App() {
           persistStudioLocale(activeLoc);
         }
         if (payload.templateId && !payload.preloadedImage) {
-          void applyTemplate(payload.templateId, activeLoc);
+          setLeftTab('gallery');
+          void applyTemplate(payload.templateId, activeLoc, false);
         }
         if (payload.preloadedImage) {
           setSelectedTemplateId('custom');
+          setBuiltInModified(true);
           setLeftTab('custom');
           setUploadMode('1-image');
           setSlotUrls({ default: payload.preloadedImage });
@@ -576,6 +730,7 @@ export function App() {
     const curMsg = STUDIO_MESSAGES[localeRef.current];
     const wasStarter = selectedTemplateId !== 'custom';
     setSelectedTemplateId('custom');
+    setBuiltInModified(true);
     setLeftTab('custom');
     if (slot === 'default') {
       setAiRefUrl(dataUrl);
@@ -670,6 +825,7 @@ export function App() {
   };
 
   const handleCutoutModeChange = async (mode: CutoutMode) => {
+    setBuiltInModified(true);
     if (mode === 'none') {
       setCutoutMode('none');
       if (Object.keys(rawSlotUrls).length > 0) {
@@ -736,6 +892,7 @@ export function App() {
   };
 
   const handleStyleEffectChange = (eff: SkinStyleEffect) => {
+    setBuiltInModified(true);
     setStyleEffect(eff);
     if (eff === 'pixelize') {
       setRenderMode('pixel');
@@ -843,6 +1000,7 @@ export function App() {
   };
 
   const handleClearSlot = (slot: ExpressionSlotId) => {
+    setBuiltInModified(true);
     setSlotUrls((prev) => {
       const copy = { ...prev };
       delete copy[slot];
@@ -855,11 +1013,59 @@ export function App() {
     });
   };
 
-  const handleApplyToDesktopPet = async () => {
-    if (!bitmaps.default) return;
-    setBusy(true);
-    setExportStatus(msg.statusApplyingToDesktop);
+  const activeTrue3DId: True3DPetId | null = isTrue3DPetId(selectedTemplateId)
+    ? selectedTemplateId
+    : null;
+
+  const handleCopyInstallCommand = async (osLabel: 'macOS' | 'Windows', cmd: string) => {
     try {
+      await navigator.clipboard.writeText(cmd);
+      setExportStatus(formatStudioTemplate(msg.statusInstallCmdCopied, { os: osLabel }));
+    } catch {
+      setExportStatus(cmd);
+    }
+  };
+
+  const handleApplyToDesktopPet = async () => {
+    const is3D = isTrue3DPetId(selectedTemplateId);
+    if (!is3D && !bitmaps.default) return;
+    setBusy(true);
+    const finalName = displayName || msg.fallbackCustomPetName;
+    const isUnmodifiedBuiltIn = is3D || (selectedTemplateId !== 'custom' && !builtInModified);
+
+    try {
+      if (isUnmodifiedBuiltIn && bridgeRef.current) {
+        setExportStatus(formatStudioTemplate(msg.statusSelectingBuiltIn, { name: finalName }));
+        const selRes = await bridgeRef.current.selectBuiltInSkin(selectedTemplateId, locale);
+        if (selRes.ok) {
+          setOverlayBridgeReady(true);
+          setExportStatus(formatStudioTemplate(msg.statusSelectedBuiltIn, { name: finalName }));
+          return;
+        }
+        if (selRes.offline) {
+          setOverlayBridgeReady(false);
+          if (is3D) {
+            setExportStatus(formatStudioTemplate(msg.statusTrue3DOfflinePrompt, { name: finalName }));
+            return;
+          }
+          if (bitmaps.default) {
+            const res = await bakeSimpleSourcePackage(bitmaps, bakeConfig);
+            const filename = `${id}-local-skin.zip`;
+            downloadBlob(res.zipBytes, filename);
+            setExportStatus(formatStudioTemplate(msg.statusOverlayOfflineDownloaded, { file: filename }));
+            return;
+          }
+        }
+        if (!selRes.notFound || is3D) {
+          setExportStatus(
+            formatStudioTemplate(msg.statusApplyFailed, { error: selRes.error || 'Unknown error' }),
+          );
+          return;
+        }
+      }
+
+      if (!bitmaps.default) return;
+      setExportStatus(msg.statusApplyingToDesktop);
       const probe = await bridgeRef.current?.probeLocalDaemon();
       if (probe) setOverlayBridgeReady(probe.overlayConnected);
       const canDirectApply = Boolean(bridgeRef.current?.canSaveToDisk() || bridgeRef.current?.canUseOverlayBridge());
@@ -872,7 +1078,6 @@ export function App() {
             slotsPayload[slot] = bmp.canvas.toDataURL('image/png');
           }
         }
-        const finalName = displayName || msg.fallbackCustomPetName;
         const res = await bridgeRef.current.applyLocalSkin({
           id: id || makeSlugId(finalName),
           displayName: finalName,
@@ -1325,10 +1530,14 @@ export function App() {
                     <div
                       key={tpl.id}
                       className={`skin-card ${selectedTemplateId === tpl.id ? 'active' : ''}`}
-                      onClick={() => void applyTemplate(tpl.id, locale)}
+                      onClick={() => void applyTemplate(tpl.id, locale, true)}
                       title={tpl.description}
                     >
-                      {isPixel && <span className="pixel-tag">{msg.pixelTag}</span>}
+                      {tpl.is3D ? (
+                        <span className="true3d-tag">{msg.true3dTag}</span>
+                      ) : (
+                        isPixel && <span className="pixel-tag">{msg.pixelTag}</span>
+                      )}
                       <img src={templateThumbMap[tpl.id]} alt={localizedName} crossOrigin="anonymous" />
                       <div className="skin-card-name">{localizedName}</div>
                     </div>
@@ -1338,6 +1547,7 @@ export function App() {
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {activeTrue3DId && <div className="status-note">{msg.true3dCustomNotice}</div>}
               <div
                 className={`hero-dropzone ${heroDragging ? 'dragging' : ''}`}
                 onClick={() => heroFileRef.current?.click()}
@@ -1529,6 +1739,7 @@ export function App() {
                   value={displayName}
                   onChange={(e) => {
                     const v = e.target.value;
+                    setBuiltInModified(true);
                     setDisplayName(v);
                     if (selectedTemplateId === 'custom') setId(makeSlugId(v));
                   }}
@@ -1543,7 +1754,10 @@ export function App() {
                   max={1.15}
                   step={0.05}
                   value={scale}
-                  onChange={(e) => setScale(Number(e.target.value))}
+                  onChange={(e) => {
+                    setBuiltInModified(true);
+                    setScale(Number(e.target.value));
+                  }}
                 />
               </label>
 
@@ -1555,19 +1769,47 @@ export function App() {
                 <div className="dev-drawer-body">
                   <div className="field">
                     <label>{msg.slugIdLabel}</label>
-                    <input className="input" value={id} onChange={(e) => setId(e.target.value.toLowerCase())} />
+                    <input
+                      className="input"
+                      value={id}
+                      onChange={(e) => {
+                        setBuiltInModified(true);
+                        setId(e.target.value.toLowerCase());
+                      }}
+                    />
                   </div>
                   <label className="toggle-row">
                     <span>{msg.autoTrimLabel}</span>
-                    <input type="checkbox" checked={autoTrim} onChange={(e) => setAutoTrim(e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={autoTrim}
+                      onChange={(e) => {
+                        setBuiltInModified(true);
+                        setAutoTrim(e.target.checked);
+                      }}
+                    />
                   </label>
                   <label className="toggle-row">
                     <span>{msg.enhancePhotoLabel}</span>
-                    <input type="checkbox" checked={enhancePhoto} onChange={(e) => setEnhancePhoto(e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={enhancePhoto}
+                      onChange={(e) => {
+                        setBuiltInModified(true);
+                        setEnhancePhoto(e.target.checked);
+                      }}
+                    />
                   </label>
                   <label className="toggle-row">
                     <span>{msg.showBadgesLabel}</span>
-                    <input type="checkbox" checked={showBadges} onChange={(e) => setShowBadges(e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={showBadges}
+                      onChange={(e) => {
+                        setBuiltInModified(true);
+                        setShowBadges(e.target.checked);
+                      }}
+                    />
                   </label>
                   <label className="toggle-row">
                     <span>{formatStudioTemplate(msg.offsetYLabel, { value: offsetY })}</span>
@@ -1577,7 +1819,10 @@ export function App() {
                       max={18}
                       step={2}
                       value={offsetY}
-                      onChange={(e) => setOffsetY(Number(e.target.value))}
+                      onChange={(e) => {
+                        setBuiltInModified(true);
+                        setOffsetY(Number(e.target.value));
+                      }}
                     />
                   </label>
                   <div className="field-grid">
@@ -1586,7 +1831,10 @@ export function App() {
                       <select
                         className="select"
                         value={intensity}
-                        onChange={(e) => setIntensity(e.target.value as MotionIntensity)}
+                        onChange={(e) => {
+                          setBuiltInModified(true);
+                          setIntensity(e.target.value as MotionIntensity);
+                        }}
                       >
                         <option value="subtle">{translateMotionIntensity('subtle', locale)}</option>
                         <option value="normal">{translateMotionIntensity('normal', locale)}</option>
@@ -1598,7 +1846,10 @@ export function App() {
                       <select
                         className="select"
                         value={bakeConfig.renderMode}
-                        onChange={(e) => setRenderMode(e.target.value as 'pixel' | 'smooth')}
+                        onChange={(e) => {
+                          setBuiltInModified(true);
+                          setRenderMode(e.target.value as 'pixel' | 'smooth');
+                        }}
                       >
                         <option value="smooth">{sharedUi.renderSmooth}</option>
                         <option value="pixel">{sharedUi.renderPixel}</option>
@@ -1629,6 +1880,7 @@ export function App() {
                 bubbleText={activeBubble}
                 backdrop={backdrop}
                 onBackdropChange={setBackdrop}
+                true3DId={activeTrue3DId}
               />
               <div>
                 <h2 className="section-title">{msg.moodSectionTitle}</h2>
@@ -1674,7 +1926,7 @@ export function App() {
             <button
               type="button"
               className="btn btn-success primary-apply-btn"
-              disabled={busy || !bitmaps.default}
+              disabled={busy || (!activeTrue3DId && !bitmaps.default)}
               onClick={() => void handleApplyToDesktopPet()}
             >
               <IconSparkleSendSvg />
@@ -1683,7 +1935,7 @@ export function App() {
             <button
               type="button"
               className="btn"
-              disabled={busy || !bitmaps.default || !manifestCheck.valid}
+              disabled={busy || Boolean(activeTrue3DId) || !bitmaps.default || !manifestCheck.valid}
               onClick={() => void handleExportSimple()}
               title={msg.exportShareZipTooltip}
             >
@@ -1699,6 +1951,29 @@ export function App() {
             </div>
           )}
           {exportStatus && <div className="status-note">{exportStatus}</div>}
+
+          {!overlayBridgeReady && (
+            <div className="offline-helper-banner">
+              <strong>{msg.offlineInstallBannerTitle}</strong>
+              <span>{msg.offlineInstallBannerBody}</span>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="chip-btn"
+                  onClick={() => void handleCopyInstallCommand('macOS', INSTALL_CMD_MAC)}
+                >
+                  {msg.offlineInstallCopyMac}
+                </button>
+                <button
+                  type="button"
+                  className="chip-btn"
+                  onClick={() => void handleCopyInstallCommand('Windows', INSTALL_CMD_WIN)}
+                >
+                  {msg.offlineInstallCopyWin}
+                </button>
+              </div>
+            </div>
+          )}
 
           <details className="dev-drawer">
             <summary>
