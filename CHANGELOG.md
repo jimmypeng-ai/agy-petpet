@@ -2,6 +2,18 @@
 
 All notable changes to PetPet are documented in this file.
 
+## [0.2.1] - 2026-12-10
+
+### Added
+- **`select_skin` MCP tool**: Antigravity can switch the desktop pet from chat. It accepts any of the 60 built-in companions plus local skins in `~/.petpet/local-skins` and `~/.petpet-data/exports`.
+- **Native bridge routes**: the macOS overlay now serves `POST /select-skin` and `GET /skins` on `127.0.0.1:19823`, matching the Windows overlay. It also handles the `selectSkin` socket event and brings a hidden pet back on screen when the skin changes.
+- **60 companions in PetPet Studio**: the gallery lists all 6 True-3D rigs (with a drag-to-orbit Canvas preview) and 54 CC0-1.0 2.5D skins, online or offline. `?templateId=<id>` opens Studio on a given pet.
+
+### Changed
+- `list_skins` returns all 60 companions, with the True-3D rigs first.
+- `select_skin` calls the loopback HTTP bridge first and uses the macOS socket only as a fallback, so each switch shows one toast.
+- Landing site: added a 2-step Antigravity onboarding bar, replaced `Copy CLI` with "Use in AGY" chat prompts on every pet card, and added "Open in Local Studio" links plus a 3-step setup guide on `#/install`.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added

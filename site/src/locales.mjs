@@ -24,7 +24,7 @@ export const LOCALES = {
       promptCmd: 'Install agy-petpet from https://github.com/jimmypeng-ai/agy-petpet on this computer and verify the PetPet desktop overlay is running.',
       copy: 'Copy',
       copied: 'Copied',
-      release: 'v0.2.0',
+      release: 'v0.2.1',
     },
     guideBar: {
       kicker: 'ANTIGRAVITY DESKTOP PETS',
@@ -273,7 +273,7 @@ export const LOCALES = {
       promptCmd: '请在这台电脑上从 https://github.com/jimmypeng-ai/agy-petpet 安装 agy-petpet，并确认 PetPet 桌面宠物悬浮窗已正常运行。',
       copy: '复制',
       copied: '已复制',
-      release: 'v0.2.0',
+      release: 'v0.2.1',
     },
     guideBar: {
       kicker: 'ANTIGRAVITY 桌面伴侣目录',
@@ -522,7 +522,7 @@ export const LOCALES = {
       promptCmd: 'このPCに https://github.com/jimmypeng-ai/agy-petpet から agy-petpet を導入し、PetPet デスクトップオーバーレイが起動しているか確認してください。',
       copy: 'コピー',
       copied: '完了',
-      release: 'v0.2.0',
+      release: 'v0.2.1',
     },
     guideBar: {
       kicker: 'ANTIGRAVITY デスクトップペット',

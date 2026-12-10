@@ -26041,8 +26041,10 @@ server.registerTool(
     }
     const displayName = match.source === "builtin" ? translateSkinName(match.id, resolvedLang, match.displayName) : match.displayName;
     notifyOverlayEndpoint();
-    sendOverlayControl({ control: "selectSkin", skinId: match.id });
     const httpRes = await postSelectSkinHttp(match.id);
+    if (!httpRes.reachable) {
+      sendOverlayControl({ control: "selectSkin", skinId: match.id });
+    }
     if (httpRes.ok) {
       const activeId = httpRes.activeSkinId ?? match.id;
       const msg = resolvedLang === "zh-CN" ? `\u5DF2\u5C06\u684C\u9762\u5BA0\u7269\u5207\u6362\u4E3A\u300C${displayName}\u300D(${activeId})\u3002` : resolvedLang === "ja" ? `\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30DA\u30C3\u30C8\u3092\u300C${displayName}\u300D(${activeId}) \u306B\u5207\u308A\u66FF\u3048\u307E\u3057\u305F\u3002` : `Switched desktop pet to "${displayName}" (${activeId}).`;

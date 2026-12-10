@@ -901,7 +901,7 @@ function buildLocaleEntrypoint(templateHtml, cfg, catalogPets) {
     operatingSystem: 'macOS 13+, Windows 10, Windows 11',
     license: 'https://opensource.org/licenses/MIT',
     downloadUrl: 'https://github.com/jimmypeng-ai/agy-petpet/releases/latest',
-    softwareVersion: '0.2.0',
+    softwareVersion: '0.2.1',
     offers: {
       '@type': 'Offer',
       price: '0',

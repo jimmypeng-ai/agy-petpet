@@ -396,7 +396,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if ctrl == "reloadSkin" {
                     let targetId = payload["skinId"] as? String
                     self.reloadSkins(preferSavedId: targetId, toastOnChange: true)
+                    self.showPetIfHidden()
                     self.refreshMenu()
+                    self.refreshHoverCardIfVisible()
                     return
                 }
                 if ctrl == "agyEndpoint" {
@@ -445,6 +447,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         localStudioServer.onApplyLocalSkin = { [weak self] skinId in
             guard let self = self else { return }
             self.reloadSkins(preferSavedId: skinId, toastOnChange: false)
+            self.showPetIfHidden()
             if let active = self.petView.skin {
                 self.stateStore.showToast(bubble: L10n.fmt("toast.appliedNewSkin", ["name": active.localizedDisplayName]))
             }
@@ -610,6 +613,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.ensurePanelVisibleAndOnScreen()
             }
         }
+    }
+
+    /// Restores the floating pet panel when an external skin-apply action runs while hidden.
+    private func showPetIfHidden() {
+        guard isHidden else { return }
+        isHidden = false
+        presentPetPanel()
+    }
+
+    private func presentPetPanel() {
+        ensurePanelVisibleAndOnScreen()
+        bumpHighRate(duration: 0.8)
+        petView.needsDisplay = true
     }
 
     private func ensurePanelVisibleAndOnScreen() {
@@ -1406,6 +1422,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return false
         }
 
+        showPetIfHidden()
         stateStore.showToast(bubble: L10n.fmt("toast.appliedNewSkin", ["name": active.localizedDisplayName]))
         return true
     }
@@ -1602,7 +1619,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             closeNotificationCard()
             panel.orderOut(nil)
         } else {
-            panel.orderFrontRegardless()
+            presentPetPanel()
         }
         refreshMenu()
     }

@@ -499,8 +499,12 @@ server.registerTool(
         : match.displayName;
 
     notifyOverlayEndpoint();
-    sendOverlayControl({ control: 'selectSkin', skinId: match.id });
+    // HTTP first (macOS + Windows). Fall back to the macOS Unix socket only when the
+    // loopback bridge is unreachable, so a running overlay switches (and toasts) once.
     const httpRes = await postSelectSkinHttp(match.id);
+    if (!httpRes.reachable) {
+      sendOverlayControl({ control: 'selectSkin', skinId: match.id });
+    }
 
     if (httpRes.ok) {
       const activeId = httpRes.activeSkinId ?? match.id;
