@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetPet — 面向 Antigravity 的开源真 3D / 2.5D 桌面伴侣与皮肤工坊</title>
+  <meta
+    name="description"
+    id="meta-description"
+    content="开源 macOS 与 Windows 原生真 3D 软陶/体素及 2.5D 景深桌面宠物伴侣，内置 60 款宠物、Codex 风格悬浮胶囊、PetPet Studio 工坊与 hatch-pet 一句话生宠。"
+  />
+  <meta property="og:title" content="PetPet — True-3D &amp; 2.5D Desktop Companion for Antigravity" />
+  <meta property="og:description" content="6 True-3D Soft-Clay/Voxel pets, 54 CC0-1.0 2.5D skins, Codex-style floating capsule, and 1-photo PetPet Studio rescue for macOS &amp; Windows." />
+  <meta property="og:image" content="./assets/hero-showcase.png" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="./assets/logo.png" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('petpet.site.theme');
+        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        var theme = saved === 'light' || saved === 'dark' ? saved : (prefersLight ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="a11y.skipToMain">跳至主要内容</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="#playground">
+        <img class="brand-logo" src="./assets/logo.png" alt="PetPet Logo" width="34" height="34" />
+        <span>PetPet</span>
+        <span class="brand-tag">v0.1 · AGY</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary">
+        <a class="nav-link" href="#playground" data-i18n="nav.playground">交互预览</a>
+        <a class="nav-link" href="#install" data-i18n="nav.install">一键安装</a>
+        <a class="nav-link" href="#gallery" data-i18n="nav.gallery">60 款宠物库</a>
+        <a class="nav-link" href="#studio" data-i18n="nav.studio">Studio 工坊</a>
+        <a class="nav-link" href="#architecture" data-i18n="nav.architecture">原生架构</a>
+        <a class="nav-link" href="#builder" data-i18n="nav.builder">共建与联系</a>
+      </nav>
+
+      <div class="header-controls">
+        <div class="lang-switcher" role="group" aria-label="Select interface language" data-i18n-aria="a11y.selectLanguage">
+          <button type="button" class="lang-btn" data-lang="zh-CN" aria-pressed="true">中文</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" class="lang-btn" data-lang="ja" aria-pressed="false">日本語</button>
+        </div>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-toggle-btn"
+          aria-label="切换浅色或深色主题"
+          data-i18n-aria="a11y.toggleTheme"
+        >
+          <svg class="icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+          </svg>
+        </button>
+
+        <a
+          class="btn btn-sm btn-secondary header-star-btn"
+          href="https://github.com/jimmypeng-ai/agy-petpet"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span data-i18n="nav.starCta">GitHub Star</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero + Interactive Playground -->
+    <section class="hero-section" id="playground">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+              <path d="M2 17l10 5 10-5"></path>
+              <path d="M2 12l10 5 10-5"></path>
+            </svg>
+            <span data-i18n="hero.eyebrow">开源桌面伴侣 · MIT 代码 · CC0-1.0 皮肤 · macOS &amp; Windows</span>
+          </div>
+
+          <h1 class="hero-title" data-i18n="hero.title">
+            把 Agent 运行状态变成可交互的真 3D 与 2.5D 桌面搭子
+          </h1>
+
+          <p class="hero-subtitle" data-i18n="hero.subtitle">
+            面向 Antigravity（AGY）构建的原生桌面悬浮伴侣。内置 6 款多关节真 3D 软陶/体素模型与 54 款 CC0-1.0 原创 2.5D 宠物，集成 Codex 风格交互胶囊、PetPet Studio 本地抠图工坊与 hatch-pet 实拍萌化工作流。
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#install">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+              </svg>
+              <span data-i18n="hero.primaryCta">一行命令安装</span>
+            </a>
+
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/jimmypeng-ai/agy-petpet/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span data-i18n="hero.secondaryCta">下载 Release 安装包</span>
+            </a>
+
+            <a
+              class="btn btn-ghost"
+              href="https://github.com/jimmypeng-ai/agy-petpet"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span data-i18n="hero.starCta">前往 GitHub 点亮 Star</span>
+            </a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-card">
+              <span class="stat-val" data-i18n="hero.stats.s1Val">6 款真 3D</span>
+              <span class="stat-label" data-i18n="hero.stats.s1Label">SceneKit / WPF 多关节模型</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-val" data-i18n="hero.stats.s2Val">54 套 CC0</span>
+              <span class="stat-label" data-i18n="hero.stats.s2Label">9 大画风开源 2.5D 皮肤</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-val" data-i18n="hero.stats.s3Val">8x11 序列帧</span>
+              <span class="stat-label" data-i18n="hero.stats.s3Label">兼容 OpenPets v2 动作表</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-val" data-i18n="hero.stats.s4Val">127.0.0.1</span>
+              <span class="stat-label" data-i18n="hero.stats.s4Label">仅本机回环通信与热换装</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Desktop Mockup -->
+        <div class="desktop-stage" aria-label="Interactive Desktop Companion Sandbox">
+          <div class="window-bar">
+            <div class="window-dots" aria-hidden="true">
+              <span class="win-dot win-dot-close"></span>
+              <span class="win-dot win-dot-min"></span>
+              <span class="win-dot win-dot-max"></span>
+            </div>
+            <div class="window-title" data-i18n="hero.stage.windowTitle">
+              PetPet Desktop Overlay — 实时交互沙盒
+            </div>
+            <span class="brand-tag" id="stage-active-id">clay-slime-3d</span>
+          </div>
+
+          <div class="stage-mode-tabs" role="tablist" aria-label="Render engine mode">
+            <button
+              type="button"
+              role="tab"
+              class="mode-tab"
+              id="tab-mode-3d"
+              data-stage-mode="3d"
+              aria-selected="true"
+            >
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+              <span data-i18n="hero.stage.tab3d">原生真 3D 软陶/体素 (6)</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              class="mode-tab"
+              id="tab-mode-2d"
+              data-stage-mode="2d"
+              aria-selected="false"
+            >
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <line x1="3" y1="15" x2="21" y2="15"></line>
+                <line x1="9" y1="3" x2="9" y2="21"></line>
+                <line x1="15" y1="3" x2="15" y2="21"></line>
+              </svg>
+              <span data-i18n="hero.stage.tab2d">2.5D 实时 8x11 序列帧 (6)</span>
+            </button>
+          </div>
+
+          <div class="pet-roster-strip" id="hero-roster-strip" role="group" aria-label="Featured pets"></div>
+
+          <div class="canvas-viewport" id="canvas-viewport">
+            <div class="stage-hud-top">
+              <span class="hud-badge">
+                <span class="hud-dot"></span>
+                <span id="hud-engine-label" data-i18n="hero.stage.hudEngine3d">3D 软陶/体素实时渲染</span>
+              </span>
+              <span class="hud-badge" id="hud-pet-title">3D 软陶云朵史莱姆</span>
+            </div>
+
+            <div class="pet-speech-bubble" id="pet-speech-bubble" aria-live="polite">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span id="pet-bubble-text" data-i18n="hero.stage.bubbleIdle">待机监听 AGY 任务状态中</span>
+            </div>
+
+            <canvas
+              id="hero-pet-canvas"
+              width="540"
+              height="290"
+              tabindex="0"
+              role="img"
+              aria-label="PetPet 交互式 3D 与 2.5D 桌面宠物预览舞台"
+              data-i18n-aria="a11y.petCanvasLabel"
+            ></canvas>
+
+            <div class="sheet-mini-strip" id="sheet-mini-strip" hidden>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+              <span id="sheet-cell-readout">8x11 · R0 [0,0]</span>
+            </div>
+
+            <div class="stage-camera-tools">
+              <button
+                type="button"
+                class="cam-btn"
+                id="btn-rot-left"
+                aria-label="向左旋转模型"
+                data-i18n-aria="a11y.rotateLeft"
+              >
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <polyline points="1 4 1 10 7 10"></polyline>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="cam-btn"
+                id="btn-rot-right"
+                aria-label="向右旋转模型"
+                data-i18n-aria="a11y.rotateRight"
+              >
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="cam-btn"
+                id="btn-toggle-motion"
+                aria-pressed="false"
+                aria-label="暂停动画"
+              >
+                <span id="motion-toggle-label" data-i18n="hero.stage.pauseBtn">暂停</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="stage-controls-bar">
+            <div class="state-btn-group" role="group" aria-label="Pet animation state">
+              <button type="button" class="state-btn" data-pet-state="idle" aria-pressed="true">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span data-i18n="hero.stage.stateIdle">Idle 待机</span>
+              </button>
+              <button type="button" class="state-btn" data-pet-state="working" aria-pressed="false">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+                <span data-i18n="hero.stage.stateWorking">Working 干活</span>
+              </button>
+              <button type="button" class="state-btn" data-pet-state="celebrate" aria-pressed="false">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.7 5.8 21 7 14 2 9.3 9 8.5 12 2"></polygon>
+                </svg>
+                <span data-i18n="hero.stage.stateCelebrate">Celebrate 庆祝</span>
+              </button>
+              <button type="button" class="state-btn" data-pet-state="sleep" aria-pressed="false">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+                </svg>
+                <span data-i18n="hero.stage.stateSleep">Sleep 休眠</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="stage-hint" data-i18n="hero.stage.hint">
+            移动指针体验视差倾斜 · 点击宠物触发跳跃翻转 · 支持键盘方向键旋转
+          </p>
+
+          <!-- Interactive Codex-Style Floating Capsule Demo -->
+          <div class="capsule-dock">
+            <div class="capsule-top">
+              <span class="capsule-label">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="2" y="6" width="20" height="12" rx="6"></rect>
+                  <line x1="8" y1="12" x2="16" y2="12"></line>
+                </svg>
+                <span data-i18n="hero.capsule.title">Codex 风格悬浮交互胶囊演示</span>
+              </span>
+              <span class="capsule-status" id="capsule-status-pill" data-state="ready" aria-live="polite">
+                <span data-i18n="hero.capsule.statusReady">空闲待命</span>
+              </span>
+            </div>
+
+            <div class="capsule-bar">
+              <div class="capsule-chips">
+                <button type="button" class="chip-btn" id="capsule-chip-file" aria-pressed="false">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                  </svg>
+                  <span data-i18n="hero.capsule.chipFile">@file</span>
+                </button>
+                <button type="button" class="chip-btn" id="capsule-chip-plan" aria-pressed="false">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                  </svg>
+                  <span data-i18n="hero.capsule.chipPlan">/plan</span>
+                </button>
+              </div>
+
+              <label class="sr-only" for="capsule-prompt-input">Test prompt</label>
+              <input
+                type="text"
+                class="capsule-input"
+                id="capsule-prompt-input"
+                value="检查 skins/registry.json 并热更新当前桌面宠物配置"
+                placeholder="输入指令或点击左侧 @file / /plan 注入上下文..."
+              />
+
+              <button type="button" class="capsule-send-btn" id="capsule-send-btn">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+                <span data-i18n="hero.capsule.sendBtn">发送测试指令</span>
+              </button>
+            </div>
+
+            <div class="capsule-result" id="capsule-result-card" hidden aria-live="polite">
+              <div>
+                <div class="result-title">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
+                  <span data-i18n="hero.capsule.resultTitle">petpet-emit -&gt; done · 任务执行完成</span>
+                </div>
+                <p class="result-body" data-i18n="hero.capsule.resultBody">
+                  已完成本地校验并同步状态至悬浮铃铛历史面板（耗时 0.42s）。
+                </p>
+              </div>
+              <button type="button" class="result-dismiss" id="capsule-dismiss-btn" data-i18n="hero.capsule.dismissResult">
+                收起
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dual-OS One-Line Install Switcher -->
+    <section class="section" id="install">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="4 17 10 11 4 5"></polyline>
+              <line x1="12" y1="19" x2="20" y2="19"></line>
+            </svg>
+            <span data-i18n="install.eyebrow">零编译快速启动</span>
+          </span>
+          <h2 class="section-title" data-i18n="install.title">双平台一行命令安装，开箱即用</h2>
+          <p class="section-subtitle" data-i18n="install.subtitle">
+            提供预编译好的 macOS Universal（arm64 + x86_64）与 Windows x64 独立分发包，自动配置桌面悬浮窗、本地 CLI 工具与 Antigravity 插件目录。
+          </p>
+        </div>
+
+        <div class="install-layout">
+          <div class="terminal-card">
+            <div class="os-tablist" role="tablist" aria-label="Operating System">
+              <button
+                type="button"
+                role="tab"
+                class="os-tab"
+                id="os-tab-mac"
+                aria-controls="os-panel-mac"
+                aria-selected="true"
+                data-os="mac"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                  <line x1="8" y1="21" x2="16" y2="21"></line>
+                  <line x1="12" y1="17" x2="12" y2="21"></line>
+                </svg>
+                <span data-i18n="install.tabMac">macOS (Apple Silicon &amp; Intel)</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                class="os-tab"
+                id="os-tab-win"
+                aria-controls="os-panel-win"
+                aria-selected="false"
+                data-os="win"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="3" width="8" height="8"></rect>
+                  <rect x="13" y="3" width="8" height="8"></rect>
+                  <rect x="3" y="13" width="8" height="8"></rect>
+                  <rect x="13" y="13" width="8" height="8"></rect>
+                </svg>
+                <span data-i18n="install.tabWin">Windows 10 / 11 (x64)</span>
+              </button>
+            </div>
+
+            <!-- macOS Panel -->
+            <div class="os-panel" id="os-panel-mac" role="tabpanel" aria-labelledby="os-tab-mac">
+              <div class="terminal-box">
+                <div class="terminal-header">
+                  <span data-i18n="install.macTerminalTitle">zsh — macOS 一键下载并启动 PetPetOverlay.app</span>
+                  <button
+                    type="button"
+                    class="copy-cmd-btn"
+                    data-copy-target="cmd-mac"
+                  >
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span class="copy-label" data-i18n="install.copyBtn">复制命令</span>
+                  </button>
+                </div>
+                <pre class="terminal-code"><span class="terminal-prompt">$</span><code id="cmd-mac">bash &lt;(curl -fsSL "https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh")</code></pre>
+              </div>
+
+              <div class="install-actions-row">
+                <a
+                  class="btn btn-secondary"
+                  href="https://github.com/jimmypeng-ai/agy-petpet/releases/latest"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span data-i18n="install.macReleaseBtn">下载 PetPet-v*-macos-universal.zip</span>
+                </a>
+
+                <a
+                  class="release-link-subtle"
+                  href="https://github.com/jimmypeng-ai/agy-petpet/releases"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span data-i18n="install.allReleasesLink">查看全部 GitHub Releases 与 SHA256 校验值</span>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <line x1="7" y1="17" x2="17" y2="7"></line>
+                    <polyline points="7 7 17 7 17 17"></polyline>
+                  </svg>
+                </a>
+              </div>
+
+              <div class="os-notes">
+                <h3 class="os-notes-title" data-i18n="install.macNotesTitle">macOS 安装说明</h3>
+                <ul class="os-notes-list">
+                  <li data-i18n="install.macNote1">自动将 PetPetOverlay.app 部署至 ~/Applications/，插件与 CLI 写入 ~/.gemini/config/plugins/petpet。</li>
+                  <li data-i18n="install.macNote2">一键脚本与解压包内的 install.command 会自动清理 com.apple.quarantine 隔离属性，免去手动放行弹窗。</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Windows Panel -->
+            <div class="os-panel" id="os-panel-win" role="tabpanel" aria-labelledby="os-tab-win" hidden>
+              <div class="terminal-box">
+                <div class="terminal-header">
+                  <span data-i18n="install.winTerminalTitle">PowerShell — Windows 一键下载并启动 PetPetOverlay.exe</span>
+                  <button
+                    type="button"
+                    class="copy-cmd-btn"
+                    data-copy-target="cmd-win"
+                  >
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span class="copy-label" data-i18n="install.copyBtn">复制命令</span>
+                  </button>
+                </div>
+                <pre class="terminal-code"><span class="terminal-prompt">PS&gt;</span><code id="cmd-win">irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex</code></pre>
+              </div>
+
+              <div class="install-actions-row">
+                <a
+                  class="btn btn-secondary"
+                  href="https://github.com/jimmypeng-ai/agy-petpet/releases/latest"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span data-i18n="install.winReleaseBtn">下载 PetPet-v*-windows-x64.zip</span>
+                </a>
+
+                <a
+                  class="release-link-subtle"
+                  href="https://github.com/jimmypeng-ai/agy-petpet/releases"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span data-i18n="install.allReleasesLink">查看全部 GitHub Releases 与 SHA256 校验值</span>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <line x1="7" y1="17" x2="17" y2="7"></line>
+                    <polyline points="7 7 17 7 17 17"></polyline>
+                  </svg>
+                </a>
+              </div>
+
+              <div class="os-notes">
+                <h3 class="os-notes-title" data-i18n="install.winNotesTitle">Windows 安装说明</h3>
+                <ul class="os-notes-list">
+                  <li data-i18n="install.winNote1">基于 WPF Viewport3D 构建透明穿透顶置悬浮窗，集成托盘菜单、三标签控制中心与本地 Studio 服务。</li>
+                  <li data-i18n="install.winNote2">自动部署插件桥接脚本与本地状态目录 %USERPROFILE%\.petpet，无需额外安装编译工具链。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <aside class="source-card">
+            <h3 data-i18n="install.sourceTitle">开发者从源码构建</h3>
+            <p data-i18n="install.sourceDesc">
+              需要自定义渲染逻辑或参与开发时，可直接克隆仓库在本地构建并运行校验套件：
+            </p>
+            <div class="terminal-box">
+              <div class="terminal-header">
+                <span>git + pnpm</span>
+                <button type="button" class="copy-cmd-btn" data-copy-target="cmd-source">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span class="copy-label" data-i18n="install.copyBtn">复制命令</span>
+                </button>
+              </div>
+              <pre class="terminal-code"><code id="cmd-source">git clone https://github.com/jimmypeng-ai/agy-petpet.git
+cd agy-petpet
+pnpm install
+pnpm validate:skins &amp;&amp; pnpm test</code></pre>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 60 Built-in Pets Filterable Gallery -->
+    <section class="section" id="gallery">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+            <span data-i18n="gallery.eyebrow">内置资产全览</span>
+          </span>
+          <h2 class="section-title" data-i18n="gallery.title">60 款开箱即用的桌面宠物（10 大主题）</h2>
+          <p class="section-subtitle" data-i18n="gallery.subtitle">
+            包含 6 款多关节真 3D 软陶/体素模型与 54 款采用 CC0-1.0 协议开源的 2.5D 原创皮肤。点击任意卡片即可在顶部交互沙盒中实时试玩。
+          </p>
+        </div>
+
+        <div class="gallery-toolbar">
+          <div class="search-box">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <label class="sr-only" for="gallery-search-input">Search pets</label>
+            <input
+              type="search"
+              class="search-input"
+              id="gallery-search-input"
+              placeholder="搜索宠物名称、ID（如 shiba / dragon / boba）..."
+              aria-label="按名称、ID 或画风搜索 60 款内置宠物"
+              data-i18n-aria="a11y.searchGallery"
+            />
+          </div>
+          <div class="gallery-count" id="gallery-count-label" aria-live="polite">
+            当前显示 60 / 60 款内置宠物
+          </div>
+        </div>
+
+        <div class="theme-filter-bar" id="theme-filter-bar" role="group" aria-label="Filter by theme"></div>
+
+        <div class="pets-grid" id="pets-gallery-grid"></div>
+
+        <div class="gallery-empty" id="gallery-empty-state" hidden>
+          <p data-i18n="gallery.emptyState">没有找到匹配的宠物，请尝试清空搜索词或切换至全部主题。</p>
+          <button type="button" class="btn btn-secondary btn-sm" id="gallery-reset-btn" data-i18n="gallery.resetBtn">
+            重置筛选
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1-Photo Rescue & PetPet Studio / hatch-pet Showcase -->
+    <section class="section" id="studio">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+              <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+              <path d="M2 2l7.586 7.586"></path>
+              <circle cx="11" cy="11" r="2"></circle>
+            </svg>
+            <span data-i18n="studio.eyebrow">PetPet Studio &amp; hatch-pet</span>
+          </span>
+          <h2 class="section-title" data-i18n="studio.title">1 张实拍照或 1 句描述，定制专属桌面宠物</h2>
+          <p class="section-subtitle" data-i18n="studio.subtitle">
+            针对手机抓拍宠物照光线暗、直接缩图糊成一团的问题，结合本地 Vision 主体抠图、特征锚点重绘与像素/白边贴纸滤镜，生成在深浅色桌面上都清晰易读的伴侣皮肤。
+          </p>
+        </div>
+
+        <div class="studio-grid">
+          <div class="steps-list">
+            <article class="step-card">
+              <div class="step-icon-box" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+              </div>
+              <div>
+                <span class="step-num" data-i18n="studio.steps.s1Num">STEP 01</span>
+                <h3 class="step-title" data-i18n="studio.steps.s1Title">拖入 1 张照片或输入 1 句描述</h3>
+                <p class="step-desc" data-i18n="studio.steps.s1Desc">
+                  支持在 PetPet Studio 拖入单张主图/5 态表情图，或在 AGY 对话中直接调用 hatch-pet 描述想要的宠物形象。
+                </p>
+              </div>
+            </article>
+
+            <article class="step-card">
+              <div class="step-icon-box" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="6" cy="6" r="3"></circle>
+                  <circle cx="6" cy="18" r="3"></circle>
+                  <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+                  <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+                  <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+                </svg>
+              </div>
+              <div>
+                <span class="step-num" data-i18n="studio.steps.s2Num">STEP 02</span>
+                <h3 class="step-title" data-i18n="studio.steps.s2Title">本地 Vision AI 抠图与纯色净边</h3>
+                <p class="step-desc" data-i18n="studio.steps.s2Desc">
+                  通过原生 petpet-cutout 与 petpet-clean-sprite 剥离背景与抗锯齿灰边，自动裁切紧凑安全包围盒。
+                </p>
+              </div>
+            </article>
+
+            <article class="step-card">
+              <div class="step-icon-box" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                  <polyline points="2 17 12 22 22 17"></polyline>
+                  <polyline points="2 12 12 17 22 12"></polyline>
+                </svg>
+              </div>
+              <div>
+                <span class="step-num" data-i18n="studio.steps.s3Num">STEP 03</span>
+                <h3 class="step-title" data-i18n="studio.steps.s3Title">特征保留像素化与 Q 版白边贴纸</h3>
+                <p class="step-desc" data-i18n="studio.steps.s3Desc">
+                  提取品种、花色纹路、耳尾轮廓与蹲姿 5 项特征锚点，转为 16-bit 亮色像素或二头身白边贴纸，并可烘焙 8x11 OpenPets 帧表。
+                </p>
+              </div>
+            </article>
+
+            <article class="step-card">
+              <div class="step-icon-box" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <polyline points="17 1 21 5 17 9"></polyline>
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                  <polyline points="7 23 3 19 7 15"></polyline>
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+              </div>
+              <div>
+                <span class="step-num" data-i18n="studio.steps.s4Num">STEP 04</span>
+                <h3 class="step-title" data-i18n="studio.steps.s4Title">127.0.0.1 本机热换装与分享包导出</h3>
+                <p class="step-desc" data-i18n="studio.steps.s4Desc">
+                  经由本机 127.0.0.1:19823 安全回环接口即时切换桌面宠物，或一键导出标准 .zip 皮肤包分享给同伴。
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <div class="rescue-showcase-card">
+            <div class="showcase-banner-wrap">
+              <img
+                class="showcase-banner-img"
+                src="./assets/hero-showcase.png"
+                alt="PetPet 桌面悬浮伴侣与 Studio 工坊实机展示概览"
+                width="800"
+                height="380"
+                loading="lazy"
+                decoding="async"
+                id="studio-showcase-img"
+              />
+            </div>
+
+            <h3 class="rescue-showcase-title" data-i18n="studio.preview.title">风格滤镜与产物形态对比</h3>
+
+            <div class="rescue-mode-tabs" role="tablist" aria-label="Rescue filter style">
+              <button type="button" role="tab" class="rescue-tab" data-rescue-mode="pixel" aria-selected="true" data-i18n="studio.preview.modePixel">
+                16-bit 亮色像素重绘
+              </button>
+              <button type="button" role="tab" class="rescue-tab" data-rescue-mode="sticker" aria-selected="false" data-i18n="studio.preview.modeSticker">
+                二头身白边贴纸
+              </button>
+              <button type="button" role="tab" class="rescue-tab" data-rescue-mode="sheet" aria-selected="false" data-i18n="studio.preview.modeSheet">
+                OpenPets v2 (8x11 帧表)
+              </button>
+            </div>
+
+            <div class="rescue-stage">
+              <div class="rescue-trio" id="rescue-trio-pixel">
+                <div class="rescue-sample">
+                  <img src="./skins/volt-bun/preview.png" alt="Volt Spark Bunny pixel skin" width="82" height="82" loading="lazy" style="image-rendering: pixelated;" />
+                  <span class="rescue-sample-label">volt-bun</span>
+                </div>
+                <div class="rescue-sample">
+                  <img src="./skins/ember-sprite/preview.png" alt="Ember Flame Sprite pixel skin" width="82" height="82" loading="lazy" style="image-rendering: pixelated;" />
+                  <span class="rescue-sample-label">ember-sprite</span>
+                </div>
+                <div class="rescue-sample">
+                  <img src="./skins/tamago-chick/preview.png" alt="Polka-Egg Pixel Chick skin" width="82" height="82" loading="lazy" style="image-rendering: pixelated;" />
+                  <span class="rescue-sample-label">tamago-chick</span>
+                </div>
+              </div>
+
+              <div class="rescue-trio" id="rescue-trio-sticker" hidden>
+                <div class="rescue-sample" data-sticker="true">
+                  <img src="./skins/shiba-coder/preview.png" alt="Coder Shiba Inu sticker skin" width="82" height="82" loading="lazy" />
+                  <span class="rescue-sample-label">shiba-coder</span>
+                </div>
+                <div class="rescue-sample" data-sticker="true">
+                  <img src="./skins/calico-loaf/preview.png" alt="Tucked-Paw Calico sticker skin" width="82" height="82" loading="lazy" />
+                  <span class="rescue-sample-label">calico-loaf</span>
+                </div>
+                <div class="rescue-sample" data-sticker="true">
+                  <img src="./skins/knit-corgi/preview.png" alt="Knitted Corgi sticker skin" width="82" height="82" loading="lazy" />
+                  <span class="rescue-sample-label">knit-corgi</span>
+                </div>
+              </div>
+
+              <div class="rescue-sheet-preview" id="rescue-sheet-box" hidden>
+                <img src="./skins/ember-sprite/sheet.png" alt="OpenPets v2 8x11 sprite sheet grid" width="384" height="528" loading="lazy" />
+              </div>
+
+              <p class="rescue-caption" id="rescue-mode-caption" data-i18n="studio.preview.pixelCaption">
+                保留毛色花纹与高光眼神，使用清晰深色轮廓线与像素网格，在暗色代码编辑器旁层次分明。
+              </p>
+            </div>
+
+            <div class="privacy-callout">
+              <h4>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span data-i18n="studio.preview.privacyTitle">清晰的数据与版权边界</span>
+              </h4>
+              <p data-i18n="studio.preview.privacyBody">
+                自拍宠物重绘与私人导入皮肤仅保存在本机 ~/.petpet/local-skins/，不进入 Git 仓库；开源仓库 skins/ 仅收录通过 pnpm validate:skins 校验的 CC0-1.0 原创资产。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Native Architecture & Local Boundaries -->
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+              <rect x="9" y="9" width="6" height="6"></rect>
+              <line x1="9" y1="1" x2="9" y2="4"></line>
+              <line x1="15" y1="1" x2="15" y2="4"></line>
+              <line x1="9" y1="20" x2="9" y2="23"></line>
+              <line x1="15" y1="20" x2="15" y2="23"></line>
+            </svg>
+            <span data-i18n="architecture.eyebrow">工程实现与安全边界</span>
+          </span>
+          <h2 class="section-title" data-i18n="architecture.title">轻量原生渲染，零外部云端依赖</h2>
+          <p class="section-subtitle" data-i18n="architecture.subtitle">
+            桌面渲染层、Agent 状态桥接层与皮肤工坊各司其职，保持低资源占用与可审计的本地通信机制。
+          </p>
+        </div>
+
+        <div class="arch-grid">
+          <article class="arch-card">
+            <div class="arch-icon" aria-hidden="true">
+              <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              </svg>
+            </div>
+            <h3 data-i18n="architecture.cards.c1Title">macOS &amp; Windows 原生双引擎</h3>
+            <p data-i18n="architecture.cards.c1Body">
+              macOS 端采用 Swift + SceneKit + CATransform3D 构建状态栏层级悬浮窗；Windows 端采用 C# / .NET 8 WPF Viewport3D 实现透明穿透与多关节 3D 渲染。
+            </p>
+          </article>
+
+          <article class="arch-card">
+            <div class="arch-icon" aria-hidden="true">
+              <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+            </div>
+            <h3 data-i18n="architecture.cards.c2Title">AGY Hook 与悬浮胶囊直连</h3>
+            <p data-i18n="architecture.cards.c2Body">
+              通过轻量 CLI 发射器 petpet-emit 监听任务运行、等待确认、完成与报错事件；悬浮胶囊支持 @ 文件引用、/ 指令补全、语音输入与结果历史回看。
+            </p>
+          </article>
+
+          <article class="arch-card">
+            <div class="arch-icon" aria-hidden="true">
+              <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <h3 data-i18n="architecture.cards.c3Title">严格回环校验与零遥测</h3>
+            <p data-i18n="architecture.cards.c3Body">
+              本地热换装服务仅绑定 127.0.0.1:19823，强制校验 Origin 白名单与 X-PetPet-Studio 请求头，不采集任何代码片段或使用遥测。
+            </p>
+          </article>
+
+          <article class="arch-card">
+            <div class="arch-icon" aria-hidden="true">
+              <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <h3 data-i18n="architecture.cards.c4Title">开放 3D 模型与皮肤规范</h3>
+            <p data-i18n="architecture.cards.c4Body">
+              除内置 60 款宠物外，支持将 .usdz / .scn / .obj 三维模型直接拖入本地皮肤目录加载，并提供完整 JSON Schema 与自动化皮肤校验脚本。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open-Source Community & Builder Section -->
+    <section class="section" id="builder">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span data-i18n="builder.eyebrow">开源共建与作者交流</span>
+          </span>
+          <h2 class="section-title" data-i18n="builder.title">参与 CC0-1.0 皮肤共创，或与作者交流 Agent 工程实践</h2>
+          <p class="section-subtitle" data-i18n="builder.subtitle">
+            PetPet 代码以 MIT 协议开源，内置皮肤以 CC0-1.0 协议开放复用。欢迎提交新物种皮肤，也欢迎就 AI 研发工作流展开合作交流。
+          </p>
+        </div>
+
+        <div class="builder-grid">
+          <article class="builder-card">
+            <div>
+              <div class="builder-badge">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                <span data-i18n="builder.ossCard.badge">Open Source · MIT + CC0-1.0</span>
+              </div>
+              <h3 data-i18n="builder.ossCard.title">点亮 Star 与贡献原创皮肤</h3>
+              <p data-i18n="builder.ossCard.body">
+                如果你觉得 PetPet 让日常编码多了一分乐趣，欢迎在 GitHub 点亮一颗 Star。你也可以用 PetPet Studio 制作原创 CC0-1.0 宠物皮肤，运行 pnpm validate:skins 后提交 Pull Request 收录进官方图鉴。
+              </p>
+            </div>
+
+            <div class="builder-links">
+              <a
+                class="btn btn-primary"
+                href="https://github.com/jimmypeng-ai/agy-petpet"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                <span data-i18n="builder.ossCard.starBtn">在 GitHub 点亮 Star</span>
+              </a>
+
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/jimmypeng-ai/agy-petpet/blob/main/CONTRIBUTING.md"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <span data-i18n="builder.ossCard.contribBtn">阅读皮肤贡献指南</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="builder-card">
+            <div>
+              <div class="builder-badge">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+                <span data-i18n="builder.authorCard.badge">Builder · @jimmypeng-ai</span>
+              </div>
+              <h3 data-i18n="builder.authorCard.title">关于作者与 AI 工程协作</h3>
+              <p data-i18n="builder.authorCard.body">
+                由 @jimmypeng-ai 发起与维护。长期深耕前端工程化、Agent 自动化工作流、自定义 Skill 研发与独立实用工具落地。如果你或你的团队正在探索 Agent 工作流定制、专属 Skill 开发或 AI 应用工程合作，欢迎通过 GitHub 与我联系。
+              </p>
+            </div>
+
+            <div class="builder-links">
+              <a
+                class="btn btn-primary"
+                href="https://github.com/jimmypeng-ai/agy-petpet/discussions"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span data-i18n="builder.authorCard.discussBtn">发起 GitHub Discussion</span>
+              </a>
+
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/jimmypeng-ai/agy-petpet/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span data-i18n="builder.authorCard.issueBtn">提交 Issue / 需求反馈</span>
+              </a>
+
+              <a
+                class="btn btn-ghost"
+                href="https://github.com/jimmypeng-ai"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span data-i18n="builder.authorCard.profileBtn">访问 @jimmypeng-ai 主页</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img class="brand-logo" src="./assets/logo.png" alt="PetPet Logo" width="36" height="36" loading="lazy" />
+        <div class="footer-meta">
+          <p data-i18n="footer.tagline">面向 Antigravity 开发者打造的开源真 3D / 2.5D 桌面伴侣。</p>
+          <p data-i18n="footer.license">代码许可：MIT · 内置初始皮肤（skins/*）：CC0-1.0</p>
+        </div>
+      </div>
+
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://github.com/jimmypeng-ai/agy-petpet" target="_blank" rel="noopener noreferrer" data-i18n="footer.github">GitHub 仓库</a>
+        <a href="https://github.com/jimmypeng-ai/agy-petpet/releases" target="_blank" rel="noopener noreferrer" data-i18n="footer.releases">版本下载</a>
+        <a href="https://github.com/jimmypeng-ai/agy-petpet/discussions" target="_blank" rel="noopener noreferrer" data-i18n="footer.discussions">社区讨论</a>
+        <a href="https://github.com/jimmypeng-ai/agy-petpet/issues" target="_blank" rel="noopener noreferrer" data-i18n="footer.issues">问题反馈</a>
+        <a href="https://github.com/jimmypeng-ai/agy-petpet/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.contributing">贡献指南</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="./assets/catalog.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>
