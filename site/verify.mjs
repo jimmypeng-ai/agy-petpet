@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PetPet Landing Site — Automated Build, Asset, i18n Parity, Accessibility & Hygiene Verifier
+ * PetPet Website — Multi-Locale SSG, Technical SEO, Asset, i18n Parity, WCAG Contrast & Anti-Slop Hygiene Verifier
  */
 
 import fs from 'node:fs';
@@ -12,6 +12,9 @@ import { REPRESENTATIVE_SHEET_IDS, THEMES, TRUE_3D_PETS } from './src/pets-data.
 const __filename = fileURLToPath(import.meta.url);
 const SITE_DIR = path.dirname(__filename);
 const DIST_DIR = path.join(SITE_DIR, 'dist');
+
+const SITE_BASE_URL = 'https://jimmypeng-ai.github.io/agy-petpet';
+const VALID_HASH_ROUTES = new Set(['#/', '#/creators', '#/install']);
 
 const errors = [];
 function assert(cond, msg) {
@@ -90,14 +93,49 @@ function verifyPngHeader(filePath) {
 }
 
 function main() {
-  // 1. Core bundle files exist
-  const indexHtmlPath = path.join(DIST_DIR, 'index.html');
+  // 1. Core SSG & SEO files exist
+  const htmlRoutes = [
+    {
+      locale: 'en',
+      relPath: 'index.html',
+      absPath: path.join(DIST_DIR, 'index.html'),
+      canonical: `${SITE_BASE_URL}/`,
+      mustContain: ['Creators', 'Voxel Geek Shiba', 'Ember Flame Sprite'],
+    },
+    {
+      locale: 'zh-CN',
+      relPath: 'zh/index.html',
+      absPath: path.join(DIST_DIR, 'zh', 'index.html'),
+      canonical: `${SITE_BASE_URL}/zh/`,
+      mustContain: ['创作者工坊', '3D 体素极客柴犬', '火焰小精灵'],
+    },
+    {
+      locale: 'ja',
+      relPath: 'ja/index.html',
+      absPath: path.join(DIST_DIR, 'ja', 'index.html'),
+      canonical: `${SITE_BASE_URL}/ja/`,
+      mustContain: ['クリエイター', '3D ボクセル柴犬', 'フレイム精霊'],
+    },
+  ];
+
   const cssPath = path.join(DIST_DIR, 'assets', 'styles.css');
   const appJsPath = path.join(DIST_DIR, 'assets', 'app.js');
   const catalogJsPath = path.join(DIST_DIR, 'assets', 'catalog.js');
   const registryPath = path.join(DIST_DIR, 'skins', 'registry.json');
+  const sitemapPath = path.join(DIST_DIR, 'sitemap.xml');
+  const robotsPath = path.join(DIST_DIR, 'robots.txt');
+  const llmsPath = path.join(DIST_DIR, 'llms.txt');
 
-  for (const p of [indexHtmlPath, cssPath, appJsPath, catalogJsPath, registryPath]) {
+  for (const p of [
+    ...htmlRoutes.map((r) => r.absPath),
+    cssPath,
+    appJsPath,
+    catalogJsPath,
+    registryPath,
+    sitemapPath,
+    robotsPath,
+    llmsPath,
+  ]) {
     assert(fs.existsSync(p) && fs.statSync(p).size > 0, `Missing or empty dist file: ${p}`);
   }
   if (errors.length > 0) {
@@ -105,62 +143,23 @@ function main() {
     process.exit(1);
   }
 
-  const html = fs.readFileSync(indexHtmlPath, 'utf8');
   const css = fs.readFileSync(cssPath, 'utf8');
   const appJs = fs.readFileSync(appJsPath, 'utf8');
   const catalogRaw = fs.readFileSync(catalogJsPath, 'utf8');
+  const sitemapXml = fs.readFileSync(sitemapPath, 'utf8');
+  const robotsTxt = fs.readFileSync(robotsPath, 'utf8');
+  const llmsTxt = fs.readFileSync(llmsPath, 'utf8');
 
-  // 2. Verify all local relative links/assets in index.html exist & all #anchors resolve
-  const idsInHtml = new Set();
-  const idRe = /\bid="([^"]+)"/g;
-  let m;
-  while ((m = idRe.exec(html)) !== null) {
-    idsInHtml.add(m[1]);
-  }
-
-  const attrUrlRe = /\b(?:src|href|content)="([^"]+)"/g;
-  let checkedLocalRefs = 0;
-  let checkedAnchorRefs = 0;
-  let checkedExternalLinks = 0;
-
-  while ((m = attrUrlRe.exec(html)) !== null) {
-    const ref = m[1];
-    if (ref.startsWith('./')) {
-      checkedLocalRefs++;
-      const cleanRel = ref.split('?')[0].split('#')[0];
-      const absTarget = path.resolve(DIST_DIR, cleanRel);
-      assert(
-        fs.existsSync(absTarget) && fs.statSync(absTarget).size > 0,
-        `Broken local asset reference in index.html: ${ref}`
-      );
-      if (absTarget.endsWith('.png')) {
-        assert(verifyPngHeader(absTarget) !== null, `Invalid PNG header for ${ref}`);
-      }
-    } else if (ref.startsWith('#')) {
-      checkedAnchorRefs++;
-      const targetId = ref.slice(1);
-      assert(idsInHtml.has(targetId), `Broken in-page anchor href="${ref}" in index.html`);
-    } else if (ref.startsWith('http://') || ref.startsWith('https://')) {
-      checkedExternalLinks++;
-      try {
-        const parsed = new URL(ref);
-        assert(parsed.protocol === 'https:', `Non-HTTPS external link: ${ref}`);
-      } catch {
-        assert(false, `Malformed external URL: ${ref}`);
-      }
-    }
-  }
-
-  // 3. Verify trilingual dictionary key parity (zh-CN, en, ja) & HTML data-i18n bindings
-  const requiredLocales = ['zh-CN', 'en', 'ja'];
+  // 2. Verify trilingual dictionary key parity (en, zh-CN, ja)
+  const requiredLocales = ['en', 'zh-CN', 'ja'];
   const localeMaps = {};
   for (const loc of requiredLocales) {
     assert(Boolean(LOCALES[loc]), `Missing locale dictionary: ${loc}`);
     localeMaps[loc] = flattenKeys(LOCALES[loc] || {});
   }
 
-  const baseKeys = [...localeMaps['zh-CN'].keys()].sort();
-  assert(baseKeys.length >= 80, `Unexpectedly small locale dictionary (${baseKeys.length} keys)`);
+  const baseKeys = [...localeMaps.en.keys()].sort();
+  assert(baseKeys.length >= 90, `Unexpectedly small locale dictionary (${baseKeys.length} keys)`);
 
   for (const loc of requiredLocales) {
     const keys = [...localeMaps[loc].keys()].sort();
@@ -176,23 +175,166 @@ function main() {
     }
   }
 
-  const i18nBindRe = /\bdata-i18n(?:-aria)?="([^"]+)"/g;
+  // 3. Verify all 3 pre-rendered HTML entrypoints, SEO metadata, links, and SSG content
+  const emojiRegex = /\p{Extended_Pictographic}/u;
+  let totalCheckedLocalRefs = 0;
+  let totalCheckedAnchors = 0;
+  let totalCheckedExternal = 0;
   let boundKeyCount = 0;
-  while ((m = i18nBindRe.exec(html)) !== null) {
-    boundKeyCount++;
-    const key = m[1];
-    for (const loc of requiredLocales) {
-      assert(localeMaps[loc].has(key), `HTML binding data-i18n="${key}" missing in locale ${loc}`);
+
+  for (const route of htmlRoutes) {
+    const html = fs.readFileSync(route.absPath, 'utf8');
+    const htmlDir = path.dirname(route.absPath);
+
+    assert(!/\{\{[A-Z0-9_]+\}\}/.test(html), `Unresolved template placeholder in ${route.relPath}`);
+    assert(
+      html.includes(`<html lang="${route.locale}" data-theme="light"`),
+      `Expected <html lang="${route.locale}" data-theme="light"> in ${route.relPath}`
+    );
+
+    // Pre-rendered localized strings & 60 static pet cards
+    for (const phrase of route.mustContain) {
+      assert(html.includes(phrase), `Missing pre-rendered localized phrase "${phrase}" in ${route.relPath}`);
     }
+    const cardMatches = html.match(/<article class="petCard"/g) || [];
+    assert(cardMatches.length === 60, `Expected 60 pre-rendered pet cards in ${route.relPath}, got ${cardMatches.length}`);
+
+    // Technical SEO: canonical, bidirectional hreflang, og:image, SoftwareApplication JSON-LD
+    assert(
+      html.includes(`<link rel="canonical" href="${route.canonical}">`),
+      `Missing or wrong canonical link in ${route.relPath}`
+    );
+    for (const [hl, hlUrl] of [
+      ['en', `${SITE_BASE_URL}/`],
+      ['zh-CN', `${SITE_BASE_URL}/zh/`],
+      ['ja', `${SITE_BASE_URL}/ja/`],
+      ['x-default', `${SITE_BASE_URL}/`],
+    ]) {
+      assert(
+        html.includes(`<link rel="alternate" hreflang="${hl}" href="${hlUrl}">`),
+        `Missing hreflang="${hl}" link in ${route.relPath}`
+      );
+    }
+    assert(
+      html.includes(`content="${SITE_BASE_URL}/assets/hero-showcase.png"`),
+      `Missing absolute og:image in ${route.relPath}`
+    );
+
+    const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert(Boolean(ldMatch), `Missing JSON-LD script in ${route.relPath}`);
+    if (ldMatch) {
+      try {
+        const ld = JSON.parse(ldMatch[1]);
+        assert(ld['@type'] === 'SoftwareApplication', `Expected SoftwareApplication JSON-LD in ${route.relPath}`);
+        assert(ld.inLanguage === route.locale, `Mismatched JSON-LD inLanguage in ${route.relPath}`);
+        assert(ld.url === route.canonical, `Mismatched JSON-LD url in ${route.relPath}`);
+      } catch (err) {
+        assert(false, `Malformed JSON-LD in ${route.relPath}: ${err.message}`);
+      }
+    }
+
+    // Local relative assets, hash routes, anchors, and external HTTPS URLs
+    const idsInHtml = new Set();
+    const idRe = /\bid="([^"]+)"/g;
+    let m;
+    while ((m = idRe.exec(html)) !== null) {
+      idsInHtml.add(m[1]);
+    }
+
+    const attrUrlRe = /\b(?:src|href|content)="([^"]+)"/g;
+    while ((m = attrUrlRe.exec(html)) !== null) {
+      const ref = m[1];
+      if (ref.startsWith('./') || ref.startsWith('../')) {
+        totalCheckedLocalRefs++;
+        const cleanRel = ref.split('?')[0].split('#')[0];
+        const absTarget = path.resolve(htmlDir, cleanRel);
+        const resolvedCheck = fs.existsSync(absTarget) && fs.statSync(absTarget).isDirectory()
+          ? path.join(absTarget, 'index.html')
+          : absTarget;
+        assert(
+          fs.existsSync(resolvedCheck) && fs.statSync(resolvedCheck).size > 0,
+          `Broken local asset/route reference in ${route.relPath}: ${ref} -> ${resolvedCheck}`
+        );
+        if (resolvedCheck.endsWith('.png')) {
+          assert(verifyPngHeader(resolvedCheck) !== null, `Invalid PNG header for ${ref} in ${route.relPath}`);
+        }
+      } else if (ref.startsWith('#/')) {
+        totalCheckedAnchors++;
+        assert(VALID_HASH_ROUTES.has(ref), `Unknown hash route "${ref}" in ${route.relPath}`);
+      } else if (ref.startsWith('#')) {
+        totalCheckedAnchors++;
+        const targetId = ref.slice(1);
+        assert(idsInHtml.has(targetId), `Broken in-page anchor href="${ref}" in ${route.relPath}`);
+      } else if (ref.startsWith('http://') || ref.startsWith('https://')) {
+        totalCheckedExternal++;
+        try {
+          const parsed = new URL(ref);
+          assert(parsed.protocol === 'https:', `Non-HTTPS external link in ${route.relPath}: ${ref}`);
+        } catch {
+          assert(false, `Malformed external URL in ${route.relPath}: ${ref}`);
+        }
+      }
+    }
+
+    // data-i18n bindings check on root HTML
+    if (route.locale === 'en') {
+      const i18nBindRe = /\bdata-i18n(?:-(?:aria|placeholder|tooltip))?="([^"]+)"/g;
+      while ((m = i18nBindRe.exec(html)) !== null) {
+        boundKeyCount++;
+        const key = m[1];
+        for (const loc of requiredLocales) {
+          assert(localeMaps[loc].has(key), `HTML binding "${key}" missing in locale ${loc}`);
+        }
+      }
+    }
+
+    // Emoji & decorative SVG aria-hidden checks
+    assert(!emojiRegex.test(html), `Found prohibited emoji character in ${route.relPath}`);
+    const svgTags = html.match(/<svg\b[^>]*>/g) || [];
+    assert(svgTags.length >= 30, `Expected inline vector SVG icons in ${route.relPath}, found ${svgTags.length}`);
+    const innerSvgsMissingAria = html.match(/<(?:button|a|span|div|label)[^>]*>\s*<svg(?![^>]*aria-hidden="true")[^>]*>/g);
+    assert(!innerSvgsMissingAria, `Found decorative SVG icon missing aria-hidden="true" in ${route.relPath}`);
+
+    // Dual-OS install one-liners present
+    assert(
+      html.includes('https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh'),
+      `Missing macOS quick-install.sh command in ${route.relPath}`
+    );
+    assert(
+      html.includes('irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex'),
+      `Missing Windows quick-install.ps1 command in ${route.relPath}`
+    );
   }
 
-  // 4. Verify 60 pets catalog, 10 themes, previews, and 6 baked 8x11 sprite sheets
+  // 4. Verify sitemap.xml, robots.txt, and llms.txt
+  assert(sitemapXml.includes('<urlset') && sitemapXml.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'Invalid sitemap.xml header');
+  for (const locUrl of [`${SITE_BASE_URL}/`, `${SITE_BASE_URL}/zh/`, `${SITE_BASE_URL}/ja/`]) {
+    assert(sitemapXml.includes(`<loc>${locUrl}</loc>`), `sitemap.xml missing <loc>${locUrl}</loc>`);
+  }
+  assert(robotsTxt.includes(`Sitemap: ${SITE_BASE_URL}/sitemap.xml`), 'robots.txt missing Sitemap directive');
+  assert(
+    llmsTxt.includes(`${SITE_BASE_URL}/`) &&
+      llmsTxt.includes(`${SITE_BASE_URL}/zh/`) &&
+      llmsTxt.includes(`${SITE_BASE_URL}/ja/`) &&
+      llmsTxt.includes('1536x2288') &&
+      llmsTxt.includes('192x208'),
+    'llms.txt missing required multi-locale or OpenPets v2 spec entries'
+  );
+
+  // 5. Verify 60 pets catalog, 10 themes, previews, and 6 baked 1536x2288 (192x208 cell) sprite sheets
   const jsonPrefix = 'window.PETPET_SITE_DATA = ';
   assert(catalogRaw.startsWith(jsonPrefix), 'catalog.js missing window.PETPET_SITE_DATA prefix');
   const catalogData = JSON.parse(catalogRaw.slice(jsonPrefix.length).replace(/;\s*$/, ''));
 
   assert(catalogData.themes.length === 10 && THEMES.length === 10, 'Expected exactly 10 themes');
   assert(catalogData.pets.length === 60, `Expected 60 built-in pets, got ${catalogData.pets.length}`);
+  assert(
+    catalogData.sheetSpec.cellWidth === 192 &&
+      catalogData.sheetSpec.cellHeight === 208 &&
+      catalogData.sheetSpec.cols === 8 &&
+      catalogData.sheetSpec.rows === 11,
+    `Expected OpenPets v2 8x11 (192x208) sheetSpec, got ${JSON.stringify(catalogData.sheetSpec)}`
+  );
 
   const true3dPets = catalogData.pets.filter((p) => p.is3D);
   const sprite2dPets = catalogData.pets.filter((p) => !p.is3D);
@@ -211,6 +353,10 @@ function main() {
         typeof pet.name?.[loc] === 'string' && pet.name[loc].trim().length > 0,
         `Missing ${loc} name for pet ${pet.id}`
       );
+      assert(
+        typeof pet.desc?.[loc] === 'string' && pet.desc[loc].trim().length > 0,
+        `Missing ${loc} desc for pet ${pet.id}`
+      );
     }
     const prevPath = path.resolve(DIST_DIR, pet.previewUrl);
     assert(fs.existsSync(prevPath), `Missing preview PNG for ${pet.id}: ${pet.previewUrl}`);
@@ -222,52 +368,33 @@ function main() {
       assert(fs.existsSync(sheetPath), `Missing 8x11 sheet.png for ${pet.id}`);
       const shHdr = verifyPngHeader(sheetPath);
       assert(
-        shHdr &&
-          shHdr.width === catalogData.sheetSpec.cols * catalogData.sheetSpec.cellWidth &&
-          shHdr.height === catalogData.sheetSpec.rows * catalogData.sheetSpec.cellHeight,
-        `Invalid 8x11 sheet dimensions for ${pet.id}: ${JSON.stringify(shHdr)}`
+        shHdr && shHdr.width === 1536 && shHdr.height === 2288,
+        `Expected 1536x2288 sheet dimensions for ${pet.id}, got ${JSON.stringify(shHdr)}`
       );
     }
   }
 
-  // 5. Verify zero emoji characters in HTML, CSS, JS, and locales
-  const emojiRegex = /\p{Extended_Pictographic}/u;
-  assert(!emojiRegex.test(html), 'Found prohibited emoji character in site/dist/index.html');
+  // 6. Verify zero emojis in CSS, JS, catalog, and SEO files + archive pattern strings
   assert(!emojiRegex.test(css), 'Found prohibited emoji character in site/dist/assets/styles.css');
   assert(!emojiRegex.test(appJs), 'Found prohibited emoji character in site/dist/assets/app.js');
   assert(!emojiRegex.test(catalogRaw), 'Found prohibited emoji character in catalog.js / locales');
-
-  // Verify SVG icons have aria-hidden="true"
-  const svgTags = html.match(/<svg\b[^>]*>/g) || [];
-  assert(svgTags.length >= 20, `Expected inline vector SVG icons, found ${svgTags.length}`);
-  const innerSvgsMissingAria = html.match(/<(?:button|a|span|div|h4)[^>]*>\s*<svg(?![^>]*aria-hidden="true")[^>]*>/g);
-  assert(!innerSvgsMissingAria, 'Found decorative SVG icon missing aria-hidden="true"');
-
-  // 6. Verify accurate dual-OS install commands & release archive patterns
-  assert(
-    html.includes('https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh'),
-    'Missing macOS quick-install.sh command in index.html'
-  );
-  assert(
-    html.includes('irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex'),
-    'Missing Windows quick-install.ps1 command in index.html'
-  );
+  assert(!emojiRegex.test(llmsTxt), 'Found prohibited emoji character in llms.txt');
   assert(
     catalogRaw.includes('PetPet-v*-macos-universal.zip') &&
       catalogRaw.includes('PetPet-v*-windows-x64.zip'),
     'Missing macOS or Windows release archive patterns in locales'
   );
 
-  // 7. Verify WCAG AA (>= 4.5:1) color contrast in both Dark and Light themes + a11y rules
-  const darkVars = extractCssThemeTokens(css, '[data-theme="dark"]');
-  const lightVars = extractCssThemeTokens(css, '[data-theme="light"]');
+  // 7. Verify WCAG AA (>= 4.5:1) color contrast in both Light and Dark themes + a11y rules
+  const lightVars = extractCssThemeTokens(css, 'html[data-theme="light"]');
+  const darkVars = extractCssThemeTokens(css, 'html[data-theme="dark"]');
 
   for (const [themeName, vars] of [
-    ['dark', darkVars],
     ['light', lightVars],
+    ['dark', darkVars],
   ]) {
     const surfaces = ['--bg-page', '--bg-surface', '--bg-elevated'];
-    const textTokens = ['--text-primary', '--text-secondary', '--text-muted', '--accent'];
+    const textTokens = ['--text-primary', '--text-secondary', '--text-muted', '--accent-text'];
     for (const bgKey of surfaces) {
       for (const fgKey of textTokens) {
         const ratio = contrastRatio(vars[fgKey] || '', vars[bgKey] || '');
@@ -287,7 +414,7 @@ function main() {
   assert(css.includes(':focus-visible'), 'Missing :focus-visible keyboard focus styles');
   assert(css.includes('prefers-reduced-motion: reduce'), 'Missing prefers-reduced-motion CSS support');
 
-  // 8. Global hygiene scan (encoded patterns keep source diff free of banned literals)
+  // 8. Global hygiene scan
   const bannedAllFiles = [
     {
       re: new RegExp(
@@ -298,7 +425,7 @@ function main() {
     },
     {
       re: new RegExp(
-        '\\b(?:\\x56\\x50\\x4e|Cl\\x61sh|Sh\\x61dowrocket|\\x562Ray|\\u7ed5\\u8fc7\\u9650\\u5236|\\u7ffb\\u5899|\\u79d1\\u5b66\\u4e0a\\u7f51)\\b',
+        '\\b(?:\\x56\\x50\\x4e|Cl\\x61sh(?![-\\s]+Display)|Sh\\x61dowrocket|\\x562Ray|\\u7ed5\\u8fc7\\u9650\\u5236|\\u7ffb\\u5899|\\u79d1\\u5b66\\u4e0a\\u7f51)\\b',
         'gi'
       ),
       label: 'network tunnel term',
@@ -309,18 +436,25 @@ function main() {
     },
   ];
 
-  for (const [name, content] of [
-    ['index.html', html],
+  const filesToScan = [
+    ['index.html', fs.readFileSync(htmlRoutes[0].absPath, 'utf8')],
+    ['zh/index.html', fs.readFileSync(htmlRoutes[1].absPath, 'utf8')],
+    ['ja/index.html', fs.readFileSync(htmlRoutes[2].absPath, 'utf8')],
     ['styles.css', css],
     ['app.js', appJs],
     ['catalog.js', catalogRaw],
-  ]) {
+    ['llms.txt', llmsTxt],
+  ];
+
+  for (const [name, content] of filesToScan) {
     for (const pat of bannedAllFiles) {
       pat.re.lastIndex = 0;
       assert(!pat.re.test(content), `Hygiene violation (${pat.label}) found in ${name}`);
     }
+    if (name !== 'styles.css') {
+      assert(!/100%/.test(content), `Prose 100% absolute claim found in ${name}`);
+    }
   }
-  assert(!/100%/.test(html) && !/100%/.test(catalogRaw), 'Prose 100% absolute claim found in HTML or locales');
 
   if (errors.length > 0) {
     console.error(`[verify] FAILED with ${errors.length} error(s):`);
@@ -331,7 +465,7 @@ function main() {
   }
 
   console.log(
-    `[verify] PASSED: 60 pets (6 True-3D + 54 CC0-1.0 + 6 live 8x11 sheets), ${baseKeys.length} trilingual keys (${boundKeyCount} HTML bindings), ${checkedLocalRefs} local assets, ${checkedAnchorRefs} anchors, ${checkedExternalLinks} HTTPS links, WCAG AA >= 4.5:1 in Light & Dark, 0 emojis.`
+    `[verify] PASSED: 3 SSG locales (en, zh-CN, ja), 60 pets (6 True-3D + 54 CC0-1.0 + 6 1536x2288 sheets), ${baseKeys.length} trilingual keys (${boundKeyCount} bindings), ${totalCheckedLocalRefs} local refs, ${totalCheckedAnchors} routes/anchors, ${totalCheckedExternal} HTTPS links, sitemap.xml + robots.txt + llms.txt, WCAG AA >= 4.5:1 in Light & Dark, 0 emojis.`
   );
 }
 

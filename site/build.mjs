@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * PetPet Landing Site — Zero-Dependency Static Bundler & 8x11 OpenPets Sprite Baker
- * Assembles site/dist/ from site/src/, plugin/assets/, docs/assets/, and skins/.
+ * PetPet Website — Zero-Dependency Multi-Locale SSG Bundler, 8x11 (1536x2288) OpenPets Sprite Baker & SEO Generator
+ * Pre-renders site/dist/index.html (en), site/dist/zh/index.html (zh-CN), and site/dist/ja/index.html (ja),
+ * plus sitemap.xml, robots.txt, llms.txt, 60 pet previews, and 6 full-resolution 1536x2288 (192x208 cell) sprite sheets.
  */
 
 import fs from 'node:fs';
@@ -22,8 +23,12 @@ const REPO_ROOT = path.resolve(SITE_DIR, '..');
 const SRC_DIR = path.join(SITE_DIR, 'src');
 const DIST_DIR = path.join(SITE_DIR, 'dist');
 
-const CELL_W = 96;
-const CELL_H = 96;
+const SITE_BASE_URL = 'https://jimmypeng-ai.github.io/agy-petpet';
+const OG_IMAGE_URL = `${SITE_BASE_URL}/assets/hero-showcase.png`;
+
+// Genuine OpenPets v2 cell specification: 8 cols x 11 rows of 192x208 cells = 1536x2288 RGBA PNG
+const CELL_W = 192;
+const CELL_H = 208;
 const SHEET_COLS = 8;
 const SHEET_ROWS = 11;
 
@@ -58,13 +63,13 @@ function makePngChunk(type, data) {
   return Buffer.concat([lenBuf, typeBuf, data, crcBuf]);
 }
 
-function encodeRgbaPng(width, height, rgba) {
+function encodeRgbaPng(width, height, rgba, compressionLevel = 4) {
   const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(width, 0);
   ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8; // 8-bit depth
-  ihdr[9] = 6; // RGBA color type
+  ihdr[8] = 8;
+  ihdr[9] = 6;
   ihdr[10] = 0;
   ihdr[11] = 0;
   ihdr[12] = 0;
@@ -73,12 +78,12 @@ function encodeRgbaPng(width, height, rgba) {
   const raw = Buffer.alloc((stride + 1) * height);
   for (let y = 0; y < height; y++) {
     const rowOut = y * (stride + 1);
-    raw[rowOut] = 0; // Filter type 0 (None)
+    raw[rowOut] = 0;
     const srcStart = y * stride;
     rgba.copy(raw, rowOut + 1, srcStart, srcStart + stride);
   }
 
-  const compressed = zlib.deflateSync(raw, { level: 6 });
+  const compressed = zlib.deflateSync(raw, { level: compressionLevel });
   return Buffer.concat([
     signature,
     makePngChunk('IHDR', ihdr),
@@ -172,7 +177,7 @@ function decodeRgbaPng(buf) {
   return { width, height, data: rgba };
 }
 
-// -------------------- 8x11 OpenPets v2 Sprite Sheet Baker --------------------
+// -------------------- 8x11 (1536x2288, 192x208 Cell) OpenPets v2 Sprite Sheet Baker --------------------
 
 const ROW_SPECS = [
   { row: 0, id: 'idle', frames: 6 },
@@ -197,13 +202,13 @@ function computeCellMotion(rowId, frameIdx, frameCount) {
       const b = Math.sin(phase);
       m.sx = 1 - b * 0.035;
       m.sy = 1 + b * 0.045;
-      m.oy = -Math.max(0, b) * 3;
+      m.oy = -Math.max(0, b) * 6;
       break;
     }
     case 'running-right': {
       const hop = Math.abs(Math.sin(phase * 2));
-      m.ox = Math.sin(phase) * 4;
-      m.oy = -hop * 7;
+      m.ox = Math.sin(phase) * 8;
+      m.oy = -hop * 14;
       m.sy = 1 + (hop - 0.5) * 0.07;
       m.sx = 1 - (hop - 0.5) * 0.05;
       break;
@@ -211,25 +216,25 @@ function computeCellMotion(rowId, frameIdx, frameCount) {
     case 'running-left': {
       const hop = Math.abs(Math.sin(phase * 2));
       m.flipX = true;
-      m.ox = -Math.sin(phase) * 4;
-      m.oy = -hop * 7;
+      m.ox = -Math.sin(phase) * 8;
+      m.oy = -hop * 14;
       m.sy = 1 + (hop - 0.5) * 0.07;
       m.sx = 1 - (hop - 0.5) * 0.05;
       break;
     }
     case 'waving': {
       const sway = Math.sin(phase);
-      m.ox = sway * 3.5;
-      m.oy = -Math.abs(sway) * 4;
+      m.ox = sway * 7;
+      m.oy = -Math.abs(sway) * 8;
       break;
     }
     case 'jumping': {
       const presets = [
-        { oy: 4, sx: 1.1, sy: 0.88 },
-        { oy: -8, sx: 0.94, sy: 1.07 },
-        { oy: -13, sx: 0.96, sy: 1.05 },
-        { oy: -7, sx: 0.95, sy: 1.06 },
-        { oy: 3, sx: 1.08, sy: 0.91 },
+        { oy: 8, sx: 1.1, sy: 0.88 },
+        { oy: -16, sx: 0.94, sy: 1.07 },
+        { oy: -26, sx: 0.96, sy: 1.05 },
+        { oy: -14, sx: 0.95, sy: 1.06 },
+        { oy: 6, sx: 1.08, sy: 0.91 },
       ];
       const p = presets[frameIdx % presets.length];
       m.oy = p.oy;
@@ -240,14 +245,14 @@ function computeCellMotion(rowId, frameIdx, frameCount) {
     }
     case 'failed': {
       const shake = (frameIdx % 2 === 0 ? 1 : -1) * (1 - frameIdx / 11);
-      m.ox = shake * 5;
+      m.ox = shake * 10;
       m.sy = 0.95;
       m.sx = 1.03;
       break;
     }
     case 'waiting': {
       const nod = Math.sin(phase);
-      m.oy = nod * 2.5 + 2;
+      m.oy = nod * 5 + 4;
       m.sy = 0.97 - nod * 0.02;
       m.sx = 1.02 + nod * 0.02;
       m.badge = 'sleep';
@@ -255,71 +260,77 @@ function computeCellMotion(rowId, frameIdx, frameCount) {
     }
     case 'running': {
       const pulse = Math.abs(Math.sin(phase * 2));
-      m.oy = -pulse * 6.5;
-      m.ox = Math.sin(phase) * 2.5;
+      m.oy = -pulse * 13;
+      m.ox = Math.sin(phase) * 5;
       m.sy = 1 + (pulse - 0.4) * 0.08;
       m.sx = 1 - (pulse - 0.4) * 0.06;
       m.badge = 'spark';
       break;
     }
     case 'review': {
-      m.ox = Math.sin(phase) * 4;
+      m.ox = Math.sin(phase) * 8;
       break;
     }
     case 'look-1':
     case 'look-2': {
       const idx16 = (rowId === 'look-1' ? 0 : 8) + (frameIdx % 8);
       const ang = (idx16 * 22.5 * Math.PI) / 180;
-      m.ox = Math.cos(ang) * 3.5;
-      m.oy = Math.sin(ang) * 2.5;
+      m.ox = Math.cos(ang) * 7;
+      m.oy = Math.sin(ang) * 5;
       break;
     }
   }
   return m;
 }
 
-function stampPixelDot(out, sheetW, sheetH, x, y, r, g, b, a = 255) {
-  if (x < 0 || y < 0 || x >= sheetW || y >= sheetH) return;
-  const idx = (y * sheetW + x) * 4;
-  out[idx] = r;
-  out[idx + 1] = g;
-  out[idx + 2] = b;
-  out[idx + 3] = a;
+function stampBlockDot(out, sheetW, sheetH, x, y, r, g, b, scale = 2) {
+  for (let sy = 0; sy < scale; sy++) {
+    for (let sx = 0; sx < scale; sx++) {
+      const px = x + sx;
+      const py = y + sy;
+      if (px < 0 || py < 0 || px >= sheetW || py >= sheetH) continue;
+      const idx = (py * sheetW + px) * 4;
+      out[idx] = r;
+      out[idx + 1] = g;
+      out[idx + 2] = b;
+      out[idx + 3] = 255;
+    }
+  }
 }
 
 function drawCellBadge(out, sheetW, sheetH, cellX, cellY, kind, frameIdx) {
-  const bx = cellX + CELL_W - 16;
-  const by = cellY + 14 - (frameIdx % 2) * 2;
+  const bx = cellX + CELL_W - 30;
+  const by = cellY + 28 - (frameIdx % 2) * 4;
   if (kind === 'star') {
     for (let dy = -4; dy <= 4; dy++) {
       for (let dx = -4; dx <= 4; dx++) {
         if (Math.abs(dx) + Math.abs(dy) <= 4) {
-          stampPixelDot(out, sheetW, sheetH, bx + dx, by + dy, 251, 191, 36);
+          stampBlockDot(out, sheetW, sheetH, bx + dx * 2, by + dy * 2, 199, 106, 4, 2);
         }
       }
     }
   } else if (kind === 'spark') {
-    const col = frameIdx % 2 === 0 ? [56, 189, 248] : [52, 211, 153];
+    const col = frameIdx % 2 === 0 ? [199, 106, 4] : [22, 163, 74];
     for (let d = -3; d <= 3; d++) {
-      stampPixelDot(out, sheetW, sheetH, bx + d, by, col[0], col[1], col[2]);
-      stampPixelDot(out, sheetW, sheetH, bx, by + d, col[0], col[1], col[2]);
+      stampBlockDot(out, sheetW, sheetH, bx + d * 2, by, col[0], col[1], col[2], 2);
+      stampBlockDot(out, sheetW, sheetH, bx, by + d * 2, col[0], col[1], col[2], 2);
     }
   } else if (kind === 'sleep') {
     for (let dx = -2; dx <= 2; dx++) {
-      stampPixelDot(out, sheetW, sheetH, bx + dx, by - 2, 148, 163, 184);
-      stampPixelDot(out, sheetW, sheetH, bx + dx, by + 2, 148, 163, 184);
-      stampPixelDot(out, sheetW, sheetH, bx - dx, by + dx, 148, 163, 184);
+      stampBlockDot(out, sheetW, sheetH, bx + dx * 2, by - 4, 110, 104, 93, 2);
+      stampBlockDot(out, sheetW, sheetH, bx + dx * 2, by + 4, 110, 104, 93, 2);
+      stampBlockDot(out, sheetW, sheetH, bx - dx * 2, by + dx * 2, 110, 104, 93, 2);
     }
   }
 }
 
 function bake8x11SpriteSheet(srcPngBuf) {
   const src = decodeRgbaPng(srcPngBuf);
-  const sheetW = CELL_W * SHEET_COLS;
-  const sheetH = CELL_H * SHEET_ROWS;
+  const sheetW = CELL_W * SHEET_COLS; // 1536
+  const sheetH = CELL_H * SHEET_ROWS; // 2288
   const out = Buffer.alloc(sheetW * sheetH * 4, 0);
 
-  const baseSize = 78;
+  const baseSize = 166;
 
   for (const rowSpec of ROW_SPECS) {
     for (let col = 0; col < rowSpec.frames; col++) {
@@ -327,10 +338,10 @@ function bake8x11SpriteSheet(srcPngBuf) {
       const cellOriginX = col * CELL_W;
       const cellOriginY = rowSpec.row * CELL_H;
 
-      const drawW = Math.max(16, Math.round(baseSize * m.sx));
-      const drawH = Math.max(16, Math.round(baseSize * m.sy));
+      const drawW = Math.max(32, Math.round(baseSize * m.sx));
+      const drawH = Math.max(32, Math.round(baseSize * m.sy));
       const startX = Math.round(cellOriginX + (CELL_W - drawW) * 0.5 + m.ox);
-      const startY = Math.round(cellOriginY + (CELL_H - drawH) * 0.5 + 3 + m.oy);
+      const startY = Math.round(cellOriginY + (CELL_H - drawH) * 0.5 + 8 + m.oy);
 
       for (let dy = 0; dy < drawH; dy++) {
         const py = startY + dy;
@@ -361,7 +372,7 @@ function bake8x11SpriteSheet(srcPngBuf) {
     }
   }
 
-  return encodeRgbaPng(sheetW, sheetH, out);
+  return encodeRgbaPng(sheetW, sheetH, out, 3);
 }
 
 // -------------------- 3D Pet Thumbnail Renderer (128x128 RGBA PNG) --------------------
@@ -432,7 +443,6 @@ function createCanvasBuffer(size) {
         const dist = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - radius;
         if (dist > 0.8) continue;
         const edge = dist > -0.8 ? (0.8 - dist) / 1.6 : 1;
-        // Top & left bevel highlight for crisp 3D voxel look
         const ny = (y - cy) / hh;
         const nx = (x - cx) / hw;
         const shade = 0.94 - ny * 0.14 - nx * 0.06;
@@ -454,8 +464,7 @@ function createCanvasBuffer(size) {
 function renderTrue3dThumbnailPng(petId) {
   const S = 128;
   const c = createCanvasBuffer(S);
-  // Subtle contact shadow
-  c.fillShadedEllipse(64, 108, 36, 8, '#0f172a', 75, true);
+  c.fillShadedEllipse(64, 108, 36, 8, '#16130e', 55, true);
 
   if (petId === 'clay-slime-3d') {
     c.fillShadedEllipse(64, 72, 42, 33, '#3dd9ad');
@@ -516,7 +525,6 @@ function renderTrue3dThumbnailPng(petId) {
     c.fillShadedEllipse(64, 86, 6, 12, '#fa7524');
     c.fillShadedEllipse(65, 74, 5, 4, '#3dc761');
   } else {
-    // voxel-dragon-3d
     c.fillRoundedBox(33, 74, 18, 16, 4, '#dbf7e8');
     c.fillRoundedBox(95, 74, 18, 16, 4, '#dbf7e8');
     c.fillRoundedBox(50, 29, 8, 16, 3, '#fac733');
@@ -529,7 +537,447 @@ function renderTrue3dThumbnailPng(petId) {
     c.fillRoundedBox(77, 49, 7.5, 8.5, 2, '#171c29');
   }
 
-  return encodeRgbaPng(S, S, c.data);
+  return encodeRgbaPng(S, S, c.data, 6);
+}
+
+// -------------------- Build-Time Multi-Locale SSG Pre-Renderer --------------------
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getDictStr(locale, keyPath) {
+  const dict = LOCALES[locale] || LOCALES.en;
+  let cur = dict;
+  for (const part of keyPath.split('.')) {
+    if (cur == null) return '';
+    cur = cur[part];
+  }
+  return typeof cur === 'string' ? cur : '';
+}
+
+function renderFilterButtonsHtml(locale, pets) {
+  const counts = new Map();
+  for (const p of pets) {
+    counts.set(p.themeId, (counts.get(p.themeId) || 0) + 1);
+  }
+
+  const parts = [];
+  parts.push(
+    `<button type="button" class="filterBtn" data-filter-theme="all" aria-pressed="true">` +
+      `<span>${escapeHtml(getDictStr(locale, 'gallery.allFilter'))}</span>` +
+      `<span class="filterCount">${pets.length}</span>` +
+      `</button>`
+  );
+
+  for (const th of THEMES) {
+    const label = th.shortName?.[locale] || th.shortName?.en || th.id;
+    const cnt = counts.get(th.id) || 0;
+    parts.push(
+      `<button type="button" class="filterBtn" data-filter-theme="${escapeHtml(th.id)}" aria-pressed="false">` +
+        `<span>${escapeHtml(label)}</span>` +
+        `<span class="filterCount">${cnt}</span>` +
+        `</button>`
+    );
+  }
+  return parts.join('\n                ');
+}
+
+function renderPetCardsHtml(locale, assetRoot, pets) {
+  const themeById = new Map(THEMES.map((t) => [t.id, t]));
+  const actCursor = escapeHtml(getDictStr(locale, 'gallery.actionCursor'));
+  const actInspect = escapeHtml(getDictStr(locale, 'gallery.actionInspect'));
+  const actCopy = escapeHtml(getDictStr(locale, 'gallery.actionCopy'));
+  const ftCursor = escapeHtml(getDictStr(locale, 'gallery.footerCursor'));
+  const ftInspect = escapeHtml(getDictStr(locale, 'gallery.footerInspect'));
+  const ftCopy = escapeHtml(getDictStr(locale, 'gallery.footerCopy'));
+
+  return pets
+    .map((pet) => {
+      const name = escapeHtml(pet.name[locale] || pet.name.en);
+      const desc = escapeHtml(pet.desc[locale] || pet.desc.en);
+      const th = themeById.get(pet.themeId);
+      const thName = escapeHtml(th?.name?.[locale] || th?.name?.en || pet.themeId);
+      const imgSrc = `${assetRoot}${pet.previewUrl.slice(1)}`;
+      const pixClass = pet.renderMode === 'pixel' ? ' pixelated' : '';
+      const formatBadge = pet.is3D ? 'TRUE-3D' : pet.hasSheet ? 'V2 · 8x11' : '2.5D · V2';
+
+      return `<article class="petCard" data-pet-id="${escapeHtml(pet.id)}" data-theme-id="${escapeHtml(pet.themeId)}">
+              <div class="petCardPreview checkerStage">
+                <img class="petSpriteImg${pixClass}" src="${escapeHtml(imgSrc)}" alt="${name}" width="96" height="96" loading="lazy">
+                <div class="cardQuickActions">
+                  <button type="button" class="cardQuickBtn" data-card-action="cursor" aria-pressed="false" aria-label="${actCursor}" title="${actCursor}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 4l6.8 16 2.5-6.2L19.5 11.3 4 4z"></path>
+                    </svg>
+                  </button>
+                  <button type="button" class="cardQuickBtn" data-card-action="inspect" aria-label="${actInspect}" title="${actInspect}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                  </button>
+                  <button type="button" class="cardQuickBtn" data-card-action="copy" aria-label="${actCopy}" title="${actCopy}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="petCardBody">
+                <div class="petTitleRow">
+                  <h2>${name}</h2>
+                  <span class="petFormatCode">${formatBadge}</span>
+                </div>
+                <p class="petAttribution">
+                  <button type="button" class="petThemeJump" data-filter-theme="${escapeHtml(pet.themeId)}">${thName}</button>
+                  <span>· ${escapeHtml(pet.license)}</span>
+                </p>
+                <p class="petDesc">${desc}</p>
+                <div class="petTags">
+                  <span class="tagPill">${escapeHtml(pet.renderMode)}</span>
+                  <span class="tagPill">${escapeHtml(pet.locomotion)}</span>
+                </div>
+              </div>
+              <div class="petCardFooter">
+                <button type="button" class="ghostAction" data-card-action="cursor">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 4l6.8 16 2.5-6.2L19.5 11.3 4 4z"></path>
+                  </svg>
+                  <span>${ftCursor}</span>
+                </button>
+                <button type="button" class="ghostAction" data-card-action="inspect">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                  </svg>
+                  <span>${ftInspect}</span>
+                </button>
+                <button type="button" class="ghostAction" data-card-action="copy">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
+                  </svg>
+                  <span>${ftCopy}</span>
+                </button>
+              </div>
+            </article>`;
+    })
+    .join('\n            ');
+}
+
+function renderSpotlightsHtml(locale, assetRoot, pets) {
+  const petById = new Map(pets.map((p) => [p.id, p]));
+  const cards = [
+    {
+      idx: 1,
+      mono: '3D',
+      samples: ['voxel-shiba-3d', 'clay-slime-3d', 'voxel-dragon-3d'],
+    },
+    {
+      idx: 2,
+      mono: 'PX',
+      samples: ['ember-sprite', 'tamago-chick', 'volt-bun'],
+    },
+    {
+      idx: 3,
+      mono: '2D',
+      samples: ['capy-zen', 'astro-bear', 'wool-lamb'],
+    },
+  ];
+
+  return cards
+    .map((c) => {
+      const n = c.idx;
+      const kicker = escapeHtml(getDictStr(locale, `creators.spot${n}Kicker`));
+      const title = escapeHtml(getDictStr(locale, `creators.spot${n}Title`));
+      const m1L = escapeHtml(getDictStr(locale, `creators.spot${n}M1Label`));
+      const m1V = escapeHtml(getDictStr(locale, `creators.spot${n}M1Val`));
+      const m2L = escapeHtml(getDictStr(locale, `creators.spot${n}M2Label`));
+      const m2V = escapeHtml(getDictStr(locale, `creators.spot${n}M2Val`));
+      const m3L = escapeHtml(getDictStr(locale, `creators.spot${n}M3Label`));
+      const m3V = escapeHtml(getDictStr(locale, `creators.spot${n}M3Val`));
+
+      const tilesHtml = c.samples
+        .map((sid) => {
+          const pet = petById.get(sid);
+          const pName = escapeHtml(pet?.name?.[locale] || pet?.name?.en || sid);
+          const src = `${assetRoot}/skins/${sid}/preview.png`;
+          const pix = pet?.renderMode === 'pixel' ? ' class="pixelated"' : '';
+          return `<button type="button" class="spotlightTile checkerStage" data-load-tester="${escapeHtml(sid)}" aria-label="${pName}" title="${pName}">
+                  <img${pix} src="${escapeHtml(src)}" alt="${pName}" width="84" height="84" loading="lazy">
+                </button>`;
+        })
+        .join('\n                ');
+
+      return `<article class="creatorFeatureCard">
+              <div>
+                <p class="kicker">${kicker}</p>
+                <div class="spotlightHead">
+                  <span class="monogramBox">${c.mono}</span>
+                  <h2 class="spotlightTitle">${title}</h2>
+                </div>
+              </div>
+              <div class="spotlightTiles">
+                ${tilesHtml}
+              </div>
+              <div class="metricStrip">
+                <div class="metricCell">
+                  <span class="metricLabel">${m1L}</span>
+                  <span class="metricVal">${m1V}</span>
+                </div>
+                <div class="metricCell">
+                  <span class="metricLabel">${m2L}</span>
+                  <span class="metricVal">${m2V}</span>
+                </div>
+                <div class="metricCell">
+                  <span class="metricLabel">${m3L}</span>
+                  <span class="metricVal">${m3V}</span>
+                </div>
+              </div>
+            </article>`;
+    })
+    .join('\n            ');
+}
+
+function renderCollectionRanksHtml(locale, assetRoot, pets) {
+  const petById = new Map(pets.map((p) => [p.id, p]));
+  const counts = new Map();
+  for (const p of pets) {
+    counts.set(p.themeId, (counts.get(p.themeId) || 0) + 1);
+  }
+
+  const lblPets = escapeHtml(getDictStr(locale, 'creators.ranks.colPets'));
+  const lblRender = escapeHtml(getDictStr(locale, 'creators.ranks.colRender'));
+  const lblLicense = escapeHtml(getDictStr(locale, 'creators.ranks.colLicense'));
+  const lblView = escapeHtml(getDictStr(locale, 'creators.ranks.viewBtn'));
+
+  return THEMES.map((th, idx) => {
+    const rankNum = String(idx + 1).padStart(2, '0');
+    const title = escapeHtml(th.name[locale] || th.name.en);
+    const cnt = counts.get(th.id) || 6;
+
+    const thumbs = th.sampleIds
+      .map((sid) => {
+        const p = petById.get(sid);
+        const pName = escapeHtml(p?.name?.[locale] || sid);
+        const pix = p?.renderMode === 'pixel' ? ' class="pixelated"' : '';
+        return `<span class="rankThumbTile checkerStage"><img${pix} src="${escapeHtml(`${assetRoot}/skins/${sid}/preview.png`)}" alt="${pName}" width="44" height="44" loading="lazy"></span>`;
+      })
+      .join('');
+
+    return `<div class="creatorRankRow">
+                <div class="rankIdentity">
+                  <span class="rankNumBadge">${rankNum}</span>
+                  <span class="rankMonogram">${escapeHtml(th.code)}</span>
+                  <h3 class="rankTitle">${title}</h3>
+                </div>
+                <div class="rankThumbs">${thumbs}</div>
+                <div class="rankMetrics">
+                  <div class="metricCell">
+                    <span class="metricLabel">${lblPets}</span>
+                    <span class="metricVal">${cnt}</span>
+                  </div>
+                  <div class="metricCell">
+                    <span class="metricLabel">${lblRender}</span>
+                    <span class="metricVal">${escapeHtml(th.renderLabel)}</span>
+                  </div>
+                  <div class="metricCell">
+                    <span class="metricLabel">${lblLicense}</span>
+                    <span class="metricVal">${escapeHtml(th.licenseLabel)}</span>
+                  </div>
+                </div>
+                <button type="button" class="btnOutline" data-filter-theme="${escapeHtml(th.id)}">
+                  <span>${lblView}</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+              </div>`;
+  }).join('\n              ');
+}
+
+function applyStaticI18nToHtml(rawHtml, locale) {
+  let out = rawHtml;
+
+  // 1. Replace inner text of tags carrying data-i18n="key" (elements with plain text content)
+  out = out.replace(
+    /(<([a-zA-Z0-9]+)\b[^>]*\bdata-i18n="([^"]+)"[^>]*>)([^<]*)(<\/\2>)/g,
+    (full, openTag, tagName, key, _oldText, closeTag) => {
+      const translated = getDictStr(locale, key);
+      if (!translated) return full;
+      return `${openTag}${escapeHtml(translated)}${closeTag}`;
+    }
+  );
+
+  // 2. Replace placeholder="..." on tags carrying data-i18n-placeholder="key"
+  out = out.replace(
+    /<([a-zA-Z0-9]+)\b([^>]*\bdata-i18n-placeholder="([^"]+)"[^>]*)>/g,
+    (full, tag, attrs, key) => {
+      const translated = getDictStr(locale, key);
+      if (!translated) return full;
+      const cleanVal = escapeHtml(translated);
+      if (/\splaceholder="[^"]*"/.test(attrs)) {
+        return `<${tag}${attrs.replace(/(\s)placeholder="[^"]*"/, `$1placeholder="${cleanVal}"`)}>`;
+      }
+      return `<${tag}${attrs} placeholder="${cleanVal}">`;
+    }
+  );
+
+  // 3. Replace aria-label="..." on tags carrying data-i18n-aria="key"
+  out = out.replace(
+    /<([a-zA-Z0-9]+)\b([^>]*\bdata-i18n-aria="([^"]+)"[^>]*)>/g,
+    (full, tag, attrs, key) => {
+      const translated = getDictStr(locale, key);
+      if (!translated) return full;
+      const cleanVal = escapeHtml(translated);
+      if (/\saria-label="[^"]*"/.test(attrs)) {
+        return `<${tag}${attrs.replace(/(\s)aria-label="[^"]*"/, `$1aria-label="${cleanVal}"`)}>`;
+      }
+      return `<${tag}${attrs} aria-label="${cleanVal}">`;
+    }
+  );
+
+  // 4. Replace data-tooltip="..." on tags carrying data-i18n-tooltip="key"
+  out = out.replace(
+    /<([a-zA-Z0-9]+)\b([^>]*\bdata-i18n-tooltip="([^"]+)"[^>]*)>/g,
+    (full, tag, attrs, key) => {
+      const translated = getDictStr(locale, key);
+      if (!translated) return full;
+      const cleanVal = escapeHtml(translated);
+      if (/\sdata-tooltip="[^"]*"/.test(attrs)) {
+        return `<${tag}${attrs.replace(/(\s)data-tooltip="[^"]*"/, `$1data-tooltip="${cleanVal}"`)}>`;
+      }
+      return `<${tag}${attrs} data-tooltip="${cleanVal}">`;
+    }
+  );
+
+  // 5. Localize capsule default prompt value
+  const capPrompt = escapeHtml(getDictStr(locale, 'installPage.capsulePromptDefault'));
+  out = out.replace(
+    /(id="capsule-prompt-input"[^>]*\bvalue=")[^"]*(")/,
+    `$1${capPrompt}$2`
+  );
+
+  return out;
+}
+
+function buildLocaleEntrypoint(templateHtml, cfg, catalogPets) {
+  const { locale, assetRoot, canonicalUrl, outPath, hrefEn, hrefZh, hrefJa, shortCode } = cfg;
+  const metaTitle = getDictStr(locale, 'meta.title');
+  const metaDesc = getDictStr(locale, 'meta.description');
+  const ogLocale = getDictStr(locale, 'meta.ogLocale');
+
+  const jsonLdObj = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'PetPet',
+    headline: metaTitle,
+    description: metaDesc,
+    inLanguage: locale,
+    url: canonicalUrl,
+    image: OG_IMAGE_URL,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'macOS 13+, Windows 10, Windows 11',
+    license: 'https://opensource.org/licenses/MIT',
+    downloadUrl: 'https://github.com/jimmypeng-ai/agy-petpet/releases/latest',
+    softwareVersion: '0.2.0',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+  };
+
+  let html = templateHtml
+    .replace(/\{\{HTML_LANG\}\}/g, locale)
+    .replace(/\{\{ASSET_ROOT\}\}/g, assetRoot)
+    .replace(/\{\{META_TITLE\}\}/g, escapeHtml(metaTitle))
+    .replace(/\{\{META_DESC\}\}/g, escapeHtml(metaDesc))
+    .replace(/\{\{CANONICAL_URL\}\}/g, canonicalUrl)
+    .replace(/\{\{OG_LOCALE\}\}/g, ogLocale)
+    .replace(/\{\{JSON_LD\}\}/g, JSON.stringify(jsonLdObj))
+    .replace(/\{\{LANG_SHORT_CODE\}\}/g, shortCode)
+    .replace(/\{\{HREF_EN\}\}/g, hrefEn)
+    .replace(/\{\{HREF_ZH\}\}/g, hrefZh)
+    .replace(/\{\{HREF_JA\}\}/g, hrefJa)
+    .replace(/\{\{CURR_EN\}\}/g, locale === 'en' ? 'true' : 'false')
+    .replace(/\{\{CURR_ZH\}\}/g, locale === 'zh-CN' ? 'true' : 'false')
+    .replace(/\{\{CURR_JA\}\}/g, locale === 'ja' ? 'true' : 'false')
+    .replace('{{SSG_FILTER_BUTTONS}}', renderFilterButtonsHtml(locale, catalogPets))
+    .replace('{{SSG_PET_CARDS}}', renderPetCardsHtml(locale, assetRoot, catalogPets))
+    .replace('{{SSG_SPOTLIGHTS}}', renderSpotlightsHtml(locale, assetRoot, catalogPets))
+    .replace('{{SSG_COLLECTION_RANKS}}', renderCollectionRanksHtml(locale, assetRoot, catalogPets));
+
+  html = applyStaticI18nToHtml(html, locale);
+
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, html, 'utf8');
+}
+
+function writeSeoDiscoveryFiles(catalogPets) {
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = [
+    `${SITE_BASE_URL}/`,
+    `${SITE_BASE_URL}/zh/`,
+    `${SITE_BASE_URL}/ja/`,
+  ];
+
+  const altCluster = [
+    `    <xhtml:link rel="alternate" hreflang="en" href="${SITE_BASE_URL}/"/>`,
+    `    <xhtml:link rel="alternate" hreflang="zh-CN" href="${SITE_BASE_URL}/zh/"/>`,
+    `    <xhtml:link rel="alternate" hreflang="ja" href="${SITE_BASE_URL}/ja/"/>`,
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_BASE_URL}/"/>`,
+  ].join('\n');
+
+  const sitemapXml =
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
+    urls
+      .map(
+        (loc) =>
+          `  <url>\n` +
+          `    <loc>${loc}</loc>\n` +
+          `    <lastmod>${today}</lastmod>\n` +
+          `${altCluster}\n` +
+          `  </url>`
+      )
+      .join('\n') +
+    `\n</urlset>\n`;
+
+  fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
+
+  const robotsTxt =
+    `User-agent: *\n` +
+    `Allow: /\n\n` +
+    `Sitemap: ${SITE_BASE_URL}/sitemap.xml\n`;
+
+  fs.writeFileSync(path.join(DIST_DIR, 'robots.txt'), robotsTxt, 'utf8');
+
+  const llmsTxt =
+    `# PetPet — Open Desktop Companions & Sprite Workshop for Antigravity\n\n` +
+    `> Open-source native desktop companion overlay (macOS SceneKit + Windows WPF) and 60-pet royalty-free collection wired into Antigravity agent lifecycle hooks.\n\n` +
+    `## Entrypoints & Locales\n` +
+    `- English (Default): ${SITE_BASE_URL}/\n` +
+    `- Simplified Chinese: ${SITE_BASE_URL}/zh/\n` +
+    `- Japanese: ${SITE_BASE_URL}/ja/\n` +
+    `- Creators & Live 8x11 Sheet Tester: ${SITE_BASE_URL}/#/creators\n` +
+    `- Install & Session Capsule Setup: ${SITE_BASE_URL}/#/install\n` +
+    `- Source & Releases: https://github.com/jimmypeng-ai/agy-petpet\n\n` +
+    `## Quick Install\n` +
+    `- macOS 13+ (Universal arm64 + x86_64): \`bash <(curl -fsSL https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh)\`\n` +
+    `- Windows 10/11 (x64 .NET 8 self-contained): \`irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex\`\n\n` +
+    `## Companion Asset Formats (${catalogPets.length} Built-In Pets across ${THEMES.length} Collections)\n` +
+    `- OpenPets v2 Sprite Sheet: 1536x2288 RGBA PNG (8 columns x 11 rows, 192x208 px per cell, rows R0-R10).\n` +
+    `- 1-Photo Procedural Pack: Single centered 512x512 RGBA PNG (~18% blank margin) + pet.json.\n` +
+    `- Native True-3D Rigs: 6 articulated soft-clay and voxel rigs + macOS SceneKit .usdz drop-in support.\n` +
+    `- Local CLI Skin Installer: \`node "$HOME/.gemini/config/plugins/petpet/bin/petpet-install-skin.mjs" --id <slug> --name <name> --render pixel --cutout auto --sticker --default <png>\`\n`;
+
+  fs.writeFileSync(path.join(DIST_DIR, 'llms.txt'), llmsTxt, 'utf8');
 }
 
 // -------------------- Main Build Pipeline --------------------
@@ -551,13 +999,12 @@ function main() {
     path.join(DIST_DIR, 'assets', 'hero-showcase.png')
   );
 
-  // 2. Copy HTML, CSS, JS & .nojekyll
-  fs.copyFileSync(path.join(SRC_DIR, 'index.html'), path.join(DIST_DIR, 'index.html'));
+  // 2. Copy shared CSS, JS & .nojekyll
   fs.copyFileSync(path.join(SRC_DIR, 'styles.css'), path.join(DIST_DIR, 'assets', 'styles.css'));
   fs.copyFileSync(path.join(SRC_DIR, 'app.js'), path.join(DIST_DIR, 'assets', 'app.js'));
   fs.writeFileSync(path.join(DIST_DIR, '.nojekyll'), '');
 
-  // 3. Process skins/registry.json + 54 CC0-1.0 2.5D skins + 6 True-3D pets + 6 live 8x11 sheets
+  // 3. Process skins/registry.json + 6 True-3D rigs + 54 CC0-1.0 2.5D skins + 6 baked 1536x2288 sheets
   const registryPath = path.join(REPO_ROOT, 'skins', 'registry.json');
   const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
   fs.copyFileSync(registryPath, path.join(DIST_DIR, 'skins', 'registry.json'));
@@ -566,7 +1013,6 @@ function main() {
   const repSet = new Set(REPRESENTATIVE_SHEET_IDS);
   const catalogPets = [];
 
-  // 3a. 6 True-3D Soft-Clay / Voxel pets
   for (const pet3d of TRUE_3D_PETS) {
     const outSkinDir = path.join(DIST_DIR, 'skins', pet3d.id);
     fs.mkdirSync(outSkinDir, { recursive: true });
@@ -578,15 +1024,16 @@ function main() {
       is3D: true,
       hasSheet: false,
       renderMode: pet3d.renderMode,
+      locomotion: pet3d.locomotion || 'articulated',
       themeId: pet3d.themeId,
       license: pet3d.license,
       name: pet3d.name,
+      desc: pet3d.desc,
       previewUrl: `./skins/${pet3d.id}/preview.png`,
       sheetUrl: null,
     });
   }
 
-  // 3b. 54 Built-in CC0-1.0 2.5D skins + 6 representative 8x11 sprite sheets
   let bakedSheetCount = 0;
   for (const skin of registry.skins) {
     const srcSkinDir = path.join(REPO_ROOT, 'skins', skin.id);
@@ -626,19 +1073,25 @@ function main() {
       is3D: false,
       hasSheet,
       renderMode: skin.renderMode || 'smooth',
+      locomotion: tr.locomotion || 'hop',
       themeId,
       license: skin.license || 'CC0-1.0',
       name: {
-        'zh-CN': skin.displayName,
         en: tr.en || skin.id,
+        'zh-CN': skin.displayName,
         ja: tr.ja || skin.displayName,
+      },
+      desc: {
+        en: skin.description,
+        'zh-CN': tr.descZh || skin.description,
+        ja: tr.descJa || skin.description,
       },
       previewUrl: `./skins/${skin.id}/preview.png`,
       sheetUrl,
     });
   }
 
-  // 4. Emit catalog.js for zero-waterfall client boot
+  // 4. Emit catalog.js
   const payload = {
     locales: LOCALES,
     themes: THEMES,
@@ -652,12 +1105,66 @@ function main() {
     pets: catalogPets,
   };
 
-  const catalogJs = `window.PETPET_SITE_DATA = ${JSON.stringify(payload)};\n`;
-  fs.writeFileSync(path.join(DIST_DIR, 'assets', 'catalog.js'), catalogJs, 'utf8');
+  fs.writeFileSync(
+    path.join(DIST_DIR, 'assets', 'catalog.js'),
+    `window.PETPET_SITE_DATA = ${JSON.stringify(payload)};\n`,
+    'utf8'
+  );
+
+  // 5. Pre-render 3 SSG HTML locale entrypoints (en default, zh-CN, ja)
+  const templateHtml = fs.readFileSync(path.join(SRC_DIR, 'index.html'), 'utf8');
+
+  buildLocaleEntrypoint(
+    templateHtml,
+    {
+      locale: 'en',
+      shortCode: 'EN',
+      assetRoot: '.',
+      canonicalUrl: `${SITE_BASE_URL}/`,
+      outPath: path.join(DIST_DIR, 'index.html'),
+      hrefEn: './',
+      hrefZh: './zh/',
+      hrefJa: './ja/',
+    },
+    catalogPets
+  );
+
+  buildLocaleEntrypoint(
+    templateHtml,
+    {
+      locale: 'zh-CN',
+      shortCode: '中',
+      assetRoot: '..',
+      canonicalUrl: `${SITE_BASE_URL}/zh/`,
+      outPath: path.join(DIST_DIR, 'zh', 'index.html'),
+      hrefEn: '../',
+      hrefZh: './',
+      hrefJa: '../ja/',
+    },
+    catalogPets
+  );
+
+  buildLocaleEntrypoint(
+    templateHtml,
+    {
+      locale: 'ja',
+      shortCode: '日',
+      assetRoot: '..',
+      canonicalUrl: `${SITE_BASE_URL}/ja/`,
+      outPath: path.join(DIST_DIR, 'ja', 'index.html'),
+      hrefEn: '../',
+      hrefZh: '../zh/',
+      hrefJa: './',
+    },
+    catalogPets
+  );
+
+  // 6. Emit sitemap.xml, robots.txt, and llms.txt
+  writeSeoDiscoveryFiles(catalogPets);
 
   const elapsed = Date.now() - startedAt;
   console.log(
-    `[petpet-site] Built site/dist in ${elapsed}ms (${catalogPets.length} pets across ${THEMES.length} themes, ${bakedSheetCount} live 8x11 sprite sheets).`
+    `[petpet-site] Built multi-locale SSG bundle in ${elapsed}ms: 3 HTML locales (en, zh-CN, ja), ${catalogPets.length} pets across ${THEMES.length} collections, ${bakedSheetCount} 1536x2288 (192x208) sheets, sitemap.xml, robots.txt, llms.txt.`
   );
 }
 
