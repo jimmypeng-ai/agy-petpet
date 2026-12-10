@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using PetPetOverlay.Services;
+using Localization = PetPetOverlay.Services.Localization;
 
 namespace PetPetOverlay.Rendering
 {

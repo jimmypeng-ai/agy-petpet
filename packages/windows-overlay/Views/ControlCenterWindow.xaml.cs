@@ -11,6 +11,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using PetPetOverlay.Rendering;
 using PetPetOverlay.Services;
+using Localization = PetPetOverlay.Services.Localization;
 
 namespace PetPetOverlay.Views
 {

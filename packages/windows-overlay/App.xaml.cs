@@ -7,6 +7,7 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
 using PetPetOverlay.Services;
+using Localization = PetPetOverlay.Services.Localization;
 using PetPetOverlay.Views;
 
 namespace PetPetOverlay
