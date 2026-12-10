@@ -131,26 +131,46 @@
         <!-- ==================== ROUTE 1: #/ PETS DIRECTORY ==================== -->
         <section id="view-pets" data-route-view="pets" aria-label="Pets Directory">
           <div class="galleryTools">
-            <!-- Quiet 1-line Dual-OS Install Bar -->
-            <div class="installStrip">
-              <div class="osToggle" role="tablist" aria-label="Operating System">
-                <button type="button" class="osBtn" role="tab" data-os-tab="mac" aria-selected="true" data-i18n="installBar.mac">macOS</button>
-                <button type="button" class="osBtn" role="tab" data-os-tab="win" aria-selected="false" data-i18n="installBar.win">Windows</button>
+            <!-- Slim 2-Column AGY Onboarding & Install Guide Bar (~76px) -->
+            <header class="agyGuideBar">
+              <div class="agyGuideIntro">
+                <p class="kicker agyGuideKicker" data-i18n="guideBar.kicker">ANTIGRAVITY DESKTOP PETS</p>
+                <h1 class="agyGuideTitle" data-i18n="guideBar.title">Desktop companions for Antigravity</h1>
+                <p class="agyGuideDesc" data-i18n="guideBar.desc">Browse 60 built-in pets, install PetPet into AGY once, then switch or create pets via chat or Studio.</p>
               </div>
-              <div class="installCodeWrap">
-                <code id="strip-install-code" class="installCode">bash &lt;(curl -fsSL https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh)</code>
+
+              <div class="agyGuideSteps">
+                <div class="agyStepRow">
+                  <span class="agyStepLabel" data-i18n="guideBar.step1Label">1. Install in AGY</span>
+                  <div class="installStrip">
+                    <div class="osToggle" role="tablist" data-i18n-aria="guideBar.installTabsAria" aria-label="Install method">
+                      <button type="button" class="osBtn" role="tab" data-os-tab="mac" aria-selected="true" data-i18n="installBar.mac">macOS</button>
+                      <button type="button" class="osBtn" role="tab" data-os-tab="win" aria-selected="false" data-i18n="installBar.win">Windows</button>
+                      <button type="button" class="osBtn" role="tab" data-os-tab="prompt" aria-selected="false" data-i18n="installBar.prompt">AGY Prompt</button>
+                    </div>
+                    <div class="installCodeWrap">
+                      <code id="strip-install-code" class="installCode">bash &lt;(curl -fsSL https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh)</code>
+                    </div>
+                    <div class="stripActions">
+                      <button type="button" id="btn-strip-copy" class="stripCopyBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        <span data-i18n="installBar.copy">Copy</span>
+                      </button>
+                      <a class="stripMetaLink" href="https://github.com/jimmypeng-ai/agy-petpet/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="installBar.release">v0.2.0</a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="agyStepCueRow">
+                  <span class="agyStepLabel" data-i18n="guideBar.step2Label">2. Pick Any Pet</span>
+                  <span class="agyStepCue" data-i18n="guideBar.step2Cue">Click "Use in AGY" on any pet below and paste into Antigravity chat.</span>
+                  <a class="agyGuideLink" href="#/install" data-i18n="guideBar.setupGuide">Setup Guide</a>
+                </div>
               </div>
-              <div class="stripActions">
-                <button type="button" id="btn-strip-copy" class="stripCopyBtn">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                  </svg>
-                  <span data-i18n="installBar.copy">Copy</span>
-                </button>
-                <a class="stripMetaLink" href="https://github.com/jimmypeng-ai/agy-petpet/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="installBar.release">v0.2.0</a>
-              </div>
-            </div>
+            </header>
 
             <!-- Search Input & Live Global Motion State Switcher -->
             <div class="searchRow">
@@ -462,9 +482,9 @@
         <section id="view-install" data-route-view="install" aria-labelledby="install-page-title" hidden>
           <header class="editorialHeader">
             <div>
-              <p class="kicker" data-i18n="installPage.kicker">SETUP &amp; RUNTIME</p>
+              <p class="kicker" data-i18n="installPage.kicker">ANTIGRAVITY + PETPET SETUP</p>
               <h1 id="install-page-title" class="editorialTitle" data-i18n="installPage.title">Install</h1>
-              <p class="editorialSub" data-i18n="installPage.subhead">Prebuilt native desktop overlays for macOS 13+ and Windows 10/11 with local Antigravity hook &amp; MCP bridge.</p>
+              <p class="editorialSub" data-i18n="installPage.subhead">Install the native desktop overlay once, auto-register the petpet-studio MCP &amp; hatch-pet skill, then switch any of the 60 pets from chat.</p>
             </div>
             <a class="btnOutline" href="https://github.com/jimmypeng-ai/agy-petpet/releases/latest" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -475,6 +495,50 @@
               <span data-i18n="installPage.releaseBtn">Download Release ZIPs on GitHub</span>
             </a>
           </header>
+
+          <!-- 3 Steps to Connect PetPet with Antigravity -->
+          <div class="installStepsSection">
+            <div class="sectionHeaderCompact">
+              <p class="kicker" data-i18n="installPage.stepsKicker">WORKFLOW</p>
+              <h2 data-i18n="installPage.stepsTitle">3 Steps to Connect PetPet with Antigravity</h2>
+            </div>
+            <div class="prStepsStrip">
+              <div class="prStepCell">
+                <span class="stepNum">01</span>
+                <div>
+                  <h4 data-i18n="installPage.step1Title">Install via AGY Prompt or script</h4>
+                  <p data-i18n="installPage.step1Body">Paste the AGY setup prompt into Antigravity chat, or run the macOS / Windows one-liner below.</p>
+                </div>
+              </div>
+              <div class="prStepCell">
+                <span class="stepNum">02</span>
+                <div>
+                  <h4 data-i18n="installPage.step2Title">Registers petpet-studio MCP &amp; skill</h4>
+                  <p data-i18n="installPage.step2Body">PetPet registers the petpet-studio MCP (list_skins, select_skin, open_studio) and the hatch-pet skill.</p>
+                </div>
+              </div>
+              <div class="prStepCell">
+                <span class="stepNum">03</span>
+                <div>
+                  <h4 data-i18n="installPage.step3Title">Switch or customize any pet</h4>
+                  <p data-i18n="installPage.step3Body">Click "Use in AGY" on any pet card to copy a select_skin prompt, or open Local Studio to customize.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recommended AGY Setup Prompt Card -->
+          <div class="installPromptCard">
+            <div class="installPromptCopy">
+              <p class="kicker kicker--muted" data-i18n="installPage.agyPromptTag">RECOMMENDED · INSTALL VIA ANTIGRAVITY CHAT</p>
+              <h2 data-i18n="installPage.agyPromptTitle">Ask Antigravity to Install &amp; Verify</h2>
+              <p data-i18n="installPage.agyPromptDesc">Paste this prompt into Antigravity chat to install the overlay, register MCP tools, and verify it is running.</p>
+            </div>
+            <div class="installPromptAction">
+              <code id="cmd-agy-prompt" class="cmdBlock" data-i18n="installBar.promptCmd">Install agy-petpet from https://github.com/jimmypeng-ai/agy-petpet on this computer and verify the PetPet desktop overlay is running.</code>
+              <button type="button" class="btnPrimary" data-copy-target="cmd-agy-prompt" data-i18n="installPage.copyPrompt">Copy Prompt</button>
+            </div>
+          </div>
 
           <div class="installGrid">
             <div class="installOsPane">
@@ -592,9 +656,56 @@
         </div>
       </div>
 
-      <div class="fieldCol">
-        <span class="fieldLabel" data-i18n="modal.cliHeading">LOCAL SELECT &amp; CLI SNIPPET</span>
-        <code id="modal-cli-code" class="cmdBlock"></code>
+      <div class="modalAgyBox">
+        <span class="fieldLabel" data-i18n="modal.agyHeading">USE THIS PET IN ANTIGRAVITY</span>
+
+        <div class="modalMethodCard">
+          <div class="modalMethodHead">
+            <span class="modalMethodTitle" data-i18n="modal.method1Label">Method 1 · Paste into Antigravity Chat (Fastest)</span>
+            <button type="button" id="btn-modal-copy" class="btnPrimary btnCompact" data-i18n="modal.copyPromptBtn">Copy Prompt</button>
+          </div>
+          <code id="modal-agy-prompt" class="cmdBlock cmdBlock--wrap"></code>
+          <p class="modalHintRow">
+            <span data-i18n="modal.notInstalledHint">Not installed in Antigravity yet?</span>
+            <a id="btn-modal-install-link" href="#/install" class="modalInlineLink" data-i18n="modal.setupGuideLink">Setup Guide</a>
+          </p>
+        </div>
+
+        <div class="modalMethodCard">
+          <div class="modalMethodHead">
+            <div>
+              <span class="modalMethodTitle" data-i18n="modal.method2Label">Method 2 · Open Directly in Local PetPet Studio</span>
+              <p class="modalMethodDesc" data-i18n="modal.method2Desc">Opens your running local PetPet Studio preloaded with this pet.</p>
+            </div>
+            <a id="btn-modal-studio" href="http://127.0.0.1:19823/studio" target="_blank" rel="noopener noreferrer" class="btnOutline">
+              <span data-i18n="modal.openStudioBtn">Open in Local Studio</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17L17 7"></path>
+                <polyline points="8 7 17 7 17 16"></polyline>
+              </svg>
+            </a>
+          </div>
+
+          <details class="modalDetails">
+            <summary data-i18n="modal.advancedSummary">Copy Prompt / Local URL</summary>
+            <div class="modalDetailsBody">
+              <div class="modalDetailRow">
+                <span class="fieldLabel" data-i18n="modal.localUrlLabel">Local Studio URL</span>
+                <div class="modalDetailCodeRow">
+                  <code id="modal-studio-url" class="cmdBlock"></code>
+                  <button type="button" class="btnOutline" data-copy-target="modal-studio-url" data-i18n="modal.copyUrlBtn">Copy URL</button>
+                </div>
+              </div>
+              <div class="modalDetailRow">
+                <span class="fieldLabel" data-i18n="modal.localCliLabel">Local Bridge HTTP (select-skin)</span>
+                <div class="modalDetailCodeRow">
+                  <code id="modal-cli-code" class="cmdBlock"></code>
+                  <button type="button" class="btnOutline" data-copy-target="modal-cli-code" data-i18n="modal.copyCliBtn">Copy Command</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
       </div>
 
       <div class="modalFooterActions">
@@ -602,7 +713,6 @@
           <button type="button" id="btn-modal-cursor" class="btnOutline" data-i18n="modal.cursorBtn">Preview on Cursor</button>
           <button type="button" id="btn-modal-tester" class="btnOutline" data-i18n="modal.testerBtn">Load in Sheet Tester</button>
         </div>
-        <button type="button" id="btn-modal-copy" class="btnPrimary" data-i18n="modal.copyCliBtn">Copy CLI</button>
       </div>
     </div>
   </div>

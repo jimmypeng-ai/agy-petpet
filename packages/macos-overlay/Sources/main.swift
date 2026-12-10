@@ -385,6 +385,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         socketServer.onEvent = { [weak self] payload in
             guard let self = self else { return }
             if let ctrl = payload["control"] as? String {
+                if ctrl == "selectSkin" {
+                    let rawId = (payload["skinId"] as? String) ?? (payload["id"] as? String) ?? ""
+                    let targetId = rawId.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !targetId.isEmpty {
+                        _ = self.applySkinSelectionFromBridge(targetId)
+                    }
+                    return
+                }
                 if ctrl == "reloadSkin" {
                     let targetId = payload["skinId"] as? String
                     self.reloadSkins(preferSavedId: targetId, toastOnChange: true)
@@ -419,6 +427,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 _ = self.agyClient.reloadFromDiskIfChanged()
             }
             return self.agyClient.isConnected
+        }
+        localStudioServer.skinsProvider = { [weak self] in
+            guard let self = self else { return [] }
+            return Self.onMainSync { self.skins }
+        }
+        localStudioServer.activeSkinIdProvider = { [weak self] in
+            guard let self = self else { return "" }
+            return Self.onMainSync { self.petView.skin?.id ?? "" }
+        }
+        localStudioServer.onSelectSkin = { [weak self] skinId in
+            guard let self = self else { return false }
+            return Self.onMainSync {
+                self.applySkinSelectionFromBridge(skinId)
+            }
         }
         localStudioServer.onApplyLocalSkin = { [weak self] skinId in
             guard let self = self else { return }
@@ -1011,12 +1033,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func reloadSkins(preferSavedId: String?, toastOnChange: Bool) {
+        let prevId = petView.skin?.id
         skins = SkinLoader.loadAllSkins()
-        if let pref = preferSavedId, let match = skins.first(where: { $0.id == pref }) {
+        if let pref = preferSavedId,
+           let match = skins.first(where: { $0.id.caseInsensitiveCompare(pref) == .orderedSame }) {
             petView.skin = match
             defaults.set(match.id, forKey: "selectedSkinId")
             if toastOnChange {
                 stateStore.showToast(bubble: L10n.fmt("toast.switchedSkin", ["name": match.localizedDisplayName]))
+            }
+        } else if let curId = prevId,
+                  let keep = skins.first(where: { $0.id.caseInsensitiveCompare(curId) == .orderedSame }) {
+            petView.skin = keep
+            defaults.set(keep.id, forKey: "selectedSkinId")
+            if toastOnChange {
+                stateStore.showToast(bubble: L10n.fmt("toast.reloadedSkin", ["name": keep.localizedDisplayName]))
             }
         } else if let first = skins.first {
             petView.skin = first
@@ -1351,8 +1382,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         controlCenter.showTab(.interactions, snapshot: makeControlCenterSnapshot())
     }
 
+    private static func onMainSync<T>(_ work: () -> T) -> T {
+        if Thread.isMainThread {
+            return work()
+        }
+        return DispatchQueue.main.sync(execute: work)
+    }
+
+    private func applySkinSelectionFromBridge(_ rawSkinId: String) -> Bool {
+        let targetId = rawSkinId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !targetId.isEmpty else { return false }
+
+        if skins.contains(where: { $0.id.caseInsensitiveCompare(targetId) == .orderedSame }) {
+            selectSkinById(targetId)
+        } else {
+            reloadSkins(preferSavedId: targetId, toastOnChange: false)
+            refreshMenu()
+            refreshHoverCardIfVisible()
+        }
+
+        guard let active = petView.skin,
+              active.id.caseInsensitiveCompare(targetId) == .orderedSame else {
+            return false
+        }
+
+        stateStore.showToast(bubble: L10n.fmt("toast.appliedNewSkin", ["name": active.localizedDisplayName]))
+        return true
+    }
+
     private func selectSkinById(_ sid: String) {
-        guard let chosen = skins.first(where: { $0.id == sid }) else { return }
+        guard let chosen = skins.first(where: { $0.id.caseInsensitiveCompare(sid) == .orderedSame }) else { return }
         petView.skin = chosen
         defaults.set(chosen.id, forKey: "selectedSkinId")
         syncArchetypeOverrideForActiveSkin()

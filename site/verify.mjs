@@ -100,21 +100,21 @@ function main() {
       relPath: 'index.html',
       absPath: path.join(DIST_DIR, 'index.html'),
       canonical: `${SITE_BASE_URL}/`,
-      mustContain: ['Creators', 'Voxel Geek Shiba', 'Ember Flame Sprite'],
+      mustContain: ['Creators', 'Voxel Geek Shiba', 'Ember Flame Sprite', 'Desktop companions for Antigravity', 'Use in AGY'],
     },
     {
       locale: 'zh-CN',
       relPath: 'zh/index.html',
       absPath: path.join(DIST_DIR, 'zh', 'index.html'),
       canonical: `${SITE_BASE_URL}/zh/`,
-      mustContain: ['创作者工坊', '3D 体素极客柴犬', '火焰小精灵'],
+      mustContain: ['创作者工坊', '3D 体素极客柴犬', '火焰小精灵', '面向 Antigravity 的桌面宠物目录', '在 AGY 使用'],
     },
     {
       locale: 'ja',
       relPath: 'ja/index.html',
       absPath: path.join(DIST_DIR, 'ja', 'index.html'),
       canonical: `${SITE_BASE_URL}/ja/`,
-      mustContain: ['クリエイター', '3D ボクセル柴犬', 'フレイム精霊'],
+      mustContain: ['クリエイター', '3D ボクセル柴犬', 'フレイム精霊', 'Antigravity 向けデスクトップペット図鑑', 'AGY で使う'],
     },
   ];
 
@@ -201,6 +201,13 @@ function main() {
         '>CREATORS &amp; COLLECTIONS<',
         '>IN-BROWSER WORKBENCH<',
         '>SETUP &amp; RUNTIME<',
+        '>ANTIGRAVITY + PETPET SETUP<',
+        '>ANTIGRAVITY DESKTOP PETS<',
+        '>Desktop companions for Antigravity<',
+        '>3 Steps to Connect PetPet with Antigravity<',
+        '>USE THIS PET IN ANTIGRAVITY<',
+        '>Use in AGY<',
+        '>Setup Guide<',
         '>R0 Idle<',
         'Use hatch-pet (pixel-game preset):',
         '>Gouache 2.5D<',
@@ -282,7 +289,8 @@ function main() {
         totalCheckedExternal++;
         try {
           const parsed = new URL(ref);
-          assert(parsed.protocol === 'https:', `Non-HTTPS external link in ${route.relPath}: ${ref}`);
+          const isLoopback = parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost';
+          assert(parsed.protocol === 'https:' || isLoopback, `Non-HTTPS external link in ${route.relPath}: ${ref}`);
         } catch {
           assert(false, `Malformed external URL in ${route.relPath}: ${ref}`);
         }
@@ -387,7 +395,12 @@ function main() {
     }
   }
 
-  // 6. Verify zero emojis in CSS, JS, catalog, and SEO files + archive pattern strings
+  // 6. Verify zero emojis, zero broken ./skins/ CLI snippets & archive pattern strings
+  assert(!appJs.includes('--default "./skins/'), 'Found broken relative ./skins/ CLI snippet in site/dist/assets/app.js');
+  assert(
+    appJs.includes('127.0.0.1:19823/studio?templateId=') && appJs.includes('select_skin'),
+    'Missing Local Studio templateId URL or select_skin prompt builder in app.js'
+  );
   assert(!emojiRegex.test(css), 'Found prohibited emoji character in site/dist/assets/styles.css');
   assert(!emojiRegex.test(appJs), 'Found prohibited emoji character in site/dist/assets/app.js');
   assert(!emojiRegex.test(catalogRaw), 'Found prohibited emoji character in catalog.js / locales');

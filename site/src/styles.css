@@ -551,15 +551,111 @@ html:not([data-theme="dark"]) .iconSun {
   gap: 11px;
 }
 
-/* Compact 1-line Dual-OS Install Strip (~42px) */
-.installStrip {
+/* Slim 2-Column AGY Guide Bar (~76px desktop, preserves above-the-fold grid) */
+.agyGuideBar {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.92fr) minmax(0, 1.38fr);
+  align-items: center;
+  gap: 14px 20px;
+  padding: 11px 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.agyGuideIntro {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.agyGuideKicker {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.agyGuideTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.agyGuideDesc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.agyGuideSteps {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.agyStepRow {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 5px 8px 5px 6px;
+}
+
+.agyStepLabel {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.agyStepCueRow {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.agyStepCue {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.agyGuideLink {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.agyGuideLink:hover {
+  color: var(--ink);
+}
+
+/* Compact 1-line Dual-OS + AGY Prompt Strip */
+.installStrip {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 4px 5px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--bg);
 }
 
 .osToggle {
@@ -1822,8 +1918,64 @@ html[data-theme="dark"] .rankMonogram {
 
 /* -------------------- Route 3: #/install & Floating AGY Capsule -------------------- */
 
-.installGrid {
+.installStepsSection {
   margin-top: 24px;
+}
+
+.installStepsSection .sectionHeaderCompact {
+  margin-bottom: 12px;
+}
+
+.installStepsSection h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.installPromptCard {
+  margin-top: 20px;
+  padding: 20px 24px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: grid;
+  grid-template-columns: minmax(240px, 0.9fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 18px 24px;
+}
+
+.installPromptCopy h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.installPromptCopy p:last-child {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.installPromptAction {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.installPromptAction .cmdBlock {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+}
+
+.installGrid {
+  margin-top: 16px;
   border-radius: var(--radius-xl);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -2123,6 +2275,121 @@ html[data-theme="dark"] .rankMonogram {
   color: var(--muted);
 }
 
+.modalAgyBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modalMethodCard {
+  padding: 13px 15px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.modalMethodHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.modalMethodTitle {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.modalMethodDesc {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.btnCompact {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+
+.cmdBlock--wrap {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.modalHintRow {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.modalInlineLink {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.modalInlineLink:hover {
+  color: var(--ink);
+}
+
+.modalDetails {
+  border-top: 1px solid var(--border-soft);
+  padding-top: 8px;
+}
+
+.modalDetails summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  user-select: none;
+}
+
+.modalDetails summary:hover {
+  color: var(--ink);
+}
+
+.modalDetailsBody {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modalDetailRow {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.modalDetailCodeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modalDetailCodeRow .cmdBlock {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px;
+  font-size: 11.5px;
+}
+
 .modalFooterActions {
   display: flex;
   align-items: center;
@@ -2188,6 +2455,11 @@ html[data-theme="dark"] .rankMonogram {
 }
 
 @media (max-width: 1040px) {
+  .agyGuideBar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
   .creatorSpotlights {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2286,9 +2558,15 @@ html[data-theme="dark"] .rankMonogram {
 
   .formatSpecGrid,
   .prStepsStrip,
+  .installPromptCard,
   .installGrid,
   .capsuleStage {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .installPromptAction {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .formatSpecCol + .formatSpecCol,
@@ -2312,14 +2590,38 @@ html[data-theme="dark"] .rankMonogram {
     display: none;
   }
 
+  .agyStepRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+
+  .agyGuideLink {
+    margin-left: 0;
+  }
+
   .installStrip {
     flex-wrap: wrap;
     padding: 8px;
     gap: 8px;
   }
 
+  .osToggle {
+    width: 100%;
+  }
+
+  .osBtn {
+    flex: 1;
+    text-align: center;
+  }
+
+  .modalDetailCodeRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .installCodeWrap {
-    order: 3;
+    order: 2;
     flex-basis: 100%;
     padding: 7px 9px;
     border-radius: 7px;
@@ -2328,7 +2630,10 @@ html[data-theme="dark"] .rankMonogram {
   }
 
   .stripActions {
-    margin-left: auto;
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
   }
 }
 
