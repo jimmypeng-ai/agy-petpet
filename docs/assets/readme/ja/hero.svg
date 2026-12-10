@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="420" viewBox="0 0 1200 420"
+     role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">PetPet — Antigravity 向けネイティブ 3D &amp; 2.5D デスクトップ相棒</title>
+  <desc id="hero-desc">macOS と Windows 10/11 に対応した真 3D ソフトクレイ・ボクセル &amp; 2.5D デスクトップペット。浮遊セッションカプセル、内蔵 60 種ペット、1 枚画像スキン工房を統合。</desc>
+
+  <defs>
+    <linearGradient id="hero-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#131F38"/>
+    </linearGradient>
+    <linearGradient id="stage-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0E172B"/>
+      <stop offset="100%" stop-color="#15223E"/>
+    </linearGradient>
+    <linearGradient id="clay-mint" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="58%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="brand-tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1D2E52"/>
+      <stop offset="100%" stop-color="#111C35"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Self-contained rounded surface compatible with GitHub Light (#ffffff) and Dark (#0d1117) -->
+  <rect x="2" y="2" width="1196" height="416" rx="26" fill="url(#hero-bg)" stroke="#2A3B5C" stroke-width="2"/>
+  <path d="M 28 3 H 1172" stroke="#476291" stroke-width="1" stroke-opacity="0.45"/>
+
+  <!-- Left Column: Identity, Concrete Promise & Capability Proof -->
+  <g id="title-block">
+    <rect x="50" y="40" width="438" height="32" rx="16" fill="#16233F" stroke="#2D4470" stroke-width="1.2"/>
+    <circle cx="68" cy="56" r="5" fill="#FB923C"/>
+    <text x="82" y="61" fill="#FDBA74" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="15.5" font-weight="700">ANTIGRAVITY ネイティブ 3D &amp; 2.5D 相棒</text>
+
+    <!-- Project-Native Voxel-Clay Emblem -->
+    <g transform="translate(50 94)">
+      <rect width="70" height="70" rx="18" fill="url(#brand-tile)" stroke="#3B82F6" stroke-width="1.5"/>
+      <polygon points="35,14 55,25 35,36 15,25" fill="#FDBA74"/>
+      <polygon points="15,25 35,36 35,57 15,46" fill="#FB923C"/>
+      <polygon points="35,36 55,25 55,46 35,57" fill="#EA580C"/>
+      <circle cx="23" cy="17" r="5.5" fill="#FDBA74"/>
+      <circle cx="47" cy="17" r="5.5" fill="#FB923C"/>
+      <rect x="21" y="34" width="7" height="4" rx="2" fill="#0F172A"/>
+      <rect x="42" y="34" width="7" height="4" rx="2" fill="#0F172A"/>
+      <circle cx="23" cy="35" r="1.3" fill="#FFFFFF"/>
+      <circle cx="44" cy="35" r="1.3" fill="#FFFFFF"/>
+    </g>
+
+    <text x="136" y="150" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif" font-size="62" font-weight="800" letter-spacing="-1.2">PetPet</text>
+
+    <!-- Centered Dual-OS Release Pill with generous horizontal padding -->
+    <rect x="344" y="113" width="312" height="34" rx="17" fill="#14274A" stroke="#31548F" stroke-width="1.2"/>
+    <text x="500" y="135" text-anchor="middle" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="600">macOS Universal · Windows x64</text>
+
+    <text x="50" y="216" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif" font-size="19.5" font-weight="500">Antigravity 向けネイティブ 3D / 2.5D デスクトップ相棒。</text>
+    <text x="50" y="252" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif" font-size="19.5" font-weight="500">浮遊カプセル・内蔵 60 種ペット・1枚画像スキン工房を統合。</text>
+
+    <g transform="translate(50 294)">
+      <rect width="296" height="38" rx="11" fill="#131E35" stroke="#283A5E" stroke-width="1.2"/>
+      <circle cx="17" cy="19" r="5" fill="#FB923C"/>
+      <text x="30" y="25" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif" font-size="16.5" font-weight="600">6種 真3D + 54種 CC0 スキン</text>
+    </g>
+    <g transform="translate(356 294)">
+      <rect width="296" height="38" rx="11" fill="#131E35" stroke="#283A5E" stroke-width="1.2"/>
+      <circle cx="17" cy="19" r="5" fill="#38BDF8"/>
+      <text x="30" y="25" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif" font-size="16.5" font-weight="600">macOS Universal + Win x64</text>
+    </g>
+    <g transform="translate(50 342)">
+      <rect width="296" height="38" rx="11" fill="#131E35" stroke="#283A5E" stroke-width="1.2"/>
+      <circle cx="17" cy="19" r="5" fill="#34D399"/>
+      <text x="30" y="25" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif" font-size="16.5" font-weight="600">浮遊カプセル (@ / 音声入力)</text>
+    </g>
+    <g transform="translate(356 342)">
+      <rect width="296" height="38" rx="11" fill="#131E35" stroke="#283A5E" stroke-width="1.2"/>
+      <circle cx="17" cy="19" r="5" fill="#A78BFA"/>
+      <text x="30" y="25" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif" font-size="16.5" font-weight="600">中 / EN / 日 リアルタイム切替</text>
+    </g>
+  </g>
+
+  <!-- Right Column: Project-Native Live Desktop Overlay Specimen -->
+  <g id="desktop-companion-stage" transform="translate(676 34)">
+    <rect width="476" height="352" rx="22" fill="url(#stage-bg)" stroke="#2E4268" stroke-width="1.5"/>
+
+    <!-- Window Chrome Header -->
+    <rect x="1" y="1" width="474" height="36" rx="21" fill="#0A1120"/>
+    <rect x="1" y="20" width="474" height="17" fill="#0A1120"/>
+    <line x1="1" y1="37" x2="475" y2="37" stroke="#233454" stroke-width="1"/>
+    <circle cx="22" cy="19" r="5" fill="#EF4444"/>
+    <circle cx="38" cy="19" r="5" fill="#F59E0B"/>
+    <circle cx="54" cy="19" r="5" fill="#10B981"/>
+    <text x="74" y="24" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600">AGY 最前面透過層 · 127.0.0.1:19823</text>
+
+    <!-- Studio Reference Floor & Centered Engine Badges -->
+    <line x1="36" y1="204" x2="440" y2="204" stroke="#1E3050" stroke-width="1" stroke-dasharray="5 5"/>
+    <rect x="24" y="50" width="242" height="26" rx="13" fill="#132342" stroke="#2B4677" stroke-width="1"/>
+    <text x="145" y="67.5" text-anchor="middle" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="13.5" font-weight="600">SceneKit · WPF Viewport3D</text>
+
+    <rect x="314" y="50" width="138" height="26" rx="13" fill="#162C2B" stroke="#1E5B53" stroke-width="1"/>
+    <text x="383" y="67.5" text-anchor="middle" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="13.5" font-weight="700">MIT · CC0-1.0</text>
+
+    <!-- Companion 1: Isometric Voxel Geek Shiba (voxel-shiba-3d) -->
+    <g id="voxel-shiba-3d" transform="translate(132 146)">
+      <ellipse cx="0" cy="54" rx="48" ry="10" fill="#050914" fill-opacity="0.55"/>
+      <polygon points="0,4 34,20 0,36 -34,20" fill="#FDBA74"/>
+      <polygon points="-34,20 0,36 0,54 -34,38" fill="#FB923C"/>
+      <polygon points="0,36 34,20 34,38 0,54" fill="#C2410C"/>
+      <polygon points="-16,28 0,36 0,50 -16,42" fill="#FEF3C7"/>
+      <polygon points="0,-38 38,-20 0,-2 -38,-20" fill="#FED7AA"/>
+      <polygon points="-38,-20 0,-2 0,24 -38,6" fill="#FB923C"/>
+      <polygon points="0,-2 38,-20 38,6 0,24" fill="#EA580C"/>
+      <polygon points="-28,-32 -14,-46 -6,-30 -20,-22" fill="#FB923C"/>
+      <polygon points="14,-46 28,-32 20,-22 6,-30" fill="#EA580C"/>
+      <polygon points="-28,-12 2,-1 2,10 -28,-1" fill="#0F172A" stroke="#38BDF8" stroke-width="1.6"/>
+      <polygon points="6,-1 30,-11 30,0 6,10" fill="#0F172A" stroke="#38BDF8" stroke-width="1.6"/>
+      <rect x="-20" y="-7" width="8" height="3" rx="1" fill="#7DD3FC"/>
+      <rect x="13" y="-6" width="8" height="3" rx="1" fill="#7DD3FC"/>
+      <rect x="-24" y="44" width="12" height="9" rx="3" fill="#FEF3C7"/>
+      <rect x="8" y="44" width="12" height="9" rx="3" fill="#FDE68A"/>
+    </g>
+
+    <!-- Companion 2: Soft-Clay Cloud Slime 3D (clay-slime-3d) -->
+    <g id="clay-slime-3d" transform="translate(338 148)">
+      <ellipse cx="0" cy="52" rx="50" ry="10" fill="#050914" fill-opacity="0.55"/>
+      <path d="M -46 22 C -48 -20, -24 -38, 0 -38 C 24 -38, 48 -20, 46 22 C 45 42, 26 48, 0 48 C -26 48, -45 42, -46 22 Z"
+            fill="url(#clay-mint)" stroke="#A7F3D0" stroke-width="1.2" stroke-opacity="0.5"/>
+      <ellipse cx="-18" cy="-14" rx="13" ry="6.5" transform="rotate(-24 -18 -14)" fill="#FFFFFF" fill-opacity="0.45"/>
+      <circle cx="-12" cy="-38" r="10" fill="#F8FAFC"/>
+      <circle cx="0" cy="-43" r="12" fill="#FFFFFF"/>
+      <circle cx="13" cy="-38" r="9.5" fill="#E2E8F0"/>
+      <circle cx="-15" cy="8" r="5.2" fill="#0F172A"/>
+      <circle cx="15" cy="8" r="5.2" fill="#0F172A"/>
+      <circle cx="-17" cy="6" r="1.9" fill="#FFFFFF"/>
+      <circle cx="13" cy="6" r="1.9" fill="#FFFFFF"/>
+      <ellipse cx="-26" cy="16" rx="5.5" ry="3" fill="#FDA4AF" fill-opacity="0.65"/>
+      <ellipse cx="26" cy="16" rx="5.5" ry="3" fill="#FDA4AF" fill-opacity="0.65"/>
+      <path d="M -6 15 Q 0 21 6 15" fill="none" stroke="#064E3B" stroke-width="2.2" stroke-linecap="round"/>
+      <polygon points="48,-28 51,-20 59,-18 51,-15 48,-7 45,-15 37,-18 45,-20" fill="#FBBF24"/>
+    </g>
+
+    <!-- Context Autocomplete Tag (@file + /command) -->
+    <rect x="82" y="215" width="312" height="28" rx="14" fill="#172C54" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="238" y="234" text-anchor="middle" fill="#DBEAFE" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="15.5" font-weight="600">@PetAnimator.swift · /plan</text>
+
+    <!-- Codex-Style Interactive Floating Capsule -->
+    <g id="floating-capsule" transform="translate(26 254)">
+      <rect width="424" height="52" rx="26" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+      <circle cx="26" cy="26" r="16" fill="#DBEAFE"/>
+      <path d="M 26 19 V 33 M 19 26 H 33" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round"/>
+      <text x="52" y="32" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif" font-size="16.5" font-weight="600">AGY セッションへ追撃指示...</text>
+
+      <g fill="#475569">
+        <rect x="314" y="21" width="3" height="10" rx="1.5"/>
+        <rect x="320" y="16" width="3" height="20" rx="1.5"/>
+        <rect x="326" y="13" width="3" height="26" rx="1.5"/>
+        <rect x="332" y="18" width="3" height="16" rx="1.5"/>
+        <rect x="338" y="22" width="3" height="8" rx="1.5"/>
+      </g>
+
+      <path d="M 358 31 H 374 L 372 27 V 22 C 372 18, 369 16, 366 16 C 363 16, 360 18, 360 22 V 27 Z"
+            fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="366" cy="34" r="2" fill="#1E293B"/>
+      <rect x="369" y="10" width="18" height="18" rx="9" fill="#10B981"/>
+      <text x="378" y="23" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="800">2</text>
+
+      <circle cx="400" cy="26" r="16" fill="#2563EB"/>
+      <path d="M 400 33 V 19 M 394 24 L 400 18 L 406 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Bottom Completion Pager Strip -->
+    <rect x="26" y="314" width="424" height="26" rx="13" fill="#102625" stroke="#1F514C" stroke-width="1"/>
+    <circle cx="43" cy="327" r="5" fill="#10B981"/>
+    <text x="56" y="332" fill="#A7F3D0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="600">実行完了 · 2 件の結果をページ切替</text>
+  </g>
+</svg>
