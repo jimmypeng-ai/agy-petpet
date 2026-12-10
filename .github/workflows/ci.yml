@@ -23,7 +23,7 @@ jobs:
       - run: pnpm build
 
   macos-native:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
