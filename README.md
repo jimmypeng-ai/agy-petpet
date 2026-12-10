@@ -1,172 +1,184 @@
-<p align="center">
-  <img src="./docs/assets/readme/hero-zh.svg" width="100%" alt="PetPet：面向 Antigravity 的开源原生真 3D 与 2.5D 跨平台桌面宠物伴侣与皮肤工坊" />
-</p>
+English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
+# PetPet
+
+[![GitHub Stars](https://img.shields.io/github/stars/jimmypeng-ai/agy-petpet?style=flat-square&color=292e2b)](https://github.com/jimmypeng-ai/agy-petpet/stargazers) [![Latest Release](https://img.shields.io/github/v/release/jimmypeng-ai/agy-petpet?style=flat-square&color=4a5d4e&label=release)](https://github.com/jimmypeng-ai/agy-petpet/releases) [![CI](https://img.shields.io/github/actions/workflow/status/jimmypeng-ai/agy-petpet/ci.yml?branch=main&style=flat-square&color=475569&label=ci)](https://github.com/jimmypeng-ai/agy-petpet/actions/workflows/ci.yml) [![Code: MIT](https://img.shields.io/badge/code-MIT-60675f?style=flat-square)](./LICENSE) [![Skins: CC0-1.0](https://img.shields.io/badge/skins-CC0--1.0-3d5a45?style=flat-square)](./skins/registry.json) [![Platform: macOS | Windows](https://img.shields.io/badge/platform-macOS_%7C_Windows-5b533b?style=flat-square)](https://github.com/jimmypeng-ai/agy-petpet/releases) [![Live Playground: 60 pets](https://img.shields.io/badge/live_playground-60_pets-3b4d63?style=flat-square)](https://jimmypeng-ai.github.io/agy-petpet/)
+
+Open-source native **True-3D & 2.5D desktop companion** and **skin studio** for **Antigravity (AGY)** across **macOS (`arm64 + x86_64`)** and **Windows 10/11 (`x64`)**. Floats above your workspace with hit-test click pass-through, pairs **60 royalty-free built-in pets** (6 articulated Soft-Clay & Voxel 3D rigs + 54 `CC0-1.0` 2.5D skins) with a **floating AGY session capsule**, and turns any pet photo or 1-sentence prompt into a live desktop skin.
+
+**[Live Playground →](https://jimmypeng-ai.github.io/agy-petpet/)** · **[Core Capabilities](#core-capabilities)** · **[Quick Start (60s)](#quick-start)** · **[60 Built-in Pets](#60-built-in-pets)** · **[Studio & hatch-pet](#petpet-studio--hatch-pet)** · **[Architecture & Security](#architecture-security--compatibility)**
 
 <p align="center">
-  <strong>简体中文</strong> ·
-  <a href="./README.en.md">English</a> ·
-  <a href="./README.ja.md">日本語</a> ·
-  <a href="https://jimmypeng-ai.github.io/agy-petpet/">在线体验站 (Live Website)</a> ·
-  <a href="https://github.com/jimmypeng-ai/agy-petpet/releases">下载发行版 (Releases)</a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/jimmypeng-ai/agy-petpet/actions/workflows/ci.yml"><img src="https://github.com/jimmypeng-ai/agy-petpet/actions/workflows/ci.yml/badge.svg" alt="CI 构建状态" /></a>
-  <a href="https://github.com/jimmypeng-ai/agy-petpet/releases"><img src="https://img.shields.io/github/v/release/jimmypeng-ai/agy-petpet?display_name=tag" alt="最新 GitHub Release 版本" /></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/Code-MIT-2563eb.svg" alt="代码许可证：MIT" /></a>
-  <a href="./skins/registry.json"><img src="https://img.shields.io/badge/Skins-CC0--1.0-10b981.svg" alt="内置皮肤许可证：CC0-1.0" /></a>
-  <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-fb923c.svg" alt="支持平台：macOS Universal 与 Windows 10/11 x64" />
-</p>
-
-**PetPet** 是面向 **Antigravity（AGY）** 的开源原生真 3D 与 2.5D 桌面宠物伴侣及 **PetPet Studio** 皮肤工坊，原生支持 **macOS（`arm64 + x86_64`）** 与 **Windows 10/11（`x64`）**。应用常驻桌面顶层且空白区域鼠标点击穿透，内置 **60 款桌宠**（6 款多关节软陶/体素真 3D 角色 + 54 套 `CC0-1.0` 原创 2.5D 皮肤），集成可直接向当前 AGY 会话发指令的 **Codex 风格悬浮胶囊**，并支持通过单张照片或一句话定制专属桌宠。
-
-<p align="center">
-  <img src="./docs/assets/hero-showcase.png" width="100%" alt="PetPet 桌面伴侣实机界面展示：待机三区胶囊、悬浮上下文输入框与多结果翻页卡片" />
+  <a href="https://jimmypeng-ai.github.io/agy-petpet/"><img src="./docs/assets/hero-showcase.png" width="100%" alt="PetPet v0.2.0 desktop companion for Antigravity on macOS and Windows: compact 3-zone floating dock, context composer with file and command autocomplete, and multi-result session pager alongside rendered 3D pets"></a>
 </p>
 
 ---
 
-<p align="center">
-  <img src="./docs/assets/readme/section-quickstart-zh.svg" width="100%" alt="01 双平台零编译快速启动" />
-</p>
+## Core Capabilities
 
-无需配置本地编译工具链，直接拉取对应平台的预构建包即可完成桌面应用与 Antigravity 插件（Hooks、MCP Studio、`hatch-pet` 技能）的自动安装与关联。
+PetPet connects Antigravity session lifecycle events directly to a hardware-accelerated native desktop overlay and a local MCP skin workshop:
 
-### macOS（macOS 13+，`arm64` Apple Silicon + `x86_64` Intel 通用包）
+| Capability | What it does | Platform |
+| --- | --- | --- |
+| **Native True-3D & 2.5D overlay** | Always-on-top transparent companion with hit-test click pass-through outside pet and capsule bounds (`SceneKit` + `CATransform3D` on macOS; `.NET 8 WPF Viewport3D` + Win32 layered hit-testing on Windows) | **macOS 13+** (`arm64 + x86_64`) · **Windows 10/11** (`x64`) |
+| **Floating AGY session capsule** | Auto-discovers local Antigravity `LanguageServer` Connect RPC endpoints; idles as a 3-zone dock (`New Chat` · `Voice Dictation` · `Result Bell`) and expands for `@file` / `/command` autocomplete, mid-run steering, and result paging | **macOS · Windows** |
+| **60 royalty-free built-in pets** | 6 articulated procedural True-3D rigs (Soft-Clay PBR & Voxel) + 54 `CC0-1.0` 2.5D skins across 9 art directions with 6 species-specific locomotion profiles and 10 click reactions | **macOS · Windows** |
+| **PetPet Studio (Web & MCP App)** | Local workshop (`127.0.0.1:19823/studio` and `open_studio` MCP tool) for 1-image or 5-state skin authoring, AI foreground cutout, white sticker outlines, pixelation, OpenPets v1/v2 `8x11` sprite-sheet baking, and `.zip` export | **Antigravity MCP · Web** |
+| **`hatch-pet` 1-photo & prompt rescue** | Built-in Antigravity skill and CLI (`petpet-install-skin.mjs`) that turns a 1-sentence prompt or dim phone pet photo into a 2-head chibi or 16-bit pixel skin and hot-swaps it locally | **Antigravity Skill · CLI** |
+| **Drop-in 3D models & local hot-reload** | Watches `~/.petpet/local-skins/` (`%USERPROFILE%\.petpet\local-skins\` on Windows) and `~/.codex/pets/` for `.usdz`, `.scn`, `.obj`, `.png`, `.webp`, `.svg`, `.gif`, and `.zip` packs | **macOS · Windows** |
+| **Live trilingual UI** | Hot-switches menus, Control Center, floating capsule, and PetPet Studio across `System`, English (`en`), Simplified Chinese (`zh-CN`), and Japanese (`ja`) without restarting | **macOS · Windows · Web** |
 
-**方式一：终端一行命令安装**
+---
+
+## Quick Start
+
+**Explore online first (no install):** Preview all 60 built-in pets, locomotion profiles, and interactive session states in the **[Live Playground](https://jimmypeng-ai.github.io/agy-petpet/)**.
+
+**Install locally (~60 seconds, no compiler setup required):** Prebuilt release archives install `PetPetOverlay` and link the Antigravity plugin (`hooks.json`, `PetPet Studio` MCP server, and `hatch-pet` skill) in one command.
+
+### 1. Run the one-line installer
+
+**macOS (macOS 13+, Universal `arm64 + x86_64`):**
 
 ```bash
 bash <(curl -fsSL "https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh")
 ```
 
-**方式二：手动下载 Release ZIP**
-
-1. 从 [GitHub Releases](https://github.com/jimmypeng-ai/agy-petpet/releases) 下载 `PetPet-v*-macos-universal.zip` 并解压。
-2. 双击运行解压目录内的 `install.command`（或在终端执行 `bash install.command`）。
-3. 脚本会将 `PetPetOverlay.app` 安装至 `~/Applications/`，将插件链接至 `~/.gemini/config/plugins/petpet`，自动清理 quarantine 属性并启动桌宠。
-
-> **未签名开源构建说明**：若未通过安装脚本而是手动拖入运行遇到 macOS 开发者验证提示，可在 Finder 中「右键 `PetPetOverlay.app` -> 打开」确认一次，或执行 `xattr -dr com.apple.quarantine ~/Applications/PetPetOverlay.app`。
-
-**卸载（macOS）**
-
-```bash
-bash scripts/uninstall-macos.sh
-# 如需连同本机私有皮肤目录 ~/.petpet/local-skins/ 一起移除，附加 --purge-skins
-```
-
-### Windows 10 / 11（`x64`）
-
-**方式一：PowerShell 一行命令安装**
+**Windows 10 / 11 (`x64`, PowerShell):**
 
 ```powershell
 irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex
 ```
 
-**方式二：手动下载 Release ZIP**
+<details>
+<summary>Manual Release ZIP install, macOS Gatekeeper / Windows SmartScreen notes & uninstall</summary>
 
-1. 从 [GitHub Releases](https://github.com/jimmypeng-ai/agy-petpet/releases) 下载 `PetPet-v*-windows-x64.zip` 并解压。
-2. 双击运行解压目录中的 `install.cmd`（或在 PowerShell 执行 `powershell -ExecutionPolicy Bypass -File .\install.ps1`）。
-3. 安装脚本会部署 `PetPetOverlay`、内置皮肤与 `studio.html`，注册 Antigravity 插件目录 `%USERPROFILE%\.gemini\config\plugins\petpet` 并启动系统托盘与桌面悬浮层。
+- **macOS Manual Release ZIP**:
+  1. Download `PetPet-v*-macos-universal.zip` from [GitHub Releases](https://github.com/jimmypeng-ai/agy-petpet/releases) and extract it.
+  2. Double-click `install.command` (or run `bash install.command` in Terminal).
+  3. Copies `PetPetOverlay.app` into `~/Applications/`, links the Antigravity plugin at `~/.gemini/config/plugins/petpet`, clears quarantine attributes, and launches the companion.
+- **Windows Manual Release ZIP**:
+  1. Download `PetPet-v*-windows-x64.zip` from [GitHub Releases](https://github.com/jimmypeng-ai/agy-petpet/releases) and extract it.
+  2. Run `install.cmd` (or execute `powershell -ExecutionPolicy Bypass -File .\install.ps1`).
+  3. Deploys `PetPetOverlay`, built-in skins, and `studio.html`, registers `%USERPROFILE%\.gemini\config\plugins\petpet`, and starts the system tray and overlay window.
+- **Unsigned open-source build notes**:
+  - **macOS Gatekeeper**: If you move `PetPetOverlay.app` manually without running `install.command` and macOS prompts to verify the developer, Control-click `PetPetOverlay.app` -> **Open** once, or run `xattr -dr com.apple.quarantine ~/Applications/PetPetOverlay.app`.
+  - **Windows SmartScreen**: If Microsoft Defender SmartScreen prompts on an unsigned open-source `.exe`, verify the release `SHA256SUMS.txt` and choose **More info** -> **Run anyway**.
+- **Uninstall**:
+  - **macOS**:
+    ```bash
+    bash scripts/uninstall-macos.sh
+    # Append --purge-skins to also remove ~/.petpet/local-skins/
+    ```
+  - **Windows**:
+    ```powershell
+    powershell -ExecutionPolicy Bypass -File .\scripts\uninstall-windows.ps1
+    # Append -PurgeSkins to also remove %USERPROFILE%\.petpet\local-skins\
+    ```
 
-**卸载（Windows）**
+</details>
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\uninstall-windows.ps1
-```
+### 2. Send ready-to-paste prompts in Antigravity
+
+- **Open PetPet Studio inside Antigravity (`open_studio`):**
+  ```text
+  Open PetPet Studio so I can browse built-in skins, preview 2.5D motion, and export a custom desktop pet pack.
+  ```
+- **Hatch a custom mascot from a 1-sentence brief (`hatch-pet`):**
+  ```text
+  Use hatch-pet to create a 16-bit pixel Shiba Inu holding an iced latte with a white sticker outline and switch my desktop pet to it.
+  ```
+- **Rescue a low-light pet photo into a chibi skin (`hatch-pet`):**
+  ```text
+  Use hatch-pet to turn ./my-pet.jpg into a crisp 2-head chibi sticker desktop pet while preserving coat markings and eye color, then apply it live.
+  ```
+- **List installed & starter skin packs (`list_skins`):**
+  ```text
+  List available PetPet starter and custom exported desktop pet skin packs.
+  ```
 
 ---
 
-<p align="center">
-  <img src="./docs/assets/readme/section-capabilities-zh.svg" width="100%" alt="02 核心特性与交互机制" />
-</p>
+## Desktop Engine & Built-in Pets
+
+### 1. Native True-3D & 2.5D Desktop Engine
 
 <p align="center">
-  <img src="./docs/assets/readme/capabilities-zh.svg" width="100%" alt="PetPet 核心机制概览：6 款真 3D 与 6 类物种 2.5D 姿态谱、单图抠图像素化、Codex 悬浮胶囊、中英日三语热切换" />
+  <img src="./docs/assets/three-d-showcase.png" width="100%" alt="Six native procedural True-3D desktop pet rigs rendered in SceneKit and WPF Viewport3D: Voxel Geek Shiba, Soft-Clay Cloud Slime, Soft-Clay Zen Capybara, Voxel Terminal Cat, Soft-Clay Mochi Bunny, and Voxel Jade Dragon">
 </p>
 
-### 1. 双平台原生真 3D 与 2.5D 悬浮引擎
+- **Hardware-Accelerated Native Rendering**: On macOS, `PetPetOverlay.app` renders procedural Soft-Clay PBR and articulated Voxel rigs in Swift `SceneKit` (3-point studio lighting) alongside `CATransform3D` depth relief at `.statusBar` window level across full-screen Spaces. On Windows 10/11, `PetPetOverlay.exe` uses C# / `.NET 8 WPF` `Viewport3D` (`PerspectiveCamera` + procedural `MeshGeometry3D`) and `NearestNeighbor` pixel sprite rendering with Win32 `user32.dll` layered hit-test pass-through and DPI-aware Antigravity window snapping.
+- **6 Species-Specific 2.5D Locomotion Profiles**: Replaces uniform horizontal swaying with deterministic motion curves matched to each character's silhouette—`loafCalm` (Calm Loaf), `floatOrbit` (Floating Orbit), `jellyBounce` (Jelly Bounce), `mechKeystroke` (Mechanical Cadence), `agileTrot` (Agile Trot), and `perchSnap` (Perch & Hop)—paired with 10 click-reaction archetypes.
 
-- **原生硬件加速渲染**：macOS 端采用 Swift `SceneKit`（三点柔光照明与多关节骨骼）+ `CATransform3D` 景深透视（`.statusBar` 层级跨 Space 全屏跟随）；Windows 端采用 C# / `.NET 8 WPF` `Viewport3D`（`PerspectiveCamera` 与程序化软陶/体素网格）+ `NearestNeighbor` 锐利像素渲染，配合 Win32 `user32.dll` 分层命中检测实现宠物与胶囊区域外的鼠标点击穿透及窗口磁吸。
-- **6 类物种专属 2.5D 姿态谱**：按角色体型与物种自动匹配 `loafCalm`（趴卧呼吸）、`floatOrbit`（空间浮空）、`jellyBounce`（果冻回弹）、`mechKeystroke`（机械键程）、`agileTrot`（敏捷踏步）与 `perchSnap`（机灵扭头），并配备 10 类点击互动反馈。
+### 2. Floating Session Capsule & Live Trilingual UI
 
-### 2. Codex 风格悬浮会话胶囊
+- **Automatic Local Session Discovery**: Scans running Antigravity `LanguageServer` Connect RPC processes (`--csrf_token` and extension port), caches the active endpoint in `state.json`, and reconnects automatically across editor restarts.
+- **3-Zone Dock & Context Composer**: Idles as a compact pill (`New Chat` · `Voice Dictation` · `Bell Result Badge`) and expands on click into a prompt bar with `@` workspace file autocomplete, `/` slash-command autocomplete, active-turn follow-up or stop controls, and a `< 1 / N >` result history pager. Clicking outside collapses the composer without stealing editor focus.
+- **Live Localization Without Restart**: Stores `system`, `en`, `zh-CN`, or `ja` in `~/.petpet/state.json` (`%USERPROFILE%\.petpet\state.json` on Windows). Switching languages from the macOS Menu Bar or Windows System Tray hot-refreshes menu items, the 3-tab Control Center, the floating capsule, and `PetPet Studio` (`?lang=`, `localStorage('petpet.locale')`, and `navigator.language`).
 
-- **自动连接本地会话**：自动发现本机运行中的 Antigravity `LanguageServer` Connect RPC 端点（解析 `--csrf_token` 与端口并在 `state.json` 中支持断线重连）。
-- **紧凑三区与展开输入**：待机时呈现「新建会话 · 语音输入 · 铃铛结果角标」三区短胶囊；点击展开后支持 `@` 文件引用补全、`/` 斜杠指令补全、运行态跟进提问与停止控制，以及多条完成结果卡片翻页回溯。点击胶囊外部自动收起，不遮挡编辑器焦点。
+<a id="60-built-in-pets"></a>
 
-### 3. 三语界面实时热切换（`System / 简体中文 / English / 日本語`）
+### 3. 60 Royalty-Free Built-in Pets
 
-- 支持 `system`（跟随系统语言）、`zh-CN`（简体中文）、`en`（English）、`ja`（日本語）四种配置，持久化于本机 `~/.petpet/state.json`（Windows 为 `%USERPROFILE%\.petpet\state.json`）。
-- 在 macOS 顶部菜单栏或 Windows 系统托盘菜单切换语言后，菜单项、三标签页控制中心、悬浮胶囊提示词以及打开的 `PetPet Studio`（通过 `?lang=` 参数、`localStorage('petpet.locale')` 与浏览器语言自动对齐）立即同步刷新，无需重启进程。
+#### 6 Native Procedural True-3D Rigs
 
----
-
-<p align="center">
-  <img src="./docs/assets/readme/section-gallery-zh.svg" width="100%" alt="03 60 款内置桌宠与三维模型" />
-</p>
-
-### 6 款原生程序化真 3D 角色（`原生真 3D 精选`）
-
-| 角色 ID | 名称 | 材质与关节特性 |
+| Pet ID | Character | Material & Articulation |
 | :--- | :--- | :--- |
-| `clay-slime-3d` | 3D 软陶云朵史莱姆 | 薄荷哑光软陶材质、云朵顶冠与环绕金星挂饰 |
-| `voxel-shiba-3d` | 3D 体素极客柴犬 | 多关节立体体素柴犬，支持独立转头、耳动、摇尾与前爪敲击 |
-| `clay-capy-3d` | 3D 软陶佛系水豚 | 暖咖软陶水豚，头顶立体小橘子随呼吸微颤 |
-| `voxel-cat-3d` | 3D 体素终端黑猫 | 深空黑体素终端猫，翠绿高光眼部与独立摆尾 |
-| `clay-bunny-3d` | 3D 软陶糯米团兔 | 奶白软陶团兔，独立垂耳摇曳并抱持立体胡萝卜 |
-| `voxel-dragon-3d` | 3D 体素翡翠幼龙 | 青玉体素幼龙，金色龙角与可独立扇动双翼 |
+| `clay-slime-3d` | 3D Clay Cloud Slime | Matte mint soft-clay shader, fluffy cloud crown, and orbiting gold star |
+| `voxel-shiba-3d` | 3D Voxel Geek Shiba | Articulated voxel Shiba with independent head, ear, tail, and typing paws |
+| `clay-capy-3d` | 3D Clay Zen Capybara | Warm matte clay capybara balancing a breathing-synced 3D tangerine |
+| `voxel-cat-3d` | 3D Voxel Terminal Cat | Deep-slate voxel hacker cat with emerald specular eyes and swaying tail |
+| `clay-bunny-3d` | 3D Clay Mochi Bunny | Cream soft-clay bunny with independent lop ears holding a 3D carrot |
+| `voxel-dragon-3d` | 3D Voxel Jade Dragon | Jade voxel whelp with golden horns and articulated flapping wings |
 
-### 54 套内置 `CC0-1.0` 原创 2.5D 皮肤（9 大画风，每组 6 款）
+#### 54 Built-in `CC0-1.0` 2.5D Skins Across 9 Art Directions (6 per Theme)
 
-- **元素像素幻兽**：`ember-sprite`、`volt-bun`、`aqua-shell`、`sprout-dino`、`star-drake`、`slime-king`
-- **治愈绘本插画**：`capy-zen`、`shiba-coder`、`red-panda`、`calico-loaf`、`matcha-frog`、`cream-hedgehog`
-- **潮玩盲盒 3D**：`astro-bear`、`cloud-bunny`、`mecha-duck`、`dream-whale`、`sakura-fox`、`honey-bee-cub`
-- **赛博极客搭子**：`cat-terminal`、`pixel-bot`、`keycap-mech`、`cyber-octopus`、`gpu-furnace`、`glitch-fox`
-- **元气甜品拟人**：`boba-duck`、`onigiri-san`、`taiyaki-fish`、`coffee-spirit`、`pudding-pup`、`dumpling-bun`
-- **二次元奇幻宠**：`axolotl-axl`、`moon-moth`、`witch-cat`、`crystal-deer`、`cloud-slime`、`lantern-spirit`
-- **国潮东方瑞兽**：`jade-dragon`、`lion-dance-cub`、`bamboo-panda`、`lucky-koi`、`cloud-qilin`、`moon-rabbit`
-- **复古街机像素**：`tamago-chick`、`chest-mimic`、`mushroom-kin`、`alien-invader`、`ghost-shell`、`frost-pengu`
-- **毛毡针织治愈**：`wool-lamb`、`crochet-bear`、`plush-seal`、`felt-owl`、`knit-corgi`、`plush-frog-hat`
+- **Elemental Pixel Mons**: `ember-sprite`, `volt-bun`, `aqua-shell`, `sprout-dino`, `star-drake`, `slime-king`
+- **Cozy Storybook**: `capy-zen`, `shiba-coder`, `red-panda`, `calico-loaf`, `matcha-frog`, `cream-hedgehog`
+- **Designer Toy 3D**: `astro-bear`, `cloud-bunny`, `mecha-duck`, `dream-whale`, `sakura-fox`, `honey-bee-cub`
+- **Cyber Geek Buddies**: `cat-terminal`, `pixel-bot`, `keycap-mech`, `cyber-octopus`, `gpu-furnace`, `glitch-fox`
+- **Sweet Treats**: `boba-duck`, `onigiri-san`, `taiyaki-fish`, `coffee-spirit`, `pudding-pup`, `dumpling-bun`
+- **Anime Fantasy**: `axolotl-axl`, `moon-moth`, `witch-cat`, `crystal-deer`, `cloud-slime`, `lantern-spirit`
+- **Eastern Mythic Beasts**: `jade-dragon`, `lion-dance-cub`, `bamboo-panda`, `lucky-koi`, `cloud-qilin`, `moon-rabbit`
+- **Retro Arcade Pixel**: `tamago-chick`, `chest-mimic`, `mushroom-kin`, `alien-invader`, `ghost-shell`, `frost-pengu`
+- **Felted & Knitted Plush**: `wool-lamb`, `crochet-bear`, `plush-seal`, `felt-owl`, `knit-corgi`, `plush-frog-hat`
 
 <p align="center">
-  <img src="./docs/assets/skins-gallery.png" width="100%" alt="内置 54 套 CC0-1.0 原创开源 2.5D 皮肤图鉴（涵盖 9 大画风）" />
+  <img src="./docs/assets/skins-gallery.png" width="100%" alt="Gallery of 54 built-in CC0-1.0 2.5D desktop pet skins across 9 art directions">
 </p>
 
-### 外部 `.usdz` / `.scn` / `.obj` 三维模型与图片即放即用
+#### Drop-In `.usdz` / `.scn` / `.obj` 3D Models & Local Assets
 
-将标准 `.usdz`、`.scn`、`.obj` 三维模型（或单张 `.png` / `.webp` / `.svg`、多帧 `.gif`、皮肤包 `.zip`）直接放入本机私有目录，目录监听器会自动识别并加载为可切换桌宠：
+Drop standard `.usdz`, `.scn`, or `.obj` 3D models—or standalone `.png`, `.webp`, `.svg`, animated `.gif`, and `.zip` skin archives—directly into your private local skins directory for instant directory-watched hot-reload:
 
-- **macOS 私有皮肤目录**：`~/.petpet/local-skins/`
-- **Windows 私有皮肤目录**：`%USERPROFILE%\.petpet\local-skins\`
-- **兼容目录扫描**：同时自动读取 `~/.codex/pets/` 与 Studio 导出目录，个人资产严格隔离在 Git 仓库之外。
+- **macOS Private Skins Path**: `~/.petpet/local-skins/`
+- **Windows Private Skins Path**: `%USERPROFILE%\.petpet\local-skins\`
+- **Compatible Directories**: Automatically scans `~/.codex/pets/` and local Studio exports while keeping personal assets strictly outside the Git repository.
 
 ---
 
-<p align="center">
-  <img src="./docs/assets/readme/section-studio-zh.svg" width="100%" alt="04 PetPet Studio 与 hatch-pet" />
-</p>
+## PetPet Studio & hatch-pet
 
 <p align="center">
-  <img src="./docs/assets/studio-pipeline.png" width="100%" alt="PetPet Studio 单图抠图像素化与 hatch-pet 工作流示意" />
+  <img src="./docs/assets/studio-pipeline.png" width="100%" alt="PetPet Studio and hatch-pet pipeline: 1-photo or prompt input, 5 art presets with OpenPets v2 8x11 sprite-sheet baking, and instant local hot-swap over 127.0.0.1:19823">
 </p>
 
-### 1. PetPet Studio 可视化皮肤工坊（Web & MCP App）
+### 1. PetPet Studio Workshop (Web & MCP App)
 
-可通过控制中心打开本地工坊（`http://127.0.0.1:19823/studio`），或在 Antigravity 对话中调用 MCP 工具 `open_studio` / `list_skins`：
+Open the local workshop from the Control Center (`http://127.0.0.1:19823/studio`) or invoke the Antigravity MCP tools `open_studio` and `list_skins`:
 
-- **单图或分态制作**：支持拖入 **1 张主图** 快速生成，或按 `default` / `running` / `waiting` / `done` / `failed` 配置 1–5 张分态表情。
-- **主体抠图与像素滤镜**：提供 AI 主体提取（macOS `Vision` / 边缘与色键去底）、Q 版白边贴纸描边、特征保留像素化，以及 2.5D 景深舞台实时预览。
-- **热换装与打包分享**：一键推送到当前桌面宠物即时生效，或导出标准 `.zip` 分享包（底部高级选项支持导出兼容 Codex 的 OpenPets v1/v2 序列帧网格）。
+- **1-Image or 5-State Authoring**: Build a complete companion from **1 primary image** or assign 1–5 state expressions (`default`, `running`, `waiting`, `done`, `failed`).
+- **Foreground Cutout & Pixel Filters**: Native macOS `Vision` AI foreground extraction, color-key and edge matting, white chibi sticker outlines, feature-preserving pixelation, and a live 2.5D depth preview stage.
+- **Instant Local Hot-Swap & ZIP Export**: Push skins directly to the active desktop overlay over `127.0.0.1:19823`, or export a shareable `.zip` pack (with optional Codex-compatible OpenPets v1/v2 sprite-sheet baking).
 
-### 2. `hatch-pet` 技能与命令行安装
+### 2. `hatch-pet` Skill & CLI Workflow
 
-在 Antigravity 中可直接用一句话描述生成新桌宠，或上传光线昏暗、背景杂乱的真实宠物照片重绘为二头身 Q 版 / 16-bit 像素桌宠（内置 `pixel-game`、`chibi-sticker`、`tamago-lcd`、`geek-buddy` 四套风格预设），也可通过命令行直接清洗图片并热切换：
+Inside Antigravity, `hatch-pet` generates a custom mascot from a one-line prompt or rescues a dim, cluttered phone pet photo into a 2-head chibi or 16-bit pixel companion (`pixel-game`, `chibi-sticker`, `tamago-lcd`, `geek-buddy`). You can also clean, install, hot-switch, and package any local PNG from the terminal:
 
 ```bash
 node "$HOME/.gemini/config/plugins/petpet/bin/petpet-install-skin.mjs" \
-  --id "my-shiba" \
-  --name "冰美式柴犬" \
+  --id "iced-latte-shiba" \
+  --name "Iced Latte Shiba" \
   --render pixel \
   --cutout auto \
   --sticker \
@@ -175,31 +187,21 @@ node "$HOME/.gemini/config/plugins/petpet/bin/petpet-install-skin.mjs" \
 
 ---
 
-<p align="center">
-  <img src="./docs/assets/readme/section-architecture-zh.svg" width="100%" alt="05 系统架构与安全边界" />
-</p>
+## Architecture, Security & Compatibility
 
 <p align="center">
-  <img src="./docs/assets/readme/architecture-zh.svg" width="100%" alt="PetPet 三层系统架构：Antigravity 插件层、macOS 与 Windows 原生悬浮层、60 款内置与私有皮肤生态" />
+  <img src="./docs/assets/architecture.svg" width="100%" alt="PetPet 3-layer system architecture: Antigravity IDE layer, native macOS SceneKit and Windows WPF overlay layer, and 60 built-in plus private local skin ecosystem">
 </p>
 
-### 本地安全与隐私边界
+- **System requirements**: macOS 13.0+ (`arm64` Apple Silicon & `x86_64` Intel universal binary) or Windows 10 / 11 (`x64`). Integrates with Antigravity via `plugin/plugin.json`, `plugin/hooks.json`, and `plugin/mcp_config.json`.
+- **Loopback-only bridge (`127.0.0.1:19823`)**: Local Studio and hook endpoints bind strictly to `127.0.0.1` (never `0.0.0.0`), enforce a `localhost` `Origin` allowlist, and require `X-PetPet-Studio: 1` on Studio mutation requests (`X-PetPet-Hook` for Windows local hook events). See [SECURITY.md](./SECURITY.md).
+- **Non-blocking cross-platform hook emitter (`plugin/hooks.json` -> `petpet-emit.mjs`)**: Delegates to the native `./bin/petpet-emit` Mach-O binary over user-owned Unix domain sockets (`~/.petpet/*.sock`) on `darwin`, and posts to `http://127.0.0.1:19823/hook-event` with an `800ms` timeout on `win32`—exiting `0` silently if unreachable so IDE tool calls never block.
+- **Archive & path safety**: Skin `.zip` imports inspect entries before extraction to reject absolute paths or `..` traversal segments. Personal photos and custom skins stay inside `~/.petpet/local-skins/` and `~/.petpet/exports/` with zero telemetry or cloud uploads.
 
-PetPet 全程在本机运行，遵循最小权限原则（详见 [SECURITY.md](./SECURITY.md)）：
+<details>
+<summary>Build from Source & Workspace Structure</summary>
 
-- **仅绑定回环地址（`127.0.0.1:19823`）**：本地 Studio 与状态桥接服务仅监听 `127.0.0.1`（不暴露 `0.0.0.0`），强制校验 `localhost` `Origin` 白名单，并在变更接口校验 `X-PetPet-Studio: 1` 请求头（本地 Hook 事件校验 `X-PetPet-Hook`）。
-- **跨平台非阻塞 Hook 桥接（`plugin/hooks.json` -> `petpet-emit.mjs`）**：macOS 端委托原生 `./bin/petpet-emit` 写入用户态 Unix 套接字（`~/.petpet/*.sock`）；Windows 端以 `800ms` 超时向 `http://127.0.0.1:19823/hook-event` 发送事件，若桌面伴侣未启动则静默返回 `0`，不阻塞 IDE 工具执行。
-- **压缩包路径安全与隐私隔离**：导入 `.zip` 皮肤包前预检条目清单，拒绝绝对路径与 `..` 目录穿越；个人照片与自定义皮肤仅保存在 `~/.petpet/local-skins/` 与 `~/.petpet/exports/`。
-
----
-
-<p align="center">
-  <img src="./docs/assets/readme/section-build-zh.svg" width="100%" alt="06 源码构建与 OpenPets 规范" />
-</p>
-
-### 从源码构建
-
-**macOS 开发环境**（需 `Node.js 20+`、`pnpm 10+` 与 Xcode Command Line Tools，无 Go 依赖）：
+**macOS Development** (`Node.js 20+`, `pnpm 10+`, and Xcode Command Line Tools — no Go dependency):
 
 ```bash
 git clone https://github.com/jimmypeng-ai/agy-petpet.git
@@ -207,7 +209,7 @@ cd agy-petpet
 ./scripts/install-macos.sh
 ```
 
-**Windows 开发环境**（需 `Node.js 20+`、`pnpm 10+` 与 `.NET 8 SDK`）：
+**Windows Development** (`Node.js 20+`, `pnpm 10+`, and `.NET 8 SDK`):
 
 ```powershell
 git clone https://github.com/jimmypeng-ai/agy-petpet.git
@@ -218,54 +220,59 @@ dotnet build packages/windows-overlay/PetPetOverlay.csproj -c Release
 powershell -ExecutionPolicy Bypass -File .\scripts\install-windows.ps1
 ```
 
-**常用工程脚本**：
+**Workspace Commands**:
 
 ```bash
-pnpm dev                     # 启动 PetPet Studio 本地热更新开发服
-pnpm build                   # 构建 engine、studio (web + mcp 单文件) 与 mcp-server
-pnpm typecheck               # 运行 TypeScript 全量类型检查
-pnpm test                    # 运行 @petpet/engine 单元测试
-pnpm validate:skins          # 校验 skins/ 下全部 54 套内置皮肤与 registry.json
-pnpm test:emitter            # 运行跨平台 Hook 发送器集成测试
-pnpm build:overlay:universal # 构建 macOS arm64 + x86_64 通用二进制 (macOS)
-pnpm package:release         # 打包 macOS 零编译发行 ZIP 与 SHA256SUMS.txt
+pnpm dev                     # Start PetPet Studio Vite dev server
+pnpm build                   # Build engine, studio (web + single-file mcp), and mcp-server
+pnpm typecheck               # Typecheck engine, studio, and mcp-server
+pnpm test                    # Run @petpet/engine unit tests
+pnpm validate:skins          # Validate all 54 built-in skins and skins/registry.json
+pnpm test:emitter            # Run cross-platform hook emitter integration tests
+pnpm build:overlay:universal # Build macOS arm64 + x86_64 universal binaries
+pnpm package:release         # Assemble macOS zero-build release ZIP and SHA256SUMS.txt
 ```
 
-Windows 发行包与桥接测试：
+Windows bridge test & release packaging:
 
 ```powershell
 node tools/test-windows-bridge.mjs
 powershell -ExecutionPolicy Bypass -File .\scripts\package-release-windows.ps1
 ```
 
-### OpenPets v2 `8×11` 精灵图规范
+**Repository Structure**:
 
-`@petpet/engine` 与双平台原生渲染器完整支持 **Simple 1–5 表情包（`pet.json`）** 与 **OpenPets v1（9 行）/ v2（11 行）** 精灵网格规范（单帧 `192 × 208 px`，8 列，v2 总尺寸 `1536 × 2288 px`）：
+- `packages/engine`: OpenPets v1/v2 spec, procedural motion curves, cutout & pixelation filters, i18n dictionaries, and ZIP validator
+- `packages/studio`: React + Vite skin studio (`dist-web/` standalone build and single-file `studio.html` MCP app)
+- `packages/macos-overlay`: Native Swift macOS overlay (`PetPetOverlay.app`) + `petpet-emit`, `petpet-cutout`, and `petpet-clean-sprite` CLIs
+- `packages/windows-overlay`: Native C# / `.NET 8 WPF` Windows 10/11 overlay (`PetPetOverlay.csproj`)
+- `plugin/`: Antigravity plugin manifests (`plugin.json`, `hooks.json`, `mcp_config.json`), MCP server, `petpet-emit.mjs`, and `hatch-pet` skill
+- `skins/`: 54 original `CC0-1.0` starter skins across 9 visual themes + `registry.json`
+- `site/`: Trilingual interactive showcase website and static verification script
+- `scripts/`: Zero-build quick installers, source installers, release packagers, and uninstallers for macOS & Windows
+- `tools/`: Skin registry validator, docs asset renderer, emitter CLI tests, and Windows bridge verification suite
 
-| 行号 | 动作 ID | 帧数 / 帧率 | 说明 |
+</details>
+
+<details>
+<summary>OpenPets v2 Sprite Sheet Specification (8x11 Grid, 1536x2288 px)</summary>
+
+`@petpet/engine` and both native desktop renderers support **Simple 1–5 expression packs (`pet.json`)** as well as **OpenPets v1 (9 rows) / v2 (11 rows)** sprite sheets (`192 x 208 px` per cell, `8` columns, `1536 x 2288 px` for v2):
+
+| Row | Action ID | Frames / FPS | Purpose |
 | :--- | :--- | :--- | :--- |
-| `R0` | `idle` | 6 帧 @ 6 fps | 待机呼吸 |
-| `R1` / `R2` | `running-right` / `running-left` | 各 8 帧 @ 10 fps | 左右移动奔跑 |
-| `R3` / `R4` | `waving` / `jumping` | 4 帧 @ 6 fps / 5 帧 @ 8 fps | 打招呼与任务完成跳跃 |
-| `R5` | `failed` | 8 帧 @ 12 fps | 异常报错震动反馈 |
-| `R6` / `R7` / `R8` | `waiting` / `running` / `review` | 各 6 帧 @ 6–8 fps | 等待输入、执行中、代码审阅 |
-| `R9` / `R10` | `look-1` / `look-2` | 各 8 帧 @ 8 fps | v2 扩展：16 方向顺时针视线追踪（`0°–337.5°`，步进 `22.5°`） |
+| `R0` | `idle` | 6f @ 6 fps | Idle breathing loop |
+| `R1` / `R2` | `running-right` / `running-left` | 8f @ 10 fps each | Horizontal movement |
+| `R3` / `R4` | `waving` / `jumping` | 4f @ 6 fps / 5f @ 8 fps | Greeting & task completion celebration |
+| `R5` | `failed` | 8f @ 12 fps | Error / failed command shake |
+| `R6` / `R7` / `R8` | `waiting` / `running` / `review` | 6f @ 6–8 fps each | Waiting for input, active tool execution, code review |
+| `R9` / `R10` | `look-1` / `look-2` | 8f @ 8 fps each | v2 extension: 16 clockwise gaze directions (`0-337.5 deg` in `22.5 deg` steps) |
 
-### 仓库目录结构
+</details>
 
-- `packages/engine`：OpenPets v1/v2 规格、动效矩阵、去底与像素化滤镜、多语言字典与 ZIP 打包校验
-- `packages/studio`：React + Vite 皮肤工坊（输出 Web 版 `dist-web/` 与 MCP 内联单文件 `studio.html`）
-- `packages/macos-overlay`：Swift 原生 macOS 悬浮伴侣（`PetPetOverlay.app`）及 `petpet-emit` / `petpet-cutout` / `petpet-clean-sprite` CLI
-- `packages/windows-overlay`：C# / `.NET 8 WPF` 原生 Windows 10/11 悬浮伴侣（`PetPetOverlay.csproj`）
-- `plugin/`：Antigravity 插件清单（`plugin.json`、`hooks.json`、`mcp_config.json`）、MCP 服务端、`petpet-emit.mjs` 与 `hatch-pet` 技能
-- `skins/`：54 套 `CC0-1.0` 原创内置皮肤与 `registry.json`
-- `site/`：中/英/日三语交互式展示站点源码与静态构建校验脚本
-- `scripts/`：macOS 与 Windows 零编译一键安装、源码安装、发行打包与卸载脚本
-- `tools/`：皮肤合规校验、Hook 与 Windows 桥接自动化测试脚本
+## Contributing & License
 
-### 贡献与开源许可证
+Code improvements and original `CC0-1.0` skin submissions to `skins/` are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) for local validation steps and [CHANGELOG.md](./CHANGELOG.md) for release notes.
 
-欢迎提交功能改进或向 `skins/` 贡献 `CC0-1.0` 原创桌宠皮肤，提交流程与校验要求见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
-
-- **源代码许可证**：[MIT](./LICENSE)
-- **内置皮肤资产（`skins/*`）**：`CC0-1.0`（逐套声明于各自 `pet.json` 与 [`skins/registry.json`](./skins/registry.json)）
+- **Code License**: [MIT](./LICENSE)
+- **Built-in Starter Skins (`skins/*`)**: `CC0-1.0` (declared per skin in `pet.json` and indexed in [`skins/registry.json`](./skins/registry.json))
