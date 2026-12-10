@@ -21601,6 +21601,326 @@ function getSheetDimensions(version2) {
   };
 }
 
+// ../../packages/engine/dist/i18n.js
+function resolvePetLocale(input) {
+  if (!input || typeof input !== "string") {
+    return "en";
+  }
+  const normalized = input.trim().toLowerCase().replace(/_/g, "-");
+  if (!normalized) {
+    return "en";
+  }
+  if (normalized === "zh" || normalized.startsWith("zh-")) {
+    return "zh-CN";
+  }
+  if (normalized.startsWith("zh")) {
+    return "zh-CN";
+  }
+  if (normalized === "ja" || normalized.startsWith("ja-") || normalized.startsWith("ja")) {
+    return "ja";
+  }
+  return "en";
+}
+var SKIN_THEME_TRANSLATIONS = {
+  "zh-CN": {
+    "\u539F\u751F\u771F 3D \u7CBE\u9009": "\u539F\u751F\u771F 3D \u7CBE\u9009",
+    "\u5143\u7D20\u50CF\u7D20\u5E7B\u517D": "\u5143\u7D20\u50CF\u7D20\u5E7B\u517D",
+    "\u6CBB\u6108\u7ED8\u672C\u63D2\u753B": "\u6CBB\u6108\u7ED8\u672C\u63D2\u753B",
+    "\u6F6E\u73A9\u76F2\u76D2 3D": "\u6F6E\u73A9\u76F2\u76D2 3D",
+    "\u8D5B\u535A\u6781\u5BA2\u642D\u5B50": "\u8D5B\u535A\u6781\u5BA2\u642D\u5B50",
+    "\u5143\u6C14\u751C\u54C1\u62DF\u4EBA": "\u5143\u6C14\u751C\u54C1\u62DF\u4EBA",
+    "\u4E8C\u6B21\u5143\u5947\u5E7B\u5BA0": "\u4E8C\u6B21\u5143\u5947\u5E7B\u5BA0",
+    "\u56FD\u6F6E\u4E1C\u65B9\u745E\u517D": "\u56FD\u6F6E\u4E1C\u65B9\u745E\u517D",
+    "\u590D\u53E4\u8857\u673A\u50CF\u7D20": "\u590D\u53E4\u8857\u673A\u50CF\u7D20",
+    "\u6BDB\u6BE1\u9488\u7EC7\u6CBB\u6108": "\u6BDB\u6BE1\u9488\u7EC7\u6CBB\u6108"
+  },
+  en: {
+    "\u539F\u751F\u771F 3D \u7CBE\u9009": "Native True 3D",
+    "\u5143\u7D20\u50CF\u7D20\u5E7B\u517D": "Elemental Pixel Mons",
+    "\u6CBB\u6108\u7ED8\u672C\u63D2\u753B": "Cozy Storybook",
+    "\u6F6E\u73A9\u76F2\u76D2 3D": "Designer Toy 3D",
+    "\u8D5B\u535A\u6781\u5BA2\u642D\u5B50": "Cyber Geek Buddies",
+    "\u5143\u6C14\u751C\u54C1\u62DF\u4EBA": "Sweet Treats",
+    "\u4E8C\u6B21\u5143\u5947\u5E7B\u5BA0": "Anime Fantasy",
+    "\u56FD\u6F6E\u4E1C\u65B9\u745E\u517D": "Eastern Mythic Beasts",
+    "\u590D\u53E4\u8857\u673A\u50CF\u7D20": "Retro Arcade Pixel",
+    "\u6BDB\u6BE1\u9488\u7EC7\u6CBB\u6108": "Felted & Knitted Plush"
+  },
+  ja: {
+    "\u539F\u751F\u771F 3D \u7CBE\u9009": "\u30CD\u30A4\u30C6\u30A3\u30D6\u771F 3D",
+    "\u5143\u7D20\u50CF\u7D20\u5E7B\u517D": "\u30A8\u30EC\u30E1\u30F3\u30BF\u30EB\u30C9\u30C3\u30C8\u5E7B\u7363",
+    "\u6CBB\u6108\u7ED8\u672C\u63D2\u753B": "\u7652\u3084\u3057\u7D75\u672C\u30A4\u30E9\u30B9\u30C8",
+    "\u6F6E\u73A9\u76F2\u76D2 3D": "\u30C7\u30B6\u30A4\u30CA\u30FC\u30C8\u30A4 3D",
+    "\u8D5B\u535A\u6781\u5BA2\u642D\u5B50": "\u30B5\u30A4\u30D0\u30FC\u30AE\u30FC\u30AF\u76F8\u68D2",
+    "\u5143\u6C14\u751C\u54C1\u62DF\u4EBA": "\u5143\u6C17\u30B9\u30A4\u30FC\u30C4\u30AD\u30E3\u30E9",
+    "\u4E8C\u6B21\u5143\u5947\u5E7B\u5BA0": "\u30A2\u30CB\u30E1\u30D5\u30A1\u30F3\u30BF\u30B8\u30FC",
+    "\u56FD\u6F6E\u4E1C\u65B9\u745E\u517D": "\u6771\u6D0B\u745E\u7363\u30E2\u30C1\u30FC\u30D5",
+    "\u590D\u53E4\u8857\u673A\u50CF\u7D20": "\u30EC\u30C8\u30ED\u30A2\u30FC\u30B1\u30FC\u30C9\u30C9\u30C3\u30C8",
+    "\u6BDB\u6BE1\u9488\u7EC7\u6CBB\u6108": "\u7F8A\u6BDB\u30D5\u30A7\u30EB\u30C8\u30FB\u7DE8\u307F\u3050\u308B\u307F"
+  }
+};
+var EXTRA_THEME_ALIASES = {
+  "zh-CN": {
+    "\u5168\u90E8": "\u5168\u90E8",
+    "\u672C\u5730\u5B9A\u5236": "\u672C\u5730\u5B9A\u5236",
+    "\u5185\u7F6E\u7CBE\u9009": "\u5185\u7F6E\u7CBE\u9009",
+    "Codex \u76AE\u80A4": "Codex \u76AE\u80A4",
+    "Studio \u5BFC\u51FA": "Studio \u5BFC\u51FA",
+    "\u4E09\u7EF4\u5B9E\u9A8C\u5DE5\u574A": "\u4E09\u7EF4\u5B9E\u9A8C\u5DE5\u574A",
+    "\u5143\u6C14\u98DF\u73A9\u751C\u54C1": "\u5143\u6C14\u98DF\u73A9\u751C\u54C1",
+    "\u6781\u5BA2\u684C\u9762\u642D\u5B50": "\u6781\u5BA2\u684C\u9762\u642D\u5B50",
+    "\u6CBB\u6108\u840C\u5BA0\u68EE\u53CB": "\u6CBB\u6108\u840C\u5BA0\u68EE\u53CB",
+    "\u7CBE\u9009\u76AE\u80A4": "\u7CBE\u9009\u76AE\u80A4",
+    "\u7CBE\u9009\u5BA0\u7269": "\u7CBE\u9009\u5BA0\u7269",
+    "\u5176\u4ED6\u4E3B\u9898": "\u5176\u4ED6\u4E3B\u9898"
+  },
+  en: {
+    "\u5168\u90E8": "All",
+    "\u672C\u5730\u5B9A\u5236": "Local Custom",
+    "\u5185\u7F6E\u7CBE\u9009": "Built-in",
+    "Codex \u76AE\u80A4": "Codex Skins",
+    "Studio \u5BFC\u51FA": "Studio Exports",
+    "\u4E09\u7EF4\u5B9E\u9A8C\u5DE5\u574A": "3D Model Lab",
+    "\u5143\u6C14\u98DF\u73A9\u751C\u54C1": "Sweet Treats",
+    "\u6781\u5BA2\u684C\u9762\u642D\u5B50": "Cyber Geek Buddies",
+    "\u6CBB\u6108\u840C\u5BA0\u68EE\u53CB": "Cozy Forest Critters",
+    "\u7CBE\u9009\u76AE\u80A4": "Featured Skins",
+    "\u7CBE\u9009\u5BA0\u7269": "Featured Pets",
+    "\u5176\u4ED6\u4E3B\u9898": "Other Themes"
+  },
+  ja: {
+    "\u5168\u90E8": "\u3059\u3079\u3066",
+    "\u672C\u5730\u5B9A\u5236": "\u30ED\u30FC\u30AB\u30EB\u30AB\u30B9\u30BF\u30E0",
+    "\u5185\u7F6E\u7CBE\u9009": "\u5185\u8535\u30B3\u30EC\u30AF\u30B7\u30E7\u30F3",
+    "Codex \u76AE\u80A4": "Codex \u30B9\u30AD\u30F3",
+    "Studio \u5BFC\u51FA": "Studio \u66F8\u304D\u51FA\u3057",
+    "\u4E09\u7EF4\u5B9E\u9A8C\u5DE5\u574A": "3D \u30E2\u30C7\u30EB\u30E9\u30DC",
+    "\u5143\u6C14\u98DF\u73A9\u751C\u54C1": "\u5143\u6C17\u30B9\u30A4\u30FC\u30C4\u30AD\u30E3\u30E9",
+    "\u6781\u5BA2\u684C\u9762\u642D\u5B50": "\u30B5\u30A4\u30D0\u30FC\u30AE\u30FC\u30AF\u76F8\u68D2",
+    "\u6CBB\u6108\u840C\u5BA0\u68EE\u53CB": "\u7652\u3084\u3057\u30A2\u30CB\u30DE\u30EB\u4EF2\u9593",
+    "\u7CBE\u9009\u76AE\u80A4": "\u6CE8\u76EE\u30B9\u30AD\u30F3",
+    "\u7CBE\u9009\u5BA0\u7269": "\u6CE8\u76EE\u30DA\u30C3\u30C8",
+    "\u5176\u4ED6\u4E3B\u9898": "\u305D\u306E\u4ED6\u306E\u30C6\u30FC\u30DE"
+  }
+};
+function translateSkinTheme(theme, locale) {
+  const canonical = SKIN_THEME_TRANSLATIONS[locale][theme];
+  if (canonical)
+    return canonical;
+  return EXTRA_THEME_ALIASES[locale][theme] ?? theme;
+}
+var BUILTIN_SKIN_NAMES = {
+  "zh-CN": {
+    // 6 Flagship True-3D Pets
+    "clay-slime-3d": "3D \u8F6F\u9676\u4E91\u6735\u53F2\u83B1\u59C6",
+    "voxel-shiba-3d": "3D \u4F53\u7D20\u6781\u5BA2\u67F4\u72AC",
+    "clay-capy-3d": "3D \u8F6F\u9676\u4F5B\u7CFB\u6C34\u8C5A",
+    "voxel-cat-3d": "3D \u4F53\u7D20\u7EC8\u7AEF\u9ED1\u732B",
+    "clay-bunny-3d": "3D \u8F6F\u9676\u7CEF\u7C73\u56E2\u5154",
+    "voxel-dragon-3d": "3D \u4F53\u7D20\u7FE1\u7FE0\u5E7C\u9F99",
+    // 54 Built-in 2.5D Registry Skins
+    "ember-sprite": "\u706B\u7130\u5C0F\u7CBE\u7075",
+    "volt-bun": "\u96F7\u7535\u50CF\u7D20\u5154",
+    "aqua-shell": "\u6CE1\u6CE1\u6C34\u7075\u9F9F",
+    "sprout-dino": "\u5AE9\u82BD\u5C0F\u6050\u9F99",
+    "star-drake": "\u661F\u4E91\u5C0F\u5E7C\u9F99",
+    "slime-king": "\u7687\u51A0\u53F2\u83B1\u59C6",
+    "capy-zen": "\u6E29\u6CC9\u5361\u76AE\u5DF4\u62C9",
+    "shiba-coder": "\u67F4\u72AC\u6253\u5DE5\u4EBA",
+    "red-panda": "\u62B1\u7AF9\u5C0F\u718A\u732B",
+    "calico-loaf": "\u63E3\u624B\u4E09\u82B1\u55B5",
+    "matcha-frog": "\u62B9\u8336\u96E8\u86D9",
+    "cream-hedgehog": "\u5976\u6CB9\u5C0F\u523A\u732C",
+    "astro-bear": "\u5B87\u822A\u76F2\u76D2\u718A",
+    "cloud-bunny": "\u4E91\u6735\u5154\u76F2\u76D2",
+    "mecha-duck": "\u673A\u7532\u76F2\u76D2\u9E2D",
+    "dream-whale": "\u661F\u6D77\u5C0F\u84DD\u9CB8",
+    "sakura-fox": "\u6A31\u82B1\u4E5D\u5C3E\u72D0",
+    "honey-bee-cub": "\u8702\u871C\u5C0F\u718A\u5D3D",
+    "cat-terminal": "\u7EC8\u7AEF\u9ED1\u5BA2\u732B",
+    "pixel-bot": "\u8D5B\u535A\u5C0F\u673A\u5B9D",
+    "keycap-mech": "\u673A\u68B0\u952E\u5E3D\u7075",
+    "cyber-octopus": "\u516B\u722A\u5E76\u53D1\u602A",
+    "gpu-furnace": "\u663E\u5361\u5C0F\u7089\u7075",
+    "glitch-fox": "\u9713\u8679\u6570\u636E\u72D0",
+    "boba-duck": "\u73CD\u73E0\u5976\u8336\u9E2D",
+    "onigiri-san": "\u6D77\u82D4\u996D\u56E2\u541B",
+    "taiyaki-fish": "\u7EA2\u8C46\u9CB7\u9C7C\u70E7",
+    "coffee-spirit": "\u7EED\u547D\u62FF\u94C1\u676F",
+    "pudding-pup": "\u7126\u7CD6\u5E03\u4E01\u72AC",
+    "dumpling-bun": "\u5C0F\u7B3C\u5305\u56E2\u5B50",
+    "axolotl-axl": "\u7C89\u7C89\u516D\u89D2\u9F99",
+    "moon-moth": "\u6708\u5149\u7ED2\u7ED2\u86FE",
+    "witch-cat": "\u9B54\u6CD5\u5C16\u5E3D\u55B5",
+    "crystal-deer": "\u7409\u7483\u5C0F\u7075\u9E7F",
+    "cloud-slime": "\u4E91\u6735\u7CBE\u7075\u6CE5",
+    "lantern-spirit": "\u706F\u7B3C\u706B\u72D0\u7075",
+    "jade-dragon": "\u7FE1\u7FE0\u5C0F\u745E\u9F99",
+    "lion-dance-cub": "\u9192\u72EE\u840C\u56E2\u5B50",
+    "bamboo-panda": "\u56FD\u6F6E\u7AF9\u97F5\u718A",
+    "lucky-koi": "\u9526\u9CA4\u597D\u8FD0\u9C7C",
+    "cloud-qilin": "\u7965\u4E91\u5C0F\u9E92\u9E9F",
+    "moon-rabbit": "\u7389\u5154\u6363\u836F\u56E2",
+    "tamago-chick": "\u62D3\u9EBB\u50CF\u7D20\u9E21",
+    "chest-mimic": "\u5B9D\u7BB1\u5C0F\u602A\u517D",
+    "mushroom-kin": "\u50CF\u7D20\u7EA2\u4F1E\u83C7",
+    "alien-invader": "\u592A\u7A7A\u50CF\u7D20\u87F9",
+    "ghost-shell": "\u5E7D\u7075\u7EC8\u7AEF\u541B",
+    "frost-pengu": "\u51B0\u6676\u5C0F\u4F01\u9E45",
+    "wool-lamb": "\u7F8A\u6BDB\u6BE1\u7EF5\u7F8A",
+    "crochet-bear": "\u94A9\u9488\u5C0F\u6CF0\u8FEA",
+    "plush-seal": "\u56E2\u5B50\u6D77\u8C79\u9171",
+    "felt-owl": "\u6BDB\u6BE1\u732B\u5934\u9E70",
+    "knit-corgi": "\u9488\u7EC7\u67EF\u57FA\u56E2",
+    "plush-frog-hat": "\u86D9\u5E3D\u7ED2\u7ED2\u9E2D",
+    // Extra Starter Vector Templates
+    "mecha-hamster": "\u8DD1\u8F6E\u4ED3\u9F20\u6838",
+    "rubber-ducky": "\u9EC4\u9E2D\u8C03\u8BD5\u5458",
+    "magma-golem": "\u7194\u5CA9\u5C0F\u77F3\u602A",
+    "shadow-imp": "\u6697\u5F71\u5C0F\u6076\u9B54"
+  },
+  en: {
+    "clay-slime-3d": "3D Clay Cloud Slime",
+    "voxel-shiba-3d": "3D Voxel Geek Shiba",
+    "clay-capy-3d": "3D Clay Zen Capybara",
+    "voxel-cat-3d": "3D Voxel Terminal Cat",
+    "clay-bunny-3d": "3D Clay Mochi Bunny",
+    "voxel-dragon-3d": "3D Voxel Jade Dragon",
+    "ember-sprite": "Ember Sprite",
+    "volt-bun": "Volt Bunny",
+    "aqua-shell": "Aqua Shell Turtle",
+    "sprout-dino": "Sprout Dino",
+    "star-drake": "Nebula Baby Drake",
+    "slime-king": "Crown Slime",
+    "capy-zen": "Onsen Capybara",
+    "shiba-coder": "Coder Shiba",
+    "red-panda": "Bamboo Red Panda",
+    "calico-loaf": "Calico Cat Loaf",
+    "matcha-frog": "Matcha Rain Frog",
+    "cream-hedgehog": "Cream Hedgehog",
+    "astro-bear": "Astro Vinyl Bear",
+    "cloud-bunny": "Cloud Vinyl Bunny",
+    "mecha-duck": "Mecha Vinyl Duck",
+    "dream-whale": "Starry Baby Whale",
+    "sakura-fox": "Sakura Kitsune",
+    "honey-bee-cub": "Honey Bee Cub",
+    "cat-terminal": "Terminal Hacker Cat",
+    "pixel-bot": "Cyber CRT Bot",
+    "keycap-mech": "Keycap Spirit",
+    "cyber-octopus": "Concurrency Octopus",
+    "gpu-furnace": "GPU Furnace Spirit",
+    "glitch-fox": "Neon Data Fox",
+    "boba-duck": "Boba Milk Tea Duck",
+    "onigiri-san": "Nori Onigiri Buddy",
+    "taiyaki-fish": "Red Bean Taiyaki",
+    "coffee-spirit": "Cat-Foam Latte Mug",
+    "pudding-pup": "Caramel Pudding Pup",
+    "dumpling-bun": "Steamed Dumpling Bun",
+    "axolotl-axl": "Pearl Pink Axolotl",
+    "moon-moth": "Moonlight Luna Moth",
+    "witch-cat": "Starry Witch Kitten",
+    "crystal-deer": "Crystal Antler Fawn",
+    "cloud-slime": "Angel Wing Slime",
+    "lantern-spirit": "Lantern Fox Spirit",
+    "jade-dragon": "Emerald Eastern Dragon",
+    "lion-dance-cub": "Lion Dance Cub",
+    "bamboo-panda": "Jade Scroll Panda",
+    "lucky-koi": "Golden Lucky Koi",
+    "cloud-qilin": "Auspicious Baby Qilin",
+    "moon-rabbit": "Mooncake Jade Rabbit",
+    "tamago-chick": "Handheld Pixel Chick",
+    "chest-mimic": "Treasure Chest Mimic",
+    "mushroom-kin": "Arcade Toadstool",
+    "alien-invader": "Space Pixel Crab",
+    "ghost-shell": "Shades Pixel Ghost",
+    "frost-pengu": "Frost Scarf Penguin",
+    "wool-lamb": "Needle-Felt Lamb",
+    "crochet-bear": "Crochet Teddy Bear",
+    "plush-seal": "Plush Harp Seal",
+    "felt-owl": "Felted Glasses Owl",
+    "knit-corgi": "Knitted Corgi Pup",
+    "plush-frog-hat": "Frog-Beanie Duckling",
+    "mecha-hamster": "Wheel Core Hamster",
+    "rubber-ducky": "Debug Rubber Duck",
+    "magma-golem": "Magma Pebble Golem",
+    "shadow-imp": "Shadow Pixel Imp"
+  },
+  ja: {
+    "clay-slime-3d": "3D \u30AF\u30EC\u30A4\u96F2\u30B9\u30E9\u30A4\u30E0",
+    "voxel-shiba-3d": "3D \u30DC\u30AF\u30BB\u30EB\u67F4\u72AC",
+    "clay-capy-3d": "3D \u30AF\u30EC\u30A4\u7652\u3084\u3057\u30AB\u30D4\u30D0\u30E9",
+    "voxel-cat-3d": "3D \u30DC\u30AF\u30BB\u30EB\u9ED2\u732B",
+    "clay-bunny-3d": "3D \u30AF\u30EC\u30A4\u3082\u3061\u3046\u3055\u304E",
+    "voxel-dragon-3d": "3D \u30DC\u30AF\u30BB\u30EB\u7FE1\u7FE0\u3061\u3073\u7ADC",
+    "ember-sprite": "\u30D5\u30EC\u30A4\u30E0\u30B9\u30D7\u30E9\u30A4\u30C8",
+    "volt-bun": "\u30A8\u30EC\u30AD\u30C9\u30C3\u30C8\u3046\u3055\u304E",
+    "aqua-shell": "\u30D0\u30D6\u30EB\u6C34\u970A\u30AC\u30E1",
+    "sprout-dino": "\u308F\u304B\u3070\u3061\u3073\u6050\u7ADC",
+    "star-drake": "\u661F\u96F2\u3061\u3073\u30C9\u30E9\u30B4\u30F3",
+    "slime-king": "\u30AF\u30E9\u30A6\u30F3\u30B9\u30E9\u30A4\u30E0",
+    "capy-zen": "\u6E29\u6CC9\u30AB\u30D4\u30D0\u30E9",
+    "shiba-coder": "\u30A8\u30F3\u30B8\u30CB\u30A2\u67F4\u72AC",
+    "red-panda": "\u7B39\u3060\u3063\u3053\u30EC\u30C3\u30B5\u30FC\u30D1\u30F3\u30C0",
+    "calico-loaf": "\u9999\u7BB1\u5EA7\u308A\u4E09\u6BDB\u732B",
+    "matcha-frog": "\u62B9\u8336\u30A2\u30DE\u30AC\u30A8\u30EB",
+    "cream-hedgehog": "\u30AF\u30EA\u30FC\u30E0\u30CF\u30EA\u30CD\u30BA\u30DF",
+    "astro-bear": "\u5B87\u5B99\u98DB\u884C\u58EB\u30C8\u30A4\u30D9\u30A2",
+    "cloud-bunny": "\u304F\u3082\u8033\u30C8\u30A4\u30D0\u30CB\u30FC",
+    "mecha-duck": "\u30E1\u30AB\u30A2\u30FC\u30DE\u30FC\u30C0\u30C3\u30AF",
+    "dream-whale": "\u661F\u6D77\u3061\u3073\u30AF\u30B8\u30E9",
+    "sakura-fox": "\u685C\u4E5D\u5C3E\u30AD\u30C4\u30CD",
+    "honey-bee-cub": "\u30DF\u30C4\u30D0\u30C1\u3053\u3050\u307E",
+    "cat-terminal": "\u30BF\u30FC\u30DF\u30CA\u30EB\u30CF\u30C3\u30AB\u30FC\u732B",
+    "pixel-bot": "\u30B5\u30A4\u30D0\u30FCCRT\u30ED\u30DC",
+    "keycap-mech": "\u30E1\u30AB\u30CB\u30AB\u30EB\u30AD\u30FC\u30AD\u30E3\u30C3\u30D7\u970A",
+    "cyber-octopus": "\u4E26\u5217\u30B5\u30A4\u30D0\u30FC\u30BF\u30B3",
+    "gpu-furnace": "GPU\u30AF\u30FC\u30E9\u30FC\u7CBE\u970A",
+    "glitch-fox": "\u30CD\u30AA\u30F3\u30C7\u30FC\u30BF\u30AD\u30C4\u30CD",
+    "boba-duck": "\u30BF\u30D4\u30AA\u30AB\u30DF\u30EB\u30AF\u30C6\u30A3\u30FC\u9D28",
+    "onigiri-san": "\u6D77\u82D4\u304A\u306B\u304E\u308A\u541B",
+    "taiyaki-fish": "\u5C0F\u5009\u305F\u3044\u713C\u304D\u541B",
+    "coffee-spirit": "\u732B\u8033\u30E9\u30C6\u30DE\u30B0",
+    "pudding-pup": "\u30AB\u30E9\u30E1\u30EB\u30D7\u30EA\u30F3\u72AC",
+    "dumpling-bun": "\u5C0F\u7C60\u5305\u3060\u3093\u3054",
+    "axolotl-axl": "\u30D4\u30F3\u30AF\u30A6\u30FC\u30D1\u30FC\u30EB\u30FC\u30D1\u30FC",
+    "moon-moth": "\u6708\u5149\u3082\u3075\u3082\u3075\u30E2\u30B9",
+    "witch-cat": "\u661F\u7A7A\u9B54\u5973\u5E3D\u3053\u306D\u3053",
+    "crystal-deer": "\u7460\u7483\u30C4\u30CE\u5C0F\u9E7F",
+    "cloud-slime": "\u5929\u4F7F\u7FBD\u30DF\u30F3\u30C8\u30B9\u30E9\u30A4\u30E0",
+    "lantern-spirit": "\u63D0\u706F\u706B\u72D0\u30B9\u30D4\u30EA\u30C3\u30C8",
+    "jade-dragon": "\u7FE1\u7FE0\u3061\u3073\u745E\u9F8D",
+    "lion-dance-cub": "\u7345\u5B50\u821E\u3061\u3073\u3060\u3093\u3054",
+    "bamboo-panda": "\u7AF9\u97FB\u30B8\u30E3\u30A4\u30A2\u30F3\u30C8\u30D1\u30F3\u30C0",
+    "lucky-koi": "\u958B\u904B\u9326\u9BC9",
+    "cloud-qilin": "\u7965\u96F2\u3061\u3073\u9E92\u9E9F",
+    "moon-rabbit": "\u6708\u9905\u7389\u3046\u3055\u304E",
+    "tamago-chick": "\u643A\u5E2F\u6A5F\u30C9\u30C3\u30C8\u3072\u3088\u3053",
+    "chest-mimic": "\u5B9D\u7BB1\u3061\u3073\u30DF\u30DF\u30C3\u30AF",
+    "mushroom-kin": "\u30C9\u30C3\u30C8\u8D64\u5098\u30AD\u30CE\u30B3",
+    "alien-invader": "\u30B9\u30DA\u30FC\u30B9\u30C9\u30C3\u30C8\u30AF\u30E9\u30D6",
+    "ghost-shell": "\u30B5\u30F3\u30B0\u30E9\u30B9\u5E7D\u970A\u304F\u3093",
+    "frost-pengu": "\u6C37\u6676\u3061\u3073\u30DA\u30F3\u30AE\u30F3",
+    "wool-lamb": "\u7F8A\u6BDB\u30D5\u30A7\u30EB\u30C8\u5B50\u7F8A",
+    "crochet-bear": "\u304B\u304E\u91DD\u7DE8\u307F\u30C6\u30C7\u30A3\u30D9\u30A2",
+    "plush-seal": "\u307E\u3093\u307E\u308B\u30A2\u30B6\u30E9\u30B7",
+    "felt-owl": "\u30D5\u30A7\u30EB\u30C8\u773C\u93E1\u30D5\u30AF\u30ED\u30A6",
+    "knit-corgi": "\u7DE8\u307F\u3050\u308B\u307F\u30B3\u30FC\u30AE\u30FC",
+    "plush-frog-hat": "\u30AB\u30A8\u30EB\u5E3D\u3082\u3075\u3082\u3075\u30A2\u30D2\u30EB",
+    "mecha-hamster": "\u56DE\u3057\u8ECA\u30B3\u30A2\u30CF\u30E0\u30B9\u30BF\u30FC",
+    "rubber-ducky": "\u30C7\u30D0\u30C3\u30B0\u30E9\u30D0\u30FC\u30C0\u30C3\u30AF",
+    "magma-golem": "\u30DE\u30B0\u30DE\u3061\u3073\u30B4\u30FC\u30EC\u30E0",
+    "shadow-imp": "\u30B7\u30E3\u30C9\u30A6\u30C9\u30C3\u30C8\u30A4\u30F3\u30D7"
+  }
+};
+function translateSkinName(id, locale, fallback) {
+  const cleanId = id.startsWith("hd-") ? id.slice(3) : id;
+  const translated = BUILTIN_SKIN_NAMES[locale][cleanId];
+  if (translated) {
+    return id.startsWith("hd-") ? `${translated} HD` : translated;
+  }
+  return fallback ?? id;
+}
+
 // ../../packages/engine/dist/validator.js
 var PET_ID_REGEX = /^[a-z0-9][a-z0-9-]{1,47}$/;
 function validateOpenPetsManifest(manifest, actualDimensions) {
@@ -25495,7 +25815,8 @@ server.registerTool(
       templateId: external_exports.string().optional().describe("Optional built-in skin ID (54 multi-style skins available)"),
       imagePath: external_exports.string().optional().describe("Optional local image path to preload into slot 1"),
       id: external_exports.string().optional().describe("Optional lowercase kebab-case pet ID"),
-      displayName: external_exports.string().optional().describe("Optional display name")
+      displayName: external_exports.string().optional().describe("Optional display name"),
+      lang: external_exports.string().optional().describe("Optional UI locale (zh-CN, en, ja)")
     },
     _meta: {
       ui: {
@@ -25519,9 +25840,10 @@ server.registerTool(
       preloadedImage = loaded.dataUrl;
       warning = loaded.warning;
     }
+    const resolvedLang = args?.lang ? resolvePetLocale(args.lang) : void 0;
     const starterIds = loadBuiltInRegistryEntries().map((t) => ({
       id: t.id,
-      displayName: t.displayName,
+      displayName: resolvedLang ? translateSkinName(t.id, resolvedLang, t.displayName) : t.displayName,
       description: t.description
     }));
     return {
@@ -25535,6 +25857,7 @@ server.registerTool(
         templateId,
         id: args?.id,
         displayName: args?.displayName,
+        lang: resolvedLang,
         preloadedImage,
         dataDir: DATA_DIR,
         starterTemplates: starterIds
@@ -25547,11 +25870,18 @@ server.registerTool(
   {
     title: "List PetPet Skins",
     description: "List built-in starter templates and locally exported pet skin packs.",
-    inputSchema: {}
+    inputSchema: {
+      lang: external_exports.string().optional().describe("Optional locale for skin names and themes (zh-CN, en, ja)")
+    }
   },
-  async () => {
+  async (args) => {
     notifyOverlayEndpoint();
-    const starters = loadBuiltInRegistryEntries();
+    const resolvedLang = args?.lang ? resolvePetLocale(args.lang) : void 0;
+    const starters = loadBuiltInRegistryEntries().map((s) => ({
+      ...s,
+      displayName: resolvedLang ? translateSkinName(s.id, resolvedLang, s.displayName) : s.displayName,
+      theme: resolvedLang && s.theme ? translateSkinTheme(s.theme, resolvedLang) : s.theme
+    }));
     const exports = listExportedPacks();
     return {
       content: [

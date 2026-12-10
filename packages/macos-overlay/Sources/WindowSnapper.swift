@@ -10,10 +10,10 @@ enum SnapCorner: String, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .bottomRight: return "右下角"
-        case .bottomLeft: return "左下角"
-        case .topRight: return "右上角"
-        case .topLeft: return "左上角"
+        case .bottomRight: return L10n.tr("corner.bottomRight")
+        case .bottomLeft: return L10n.tr("corner.bottomLeft")
+        case .topRight: return L10n.tr("corner.topRight")
+        case .topLeft: return L10n.tr("corner.topLeft")
         }
     }
 }
@@ -238,7 +238,10 @@ final class WindowSnapper {
                 let changed = (corner != nearestCorner || customOffset != nil)
                 corner = nearestCorner
                 customOffset = nil
-                return (nearestPreset, changed ? "已吸附 AGY 窗口 · \(nearestCorner.displayName)" : nil)
+                return (
+                    nearestPreset,
+                    changed ? L10n.fmt("toast.snappedToAgy", ["corner": nearestCorner.displayName]) : nil
+                )
             }
 
             let petCenter = NSPoint(x: droppedOrigin.x + panelSize.width / 2, y: droppedOrigin.y + panelSize.height / 2)
@@ -249,14 +252,14 @@ final class WindowSnapper {
             } else {
                 isSnapEnabled = false
                 customOffset = nil
-                return (nil, "已脱离 AGY 窗口吸附")
+                return (nil, L10n.tr("toast.detachedFromAgy"))
             }
         } else if magneticSnapEnabled {
             if minDist <= 44 {
                 isSnapEnabled = true
                 corner = nearestCorner
                 customOffset = nil
-                return (nearestPreset, "已吸附 AGY 窗口 · \(nearestCorner.displayName)")
+                return (nearestPreset, L10n.fmt("toast.snappedToAgy", ["corner": nearestCorner.displayName]))
             }
         }
 

@@ -53,14 +53,14 @@ enum PetVisualState: String {
 
     var displayLabel: String {
         switch self {
-        case .idle: return "待机"
-        case .runningRight, .runningLeft: return "散步中"
-        case .waving: return "打招呼"
-        case .review: return "正在思考"
-        case .running: return "正在执行"
-        case .waiting: return "等待确认"
-        case .jumping: return "已完成"
-        case .failed: return "报错"
+        case .idle: return L10n.tr("state.idle")
+        case .runningRight, .runningLeft: return L10n.tr("state.walking")
+        case .waving: return L10n.tr("state.waving")
+        case .review: return L10n.tr("state.thinking")
+        case .running: return L10n.tr("state.working")
+        case .waiting: return L10n.tr("state.waiting")
+        case .jumping: return L10n.tr("state.completed")
+        case .failed: return L10n.tr("state.failed")
         }
     }
 }
@@ -95,12 +95,12 @@ struct SessionEntry {
             return base
         case .jumping:
             if let dur = completedDurationSec, dur >= 2 {
-                return "完成 · \(dur)s"
+                return L10n.fmt("state.doneWithDuration", ["dur": "\(dur)"])
             }
             return base
         case .failed:
             if let dur = completedDurationSec, dur >= 2 {
-                return "报错 · \(dur)s"
+                return L10n.fmt("state.failedWithDuration", ["dur": "\(dur)"])
             }
             return base
         default:
@@ -138,7 +138,7 @@ struct ActiveOverlaySnapshot {
     }
 
     var statusDisplayLabel: String {
-        return isSleeping ? "休眠中" : state.displayLabel
+        return isSleeping ? L10n.tr("state.sleeping") : state.displayLabel
     }
 }
 
@@ -171,11 +171,74 @@ final class StateStore {
     private static let completedCountKey = "todayCompletedCount"
     private static let completedDateKey = "todayCompletedDate"
 
+    static var stateFileURL: URL {
+        FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".petpet/state.json")
+    }
+
+    private(set) var language: String = PetLanguageSetting.system.rawValue
     var ambientEnabled: Bool = true
     var onChange: ((ActiveOverlaySnapshot) -> Void)?
 
     init() {
+        loadPersistedState()
         completedResults = TranscriptReader.loadRecentBrainResults(limit: 10)
+    }
+
+    func setLanguage(_ rawLanguage: String) {
+        let normalized = PetLanguageSetting.normalize(rawLanguage)
+        language = normalized.rawValue
+        L10n.shared.languageSetting = normalized
+        savePersistedState()
+        onChange?(snapshot())
+    }
+
+    private func loadPersistedState() {
+        let url = Self.stateFileURL
+        if let data = try? Data(contentsOf: url),
+           let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let rawLang = obj["language"] as? String {
+            let normalized = PetLanguageSetting.normalize(rawLang)
+            language = normalized.rawValue
+            L10n.shared.languageSetting = normalized
+        } else {
+            language = PetLanguageSetting.system.rawValue
+            L10n.shared.languageSetting = .system
+            savePersistedState()
+        }
+    }
+
+    private func savePersistedState() {
+        let fm = FileManager.default
+        let url = Self.stateFileURL
+        let dir = url.deletingLastPathComponent()
+        try? fm.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+
+        var payload: [String: Any] = [:]
+        if let existingData = try? Data(contentsOf: url),
+           let existingObj = try? JSONSerialization.jsonObject(with: existingData) as? [String: Any] {
+            payload = existingObj
+        }
+        payload["language"] = language
+        payload["updatedAtMs"] = Int64(Date().timeIntervalSince1970 * 1000)
+
+        guard let jsonData = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys]) else {
+            return
+        }
+        var lineData = jsonData
+        lineData.append(0x0A)
+        let tmpURL = dir.appendingPathComponent("state.json.tmp.\(ProcessInfo.processInfo.processIdentifier)")
+        do {
+            try lineData.write(to: tmpURL, options: .atomic)
+            try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: tmpURL.path)
+            if fm.fileExists(atPath: url.path) {
+                _ = try fm.replaceItemAt(url, withItemAt: tmpURL)
+            } else {
+                try fm.moveItem(at: tmpURL, to: url)
+            }
+        } catch {
+            try? fm.removeItem(at: tmpURL)
+        }
     }
 
     private static func todayKeyString() -> String {
@@ -270,7 +333,7 @@ final class StateStore {
                 let resp: [String: Any] = [
                     "terminationBehavior": "terminate",
                     "injectSteps": [
-                        ["errorMessage": ["userMessage": "已通过 PetPet 暂停当前对话。"]],
+                        ["errorMessage": ["userMessage": L10n.tr("state.pausedViaPetPet")]],
                     ],
                 ]
                 return encodeJSON(resp)
@@ -306,7 +369,7 @@ final class StateStore {
                 if !contActive {
                     let resp: [String: Any] = [
                         "decision": "continue",
-                        "reason": "用户通过桌面宠物补充跟进：\n\(joined)",
+                        "reason": L10n.fmt("state.followUpViaPetPet", ["text": joined]),
                     ]
                     return encodeJSON(resp)
                 }
@@ -516,7 +579,7 @@ final class StateStore {
         for i in completedResults.indices {
             let item = completedResults[i]
             guard let remote = byId[item.conversationId] else { continue }
-            let betterTitle = (item.promptText == "当前对话" && !remote.title.isEmpty) ? remote.title : item.promptText
+            let betterTitle = (L10n.isDefaultConversationTitle(item.promptText) && !remote.title.isEmpty) ? remote.title : item.promptText
             let betterProject = (item.project == "AGY" && !remote.projectId.isEmpty && remote.projectId != "outside-of-project")
                 ? remote.projectId
                 : item.project
@@ -562,7 +625,7 @@ final class StateStore {
             id: conversationId,
             project: "AGY",
             state: .review,
-            baseSummary: "正在思考",
+            baseSummary: L10n.tr("state.thinking"),
             updatedAt: now,
             turnStartedAt: now
         )
@@ -644,17 +707,17 @@ final class StateStore {
         switch event {
         case "SessionStart":
             entry.state = .waving
-            entry.baseSummary = "新会话已连接"
+            entry.baseSummary = L10n.tr("state.sessionConnected")
             entry.turnStartedAt = nil
             entry.expiresAt = now.addingTimeInterval(2.5)
-            recordActivity(project: entry.project, summary: "新会话连接", isError: false)
+            recordActivity(project: entry.project, summary: L10n.tr("state.sessionConnectedShort"), isError: false)
 
         case "PreInvocation":
             if entry.turnStartedAt == nil {
                 entry.turnStartedAt = now
             }
             entry.state = .review
-            entry.baseSummary = "正在思考"
+            entry.baseSummary = L10n.tr("state.thinking")
             entry.expiresAt = nil
 
         case "PostToolUse":
@@ -666,10 +729,10 @@ final class StateStore {
             let detail = extractToolDetail(toolCall: toolCall)
             if !errText.isEmpty {
                 entry.state = .failed
-                entry.baseSummary = "\(detail) 报错"
+                entry.baseSummary = L10n.fmt("state.toolFailed", ["detail": detail])
                 entry.expiresAt = now.addingTimeInterval(4.5)
                 unreadErrorCount += 1
-                recordActivity(project: entry.project, summary: "\(detail) 失败", isError: true)
+                recordActivity(project: entry.project, summary: L10n.fmt("state.toolFailedShort", ["detail": detail]), isError: true)
             } else {
                 entry.state = .running
                 entry.baseSummary = detail
@@ -683,7 +746,7 @@ final class StateStore {
                     entry.turnStartedAt = now
                 }
                 entry.state = .running
-                entry.baseSummary = "正在整理结果"
+                entry.baseSummary = L10n.tr("state.organizingResult")
                 entry.expiresAt = nil
             }
 
@@ -709,22 +772,26 @@ final class StateStore {
                 entry.turnStartedAt = nil
                 entry.completedDurationSec = dur
                 entry.state = .failed
-                entry.baseSummary = "任务出错"
+                entry.baseSummary = L10n.tr("state.taskError")
                 entry.expiresAt = now.addingTimeInterval(6.0)
                 unreadErrorCount += 1
-                recordActivity(project: entry.project, summary: dur.map { "任务出错 (\($0)s)" } ?? "任务出错", isError: true)
+                recordActivity(
+                    project: entry.project,
+                    summary: dur.map { L10n.fmt("state.taskErrorWithDur", ["dur": "\($0)"]) } ?? L10n.tr("state.taskError"),
+                    isError: true
+                )
             } else if reason == "USER_CANCELED" || reason == "TERMINAL_CUSTOM_HOOK" {
                 entry.turnStartedAt = nil
                 entry.completedDurationSec = nil
                 entry.state = .idle
                 entry.baseSummary = nil
                 entry.expiresAt = nil
-                recordActivity(project: entry.project, summary: "已暂停", isError: false)
+                recordActivity(project: entry.project, summary: L10n.tr("state.paused"), isError: false)
             } else if !fullyIdle {
                 entry.turnStartedAt = entry.turnStartedAt ?? now
                 entry.completedDurationSec = nil
                 entry.state = .running
-                entry.baseSummary = "后台任务运行中"
+                entry.baseSummary = L10n.tr("state.bgRunning")
                 entry.expiresAt = nil
             } else if reason == "TERMINAL_STEP_TYPE" || reason == "INJECTED_RESPONSE" {
                 entry.turnStartedAt = nil
@@ -736,18 +803,22 @@ final class StateStore {
                 entry.turnStartedAt = nil
                 entry.completedDurationSec = nil
                 entry.state = .waiting
-                entry.baseSummary = "等待继续"
+                entry.baseSummary = L10n.tr("state.waitingContinue")
                 entry.expiresAt = now.addingTimeInterval(6.0)
-                recordActivity(project: entry.project, summary: "等待继续", isError: false)
+                recordActivity(project: entry.project, summary: L10n.tr("state.waitingContinue"), isError: false)
             } else {
                 entry.turnStartedAt = nil
                 entry.completedDurationSec = dur
                 entry.state = .jumping
-                entry.baseSummary = "任务完成"
+                entry.baseSummary = L10n.tr("state.taskCompleted")
                 entry.expiresAt = now.addingTimeInterval(3.8)
                 unreadCompletedCount += 1
                 incrementCompletedCount()
-                recordActivity(project: entry.project, summary: dur.map { "完成 (\($0)s)" } ?? "完成", isError: false)
+                recordActivity(
+                    project: entry.project,
+                    summary: dur.map { L10n.fmt("state.completedShortWithDur", ["dur": "\($0)"]) } ?? L10n.tr("state.completedShort"),
+                    isError: false
+                )
             }
 
             if isErr || isGenuineCompletion {
@@ -764,9 +835,11 @@ final class StateStore {
                 }
                 if parsedResult == nil {
                     let fallbackReply = isErr
-                        ? (errText.isEmpty ? "任务执行出错，点击回到 Antigravity 查看。" : errText)
-                        : (dur.map { "已完成（耗时 \($0) 秒），点击回到 Antigravity 查看。" } ?? "已完成，点击回到 Antigravity 查看。")
-                    let cleanFallbackPrompt = TranscriptReader.stripMarkdownForPreview((lastInput?.isEmpty == false) ? lastInput! : "当前对话")
+                        ? (errText.isEmpty ? L10n.tr("state.fallbackErrorReply") : errText)
+                        : (dur.map { L10n.fmt("state.fallbackDoneReplyWithDur", ["dur": "\($0)"]) } ?? L10n.tr("state.fallbackDoneReply"))
+                    let cleanFallbackPrompt = TranscriptReader.stripMarkdownForPreview(
+                        (lastInput?.isEmpty == false) ? lastInput! : L10n.tr("state.currentConversation")
+                    )
                     parsedResult = CompletedResultItem(
                         id: "\(convId)-\(Int(now.timeIntervalSince1970))",
                         conversationId: convId,
@@ -913,46 +986,46 @@ final class StateStore {
 
     private func extractToolDetail(toolCall: [String: Any]?) -> String {
         guard let toolCall = toolCall, let name = toolCall["name"] as? String else {
-            return "正在处理"
+            return L10n.tr("tool.processing")
         }
         let args = toolCall["args"] as? [String: Any]
 
         switch name {
         case "read_file":
             if let p = args?["Path"] as? String, !p.isEmpty {
-                return "读 \(URL(fileURLWithPath: p).lastPathComponent)"
+                return L10n.fmt("tool.readFile", ["file": URL(fileURLWithPath: p).lastPathComponent])
             }
-            return "正在读文件"
+            return L10n.tr("tool.readingFiles")
         case "edit_file", "write_file":
             if let p = args?["Path"] as? String, !p.isEmpty {
-                return "改 \(URL(fileURLWithPath: p).lastPathComponent)"
+                return L10n.fmt("tool.editFile", ["file": URL(fileURLWithPath: p).lastPathComponent])
             }
-            return "正在改代码"
+            return L10n.tr("tool.editingCode")
         case "run_command":
             if let cmd = args?["CommandLine"] as? String, !cmd.isEmpty {
                 let firstLine = cmd.split(separator: "\n").first.map(String.init) ?? cmd
-                return "跑 \(truncate(firstLine, limit: 14))"
+                return L10n.fmt("tool.runCmd", ["cmd": truncate(firstLine, limit: 14)])
             }
-            return "正在跑命令"
+            return L10n.tr("tool.runningCmd")
         case "search_web":
             if let q = args?["query"] as? String, !q.isEmpty {
-                return "搜 \(truncate(q, limit: 12))"
+                return L10n.fmt("tool.searchWeb", ["query": truncate(q, limit: 12)])
             }
-            return "正在查资料"
+            return L10n.tr("tool.searchingWeb")
         case "invoke_subagent":
             if let role = args?["Role"] as? String, !role.isEmpty {
-                return "子代理: \(truncate(role, limit: 10))"
+                return L10n.fmt("tool.subagentRole", ["role": truncate(role, limit: 10)])
             }
-            return "子代理处理中"
+            return L10n.tr("tool.subagentWorking")
         default:
             if name.hasPrefix("mcp_agy-fast_") {
                 if let summary = args?["toolSummary"] as? String, !summary.isEmpty {
                     return truncate(summary, limit: 14)
                 }
-                return "正在执行工具"
+                return L10n.tr("tool.runningTool")
             }
             if name.hasPrefix("mcp_") {
-                return "正在调用扩展"
+                return L10n.tr("tool.callingMcp")
             }
             return truncate(name, limit: 14)
         }

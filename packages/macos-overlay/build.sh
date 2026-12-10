@@ -39,6 +39,7 @@ compile_target() {
 }
 
 APP_SOURCES=(
+  "${SCRIPT_DIR}/Sources/Localization.swift"
   "${SCRIPT_DIR}/Sources/SkinLoader.swift"
   "${SCRIPT_DIR}/Sources/TranscriptReader.swift"
   "${SCRIPT_DIR}/Sources/AgyClient.swift"

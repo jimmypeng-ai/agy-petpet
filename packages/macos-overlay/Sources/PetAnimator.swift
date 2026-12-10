@@ -18,16 +18,16 @@ enum PetInteractionArchetype: String, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .takeoffFlight: return "🚀 冲天起飞翱翔"
-        case .zoomiesRun: return "🐾 撒欢疾风奔跑"
-        case .bashfulShy: return "😳 害羞捂脸躲闪"
-        case .cozyPurrLoaf: return "🐱 呼噜蹭手翻肚皮"
-        case .electricZap: return "⚡ 十万伏特放电"
-        case .bubbleSplash: return "🫧 噗噜吐彩虹泡泡"
-        case .ghostPhase: return "👻 幽灵隐身瞬移"
-        case .zenLevitate: return "🪷 佛系光环升天"
-        case .jellySlimeBounce: return "🍮 史莱姆果冻弹跳"
-        case .arcadeClickClack: return "🕹️ 街机爆金币跳"
+        case .takeoffFlight: return L10n.tr("arch.takeoffFlight")
+        case .zoomiesRun: return L10n.tr("arch.zoomiesRun")
+        case .bashfulShy: return L10n.tr("arch.bashfulShy")
+        case .cozyPurrLoaf: return L10n.tr("arch.cozyPurrLoaf")
+        case .electricZap: return L10n.tr("arch.electricZap")
+        case .bubbleSplash: return L10n.tr("arch.bubbleSplash")
+        case .ghostPhase: return L10n.tr("arch.ghostPhase")
+        case .zenLevitate: return L10n.tr("arch.zenLevitate")
+        case .jellySlimeBounce: return L10n.tr("arch.jellySlimeBounce")
+        case .arcadeClickClack: return L10n.tr("arch.arcadeClickClack")
         }
     }
 
@@ -164,10 +164,10 @@ enum PetSpecialTrick: Int, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .happyFlip: return "元气 360° 空翻 (Happy Flip)"
-        case .shyWiggle: return "害羞红脸扭扭 (Shy Wiggle)"
-        case .idolCheer: return "元气应援欢呼 (Idol Cheer)"
-        case .curiousTilt: return "好奇歪头杀 (Curious Tilt)"
+        case .happyFlip: return L10n.tr("trick.happyFlip")
+        case .shyWiggle: return L10n.tr("trick.shyWiggle")
+        case .idolCheer: return L10n.tr("trick.idolCheer")
+        case .curiousTilt: return L10n.tr("trick.curiousTilt")
         }
     }
 }
@@ -180,10 +180,10 @@ enum PetIdleVignette: Int, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .lookAround: return "左右好奇张望"
-        case .stretchYawn: return "伸个大懒腰"
-        case .humMelody: return "开心哼歌晃脑"
-        case .drowsyNod: return "打盹钓鱼惊醒"
+        case .lookAround: return L10n.tr("vignette.lookAround")
+        case .stretchYawn: return L10n.tr("vignette.stretchYawn")
+        case .humMelody: return L10n.tr("vignette.humMelody")
+        case .drowsyNod: return L10n.tr("vignette.drowsyNod")
         }
     }
 }

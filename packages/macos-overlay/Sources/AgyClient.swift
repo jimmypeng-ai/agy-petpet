@@ -23,13 +23,13 @@ enum AgyClientError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notConnected:
-            return "尚未获取 AGY 连接信息，请先在 Antigravity 中发送一次消息"
+            return L10n.tr("err.agyNotConnected")
         case .invalidEndpoint:
-            return "AGY 本地服务地址无效"
+            return L10n.tr("err.agyInvalidEndpoint")
         case let .httpError(code, body):
-            return "AGY 返回错误 (\(code)): \(body)"
+            return L10n.fmt("err.agyHttpError", ["code": "\(code)", "body": body])
         case .emptyResponse:
-            return "AGY 返回空响应"
+            return L10n.tr("err.agyEmptyResponse")
         }
     }
 }
@@ -285,7 +285,8 @@ final class AgyClient {
             let state = item["state"] as? [String: Any]
             let metadata = item["metadata"] as? [String: Any]
 
-            let rawTitle = (annotations?["title"] as? String) ?? (state?["summary"] as? String) ?? "对话"
+            let fallbackTitle = L10n.tr("hover.defaultTitle")
+            let rawTitle = (annotations?["title"] as? String) ?? (state?["summary"] as? String) ?? fallbackTitle
             let cleanTitle = TranscriptReader.stripMarkdownForPreview(rawTitle)
             let projId = (metadata?["projectId"] as? String) ?? ""
             let runState = (state?["runState"] as? String) ?? "RUN_STATE_IDLE"
@@ -293,7 +294,7 @@ final class AgyClient {
 
             results.append(RemoteConversationSummary(
                 id: cid,
-                title: cleanTitle.isEmpty ? "对话" : cleanTitle,
+                title: cleanTitle.isEmpty ? fallbackTitle : cleanTitle,
                 projectId: projId,
                 runState: runState,
                 updatedAt: updatedAt

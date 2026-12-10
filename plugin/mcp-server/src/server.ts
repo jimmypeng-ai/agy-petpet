@@ -10,6 +10,9 @@ import { z } from 'zod';
 import {
   PET_ID_REGEX,
   STARTER_TEMPLATES,
+  resolvePetLocale,
+  translateSkinName,
+  translateSkinTheme,
   unzipPackEntries,
   validateFlatZipEntries,
   validateOpenPetsManifest,
@@ -232,6 +235,7 @@ server.registerTool(
       imagePath: z.string().optional().describe('Optional local image path to preload into slot 1'),
       id: z.string().optional().describe('Optional lowercase kebab-case pet ID'),
       displayName: z.string().optional().describe('Optional display name'),
+      lang: z.string().optional().describe('Optional UI locale (zh-CN, en, ja)'),
     },
     _meta: {
       ui: {
@@ -257,9 +261,10 @@ server.registerTool(
       warning = loaded.warning;
     }
 
+    const resolvedLang = args?.lang ? resolvePetLocale(args.lang) : undefined;
     const starterIds = loadBuiltInRegistryEntries().map((t) => ({
       id: t.id,
-      displayName: t.displayName,
+      displayName: resolvedLang ? translateSkinName(t.id, resolvedLang, t.displayName) : t.displayName,
       description: t.description,
     }));
 
@@ -276,6 +281,7 @@ server.registerTool(
         templateId,
         id: args?.id,
         displayName: args?.displayName,
+        lang: resolvedLang,
         preloadedImage,
         dataDir: DATA_DIR,
         starterTemplates: starterIds,
@@ -289,11 +295,18 @@ server.registerTool(
   {
     title: 'List PetPet Skins',
     description: 'List built-in starter templates and locally exported pet skin packs.',
-    inputSchema: {},
+    inputSchema: {
+      lang: z.string().optional().describe('Optional locale for skin names and themes (zh-CN, en, ja)'),
+    },
   },
-  async () => {
+  async (args) => {
     notifyOverlayEndpoint();
-    const starters = loadBuiltInRegistryEntries();
+    const resolvedLang = args?.lang ? resolvePetLocale(args.lang) : undefined;
+    const starters = loadBuiltInRegistryEntries().map((s) => ({
+      ...s,
+      displayName: resolvedLang ? translateSkinName(s.id, resolvedLang, s.displayName) : s.displayName,
+      theme: resolvedLang && s.theme ? translateSkinTheme(s.theme, resolvedLang) : s.theme,
+    }));
     const exports = listExportedPacks();
     return {
       content: [

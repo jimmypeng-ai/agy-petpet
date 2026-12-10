@@ -1,3 +1,5 @@
+import { formatPhotoQualityReason, type PetLocale, type PhotoQualityReasonCode } from './i18n.js';
+
 export interface ChromaKeyOptions {
   enabled: boolean;
   /** Euclidean RGB distance threshold (0..200). Default 34. */
@@ -148,6 +150,9 @@ export interface StyleEffectOptions {
 export interface PhotoQualityReport {
   isLowResOrDimPhoto: boolean;
   reason?: string;
+  reasonCode?: PhotoQualityReasonCode;
+  width?: number;
+  height?: number;
 }
 
 /**
@@ -158,6 +163,7 @@ export function analyzePhotoQuality(
   data: Uint8ClampedArray,
   width: number,
   height: number,
+  locale: PetLocale = 'zh-CN',
 ): PhotoQualityReport {
   if (width <= 0 || height <= 0) {
     return { isLowResOrDimPhoto: false };
@@ -201,13 +207,31 @@ export function analyzePhotoQuality(
   const avgSat = satSum / opaqueCount;
 
   if (maxDim < 280 && opaqueCorners) {
-    return { isLowResOrDimPhoto: true, reason: `原图分辨率偏低 (${width}×${height})` };
+    return {
+      isLowResOrDimPhoto: true,
+      reasonCode: 'low-res',
+      width,
+      height,
+      reason: formatPhotoQualityReason('low-res', width, height, locale),
+    };
   }
   if ((p95Lum < 175 || avgSat < 0.20) && opaqueCorners) {
-    return { isLowResOrDimPhoto: true, reason: '实拍照偏暗/低饱和，直接像素化易糊成灰块' };
+    return {
+      isLowResOrDimPhoto: true,
+      reasonCode: 'dim-low-sat',
+      width,
+      height,
+      reason: formatPhotoQualityReason('dim-low-sat', width, height, locale),
+    };
   }
   if (maxDim < 180) {
-    return { isLowResOrDimPhoto: true, reason: `素材尺寸较小 (${width}×${height})` };
+    return {
+      isLowResOrDimPhoto: true,
+      reasonCode: 'small-size',
+      width,
+      height,
+      reason: formatPhotoQualityReason('small-size', width, height, locale),
+    };
   }
   return { isLowResOrDimPhoto: false };
 }

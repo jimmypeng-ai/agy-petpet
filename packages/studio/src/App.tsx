@@ -6,11 +6,19 @@ import {
   analyzePhotoQuality,
   bakeOpenPetsPackage,
   bakeSimpleSourcePackage,
+  formatPhotoQualityReason,
   getRowSpecs,
+  getSharedUiLabels,
   getSheetDimensions,
   getTemplateDataUrls,
   loadImageElement,
   processSourceBitmap,
+  resolvePetLocale,
+  translateActionRow,
+  translateMotionIntensity,
+  translateReactionBubble,
+  translateSkinName,
+  translateSkinTheme,
   unzipPackEntries,
   validateOpenPetsManifest,
   type BakeConfig,
@@ -18,6 +26,8 @@ import {
   type ExpressionSlotId,
   type MotionIntensity,
   type PetActionRowId,
+  type PetLocale,
+  type PhotoQualityReasonCode,
   type ProcessedSlotBitmap,
   type SkinStyleEffect,
   type SpriteVersion,
@@ -25,8 +35,26 @@ import {
 import { GridInspector } from './components/GridInspector';
 import { PetStage, type StageBackdrop } from './components/PetStage';
 import { UploadSlots } from './components/UploadSlots';
+import {
+  STUDIO_LANGUAGE_OPTIONS,
+  STUDIO_MESSAGES,
+  detectInitialStudioLocale,
+  formatStudioTemplate,
+  getAiInspirationChips,
+  getAiStylePresets,
+  getConsumerMoodOptions,
+  persistStudioLocale,
+} from './i18n';
 import { StudioBridge } from './mcpBridge';
 import { PETPET_LOGO_DATA_URL } from './assets/logoDataUrl';
+
+const ALL_THEME_FILTER = '__all__';
+
+const DEFAULT_CUSTOM_PET_NAMES = new Set<string>([
+  STUDIO_MESSAGES['zh-CN'].defaultCustomPetName,
+  STUDIO_MESSAGES.en.defaultCustomPetName,
+  STUDIO_MESSAGES.ja.defaultCustomPetName,
+]);
 
 function uint8ToBase64(bytes: Uint8Array): string {
   let binary = '';
@@ -100,11 +128,11 @@ function makeSlugId(name: string): string {
   return clean.length >= 2 ? clean : `custom-${Math.floor(Date.now() / 1000)}`;
 }
 
-function sanitizeDisplayNameFromFilename(raw?: string): string {
+function sanitizeDisplayNameFromFilename(raw: string | undefined, fallbackLabel: string): string {
   const trimmed = (raw ?? '').trim();
-  if (!trimmed) return '我的专属萌宠';
+  if (!trimmed) return fallbackLabel;
   const looksLikeHash = trimmed.length >= 18 && /^[a-f0-9_-]+$/i.test(trimmed);
-  return looksLikeHash ? '我的专属萌宠' : trimmed;
+  return looksLikeHash ? fallbackLabel : trimmed;
 }
 
 const DEFAULT_TEMPLATE = STARTER_TEMPLATES[0]; // ember-sprite
@@ -121,6 +149,13 @@ interface GallerySkinItem {
   showBadges: boolean;
   previewUrl: string;
   slotUrls: Partial<Record<ExpressionSlotId, string>>;
+}
+
+interface LowQualityState {
+  code?: PhotoQualityReasonCode;
+  width?: number;
+  height?: number;
+  rawReason?: string;
 }
 
 const INITIAL_GALLERY_ITEMS: GallerySkinItem[] = STARTER_TEMPLATES.map((tpl) => {
@@ -178,28 +213,6 @@ function IconSparkleSendSvg() {
   );
 }
 
-const CONSUMER_MOODS: Array<{ row: PetActionRowId; label: string }> = [
-  { row: 'idle', label: '待机' },
-  { row: 'running', label: '干活中' },
-  { row: 'review', label: '思考中' },
-  { row: 'jumping', label: '开心庆祝' },
-  { row: 'failed', label: '报错委屈' },
-];
-
-const AI_STYLE_PRESETS = [
-  { id: 'pixel-game', title: '👾 16-bit 亮色像素', desc: '二头身大眼高光，最耐看易传播' },
-  { id: 'chibi-sticker', title: '🧸 Q版潮玩白边贴纸', desc: '圆润立体厚涂，清晰白边贴纸风' },
-  { id: 'tamago-lcd', title: '📟 复古电子宠点阵', desc: '大颗粒掌机像素，极简萌感造型' },
-  { id: 'geek-buddy', title: '🎧 极客桌面搭子', desc: '戴耳机/键帽/咖啡杯程序员主题' },
-] as const;
-
-const AI_INSPIRATION_CHIPS = [
-  '揣手手灰虎斑小猫',
-  '戴墨镜喝冰美式的柴犬',
-  '抱竹子打瞌睡的小熊猫',
-  '披风闪电像素小幼龙',
-] as const;
-
 type LeftTab = 'ai' | 'gallery' | 'custom';
 type CutoutMode = 'none' | 'ai' | 'chroma';
 
@@ -209,10 +222,17 @@ export function App() {
     bridgeRef.current = new StudioBridge();
   }
 
+  const [locale, setLocale] = useState<PetLocale>(() => detectInitialStudioLocale());
+  const localeRef = useRef<PetLocale>(locale);
+  localeRef.current = locale;
+
+  const msg = STUDIO_MESSAGES[locale];
+  const sharedUi = getSharedUiLabels(locale);
+
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [leftTab, setLeftTab] = useState<LeftTab>('gallery');
   const [galleryItems, setGalleryItems] = useState<GallerySkinItem[]>(INITIAL_GALLERY_ITEMS);
-  const [selectedThemeFilter, setSelectedThemeFilter] = useState<string>('全部');
+  const [selectedThemeFilter, setSelectedThemeFilter] = useState<string>(ALL_THEME_FILTER);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(DEFAULT_TEMPLATE.manifest.id);
   const [uploadMode, setUploadMode] = useState<'1-image' | '5-expression'>('1-image');
   const [slotUrls, setSlotUrls] = useState<Partial<Record<ExpressionSlotId, string>>>(() =>
@@ -222,7 +242,9 @@ export function App() {
   const [bitmaps, setBitmaps] = useState<Partial<Record<ExpressionSlotId, ProcessedSlotBitmap>>>({});
 
   const [id, setId] = useState(DEFAULT_TEMPLATE.manifest.id);
-  const [displayName, setDisplayName] = useState(DEFAULT_TEMPLATE.manifest.displayName);
+  const [displayName, setDisplayName] = useState(() =>
+    translateSkinName(DEFAULT_TEMPLATE.manifest.id, locale, DEFAULT_TEMPLATE.manifest.displayName),
+  );
   const [description, setDescription] = useState(DEFAULT_TEMPLATE.manifest.description);
   const [author, setAuthor] = useState('community');
   const [license, setLicense] = useState('CC0-1.0');
@@ -240,11 +262,11 @@ export function App() {
   const [pixelGrid, setPixelGrid] = useState(44);
   const [autoTrim, setAutoTrim] = useState(true);
   const [enhancePhoto, setEnhancePhoto] = useState(false);
-  const [lowQualityReason, setLowQualityReason] = useState<string | null>(null);
+  const [lowQualityState, setLowQualityState] = useState<LowQualityState | null>(null);
 
   const [aiStylePreset, setAiStylePreset] = useState<string>('pixel-game');
   const [aiPrompt, setAiPrompt] = useState<string>('');
-  const [aiSkinName, setAiSkinName] = useState<string>('我的专属萌宠');
+  const [aiSkinName, setAiSkinName] = useState<string>(() => STUDIO_MESSAGES[locale].defaultCustomPetName);
   const [aiFiveStates, setAiFiveStates] = useState<boolean>(false);
   const [aiRefUrl, setAiRefUrl] = useState<string | null>(null);
   const [overlayBridgeReady, setOverlayBridgeReady] = useState<boolean>(false);
@@ -261,8 +283,33 @@ export function App() {
   const aiRefFileRef = useRef<HTMLInputElement | null>(null);
   const zipInputRef = useRef<HTMLInputElement | null>(null);
 
+  const consumerMoods = useMemo(() => getConsumerMoodOptions(locale), [locale]);
+  const aiStylePresets = useMemo(() => getAiStylePresets(locale), [locale]);
+  const aiInspirationChips = useMemo(() => getAiInspirationChips(locale), [locale]);
+
+  const handleChangeLocale = (nextLocale: PetLocale) => {
+    setLocale(nextLocale);
+    persistStudioLocale(nextLocale);
+    if (selectedTemplateId !== 'custom') {
+      const currentTpl =
+        galleryItems.find((t) => t.id === selectedTemplateId) ??
+        INITIAL_GALLERY_ITEMS.find((t) => t.id === selectedTemplateId);
+      if (currentTpl) {
+        setDisplayName(translateSkinName(currentTpl.id, nextLocale, currentTpl.displayName));
+      }
+    }
+    setAiSkinName((prev) =>
+      DEFAULT_CUSTOM_PET_NAMES.has(prev) ? STUDIO_MESSAGES[nextLocale].defaultCustomPetName : prev,
+    );
+  };
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = STUDIO_MESSAGES[locale].pageTitle;
+  }, [locale]);
+
   const themeFilters = useMemo(() => {
-    const seen = new Set<string>(['全部']);
+    const seen = new Set<string>([ALL_THEME_FILTER]);
     for (const item of galleryItems) {
       if (item.theme) seen.add(item.theme);
     }
@@ -270,7 +317,7 @@ export function App() {
   }, [galleryItems]);
 
   const filteredTemplates = useMemo(() => {
-    if (selectedThemeFilter === '全部') return galleryItems;
+    if (selectedThemeFilter === ALL_THEME_FILTER) return galleryItems;
     return galleryItems.filter((t) => t.theme === selectedThemeFilter);
   }, [galleryItems, selectedThemeFilter]);
 
@@ -282,7 +329,20 @@ export function App() {
     return map;
   }, [galleryItems]);
 
-  const applyTemplate = async (tplId: string) => {
+  const lowQualityReasonText = useMemo(() => {
+    if (!lowQualityState) return null;
+    if (lowQualityState.code && lowQualityState.width && lowQualityState.height) {
+      return formatPhotoQualityReason(
+        lowQualityState.code,
+        lowQualityState.width,
+        lowQualityState.height,
+        locale,
+      );
+    }
+    return lowQualityState.rawReason ?? msg.lowQualityFallbackReason;
+  }, [lowQualityState, locale, msg.lowQualityFallbackReason]);
+
+  const applyTemplate = async (tplId: string, targetLocale: PetLocale = localeRef.current) => {
     const found =
       galleryItems.find((t) => t.id === tplId) ??
       INITIAL_GALLERY_ITEMS.find((t) => t.id === tplId);
@@ -309,7 +369,7 @@ export function App() {
     setRawSlotUrls({});
     setUploadMode(Object.keys(resolvedSlots).length > 1 ? '5-expression' : '1-image');
     setId(found.id);
-    setDisplayName(found.displayName);
+    setDisplayName(translateSkinName(found.id, targetLocale, found.displayName));
     setDescription(found.description);
     setAuthor(found.author);
     setLicense(found.license);
@@ -320,7 +380,7 @@ export function App() {
     setCustomKeyHex(null);
     setStyleEffect('none');
     setEnhancePhoto(false);
-    setLowQualityReason(null);
+    setLowQualityState(null);
     setExportStatus('');
   };
 
@@ -359,8 +419,14 @@ export function App() {
         }
       },
       onPreload: (payload) => {
+        let activeLoc = localeRef.current;
+        if (payload.lang) {
+          activeLoc = resolvePetLocale(payload.lang);
+          setLocale(activeLoc);
+          persistStudioLocale(activeLoc);
+        }
         if (payload.templateId && !payload.preloadedImage) {
-          void applyTemplate(payload.templateId);
+          void applyTemplate(payload.templateId, activeLoc);
         }
         if (payload.preloadedImage) {
           setSelectedTemplateId('custom');
@@ -413,8 +479,12 @@ export function App() {
             const pctx = probe.getContext('2d');
             if (pctx) {
               pctx.drawImage(rawImg, 0, 0, pw, ph);
-              const q = analyzePhotoQuality(pctx.getImageData(0, 0, pw, ph).data, pw, ph);
-              setLowQualityReason(q.isLowResOrDimPhoto ? (q.reason ?? '实拍原图偏暗/像素偏低') : null);
+              const q = analyzePhotoQuality(pctx.getImageData(0, 0, pw, ph).data, pw, ph, localeRef.current);
+              setLowQualityState(
+                q.isLowResOrDimPhoto
+                  ? { code: q.reasonCode, width: q.width, height: q.height, rawReason: q.reason }
+                  : null,
+              );
             }
           }
           next[slot] = processSourceBitmap(img, chroma, autoTrim, {
@@ -480,16 +550,30 @@ export function App() {
     const tpl = STARTER_TEMPLATES.find((t) => t.manifest.id === selectedTemplateId);
     const reactions = tpl?.manifest.reactions;
     if (!reactions) return undefined;
+
+    let slotKey: 'running' | 'waiting' | 'done' | 'failed' | null = null;
     if (activeRow === 'running' || activeRow === 'running-right' || activeRow === 'running-left') {
-      return reactions.running?.bubble;
+      slotKey = 'running';
+    } else if (activeRow === 'waiting') {
+      slotKey = 'waiting';
+    } else if (activeRow === 'jumping' || activeRow === 'waving') {
+      slotKey = 'done';
+    } else if (activeRow === 'failed') {
+      slotKey = 'failed';
     }
-    if (activeRow === 'waiting') return reactions.waiting?.bubble;
-    if (activeRow === 'jumping' || activeRow === 'waving') return reactions.done?.bubble;
-    if (activeRow === 'failed') return reactions.failed?.bubble;
-    return undefined;
-  }, [selectedTemplateId, activeRow]);
+    if (!slotKey) return undefined;
+
+    const rawBubble = reactions[slotKey]?.bubble;
+    if (!rawBubble) return undefined;
+    const hasCjk = /[\u4e00-\u9fff]/.test(rawBubble);
+    if (locale !== 'zh-CN' && hasCjk) {
+      return translateReactionBubble(slotKey, locale);
+    }
+    return rawBubble;
+  }, [selectedTemplateId, activeRow, locale]);
 
   const applyUploadedDataUrl = (slot: ExpressionSlotId, dataUrl: string, suggestedName?: string) => {
+    const curMsg = STUDIO_MESSAGES[localeRef.current];
     const wasStarter = selectedTemplateId !== 'custom';
     setSelectedTemplateId('custom');
     setLeftTab('custom');
@@ -500,11 +584,11 @@ export function App() {
     if (wasStarter) {
       setSlotUrls({ [slot]: dataUrl });
       setRawSlotUrls({ [slot]: dataUrl });
-      const cleanTitle = sanitizeDisplayNameFromFilename(suggestedName);
+      const cleanTitle = sanitizeDisplayNameFromFilename(suggestedName, curMsg.defaultCustomPetName);
       setId(makeSlugId(cleanTitle));
       setDisplayName(cleanTitle);
       setAiSkinName(cleanTitle);
-      setDescription('由用户上传图片定制的私有桌面宠物皮肤');
+      setDescription(curMsg.customSkinDescription);
       setAuthor('user');
       setLicense('Private');
     } else {
@@ -519,14 +603,14 @@ export function App() {
       return;
     }
     if (!file.type.startsWith('image/')) {
-      setExportStatus(`不支持的文件类型：${file.name}`);
+      setExportStatus(formatStudioTemplate(msg.statusUnsupportedFile, { file: file.name }));
       return;
     }
     const url = await fileToDataUrl(file);
     const baseName = file.name.replace(/\.[^.]+$/, '');
     applyUploadedDataUrl('default', url, baseName);
     setUploadMode('1-image');
-    setExportStatus(`已载入「${file.name}」，可选择 AI 抠主体 / 纯色去底 / 贴纸 / 像素化后一键换装`);
+    setExportStatus(formatStudioTemplate(msg.statusImageLoaded, { file: file.name }));
   };
 
   const handleHeroDrop = (e: DragEvent<HTMLDivElement>) => {
@@ -542,15 +626,16 @@ export function App() {
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       const items = e.clipboardData?.items;
       if (!items) return;
+      const curMsg = STUDIO_MESSAGES[localeRef.current];
       for (const item of Array.from(items)) {
         if (item.type.startsWith('image/')) {
           const blob = item.getAsFile();
           if (!blob) continue;
           e.preventDefault();
           void fileToDataUrl(blob).then((url) => {
-            applyUploadedDataUrl('default', url, '剪贴板宠物');
+            applyUploadedDataUrl('default', url, curMsg.clipboardPetName);
             setUploadMode('1-image');
-            setExportStatus('已从剪贴板粘贴图片，可选择 AI 抠图或贴纸效果');
+            setExportStatus(curMsg.statusPastedImage);
           });
           return;
         }
@@ -569,18 +654,18 @@ export function App() {
           if (imgType) {
             const blob = await item.getType(imgType);
             const url = await fileToDataUrl(blob);
-            applyUploadedDataUrl('default', url, '剪贴板宠物');
+            applyUploadedDataUrl('default', url, msg.clipboardPetName);
             setUploadMode('1-image');
-            setExportStatus('已读取剪贴板图片到定制工作台');
+            setExportStatus(msg.statusClipboardRead);
             return;
           }
         }
-        setExportStatus('剪贴板里没有图片，也可直接按 ⌘V 粘贴');
+        setExportStatus(msg.statusClipboardEmpty);
       } else {
-        setExportStatus('请直接按 ⌘V 粘贴剪贴板图片');
+        setExportStatus(msg.statusPressPasteShortcut);
       }
     } catch {
-      setExportStatus('请直接按 ⌘V 粘贴剪贴板图片');
+      setExportStatus(msg.statusPressPasteShortcut);
     }
   };
 
@@ -614,13 +699,13 @@ export function App() {
 
     if (!canRunAi) {
       setCutoutMode('chroma');
-      setExportStatus('未检测到本地 PetPet 桌面助手或 MCP 通道，已切换纯色去底；启动桌宠后即可在浏览器直连系统 Vision AI 抠图');
+      setExportStatus(msg.statusAiBridgeUnavailable);
       return;
     }
 
     setBusy(true);
     setCutoutMode('ai');
-    setExportStatus('正在用本地 Vision AI 自动抠取角色/宠物主体…');
+    setExportStatus(msg.statusAiCuttingOut);
     try {
       const updated: Partial<Record<ExpressionSlotId, string>> = {};
       for (const slot of ['default', 'running', 'waiting', 'done', 'failed'] as ExpressionSlotId[]) {
@@ -633,14 +718,18 @@ export function App() {
       }
       if (updated.default) {
         setSlotUrls((prev) => ({ ...prev, ...updated }));
-        setExportStatus('AI 抠主体完成！可搭配「Q版白边贴纸」或「一键转像素宠」后直接换到桌面');
+        setExportStatus(msg.statusAiCutoutDone);
       } else {
         setCutoutMode('chroma');
-        setExportStatus('未识别到明确前景主体，已切换纯色去底');
+        setExportStatus(msg.statusAiNoForeground);
       }
     } catch (err) {
       setCutoutMode('chroma');
-      setExportStatus(`AI 抠图回退纯色去底: ${err instanceof Error ? err.message : String(err)}`);
+      setExportStatus(
+        formatStudioTemplate(msg.statusAiCutoutFallback, {
+          error: err instanceof Error ? err.message : String(err),
+        }),
+      );
     } finally {
       setBusy(false);
     }
@@ -676,7 +765,7 @@ export function App() {
       const entries = unzipPackEntries(bytes);
       const manifestKey = Object.keys(entries).find((k) => k === 'pet.json' || k.endsWith('/pet.json'));
       if (!manifestKey) {
-        setExportStatus('导入失败：ZIP 包内缺少 pet.json');
+        setExportStatus(msg.statusZipMissingManifest);
         return;
       }
       const prefix = manifestKey.slice(0, manifestKey.length - 'pet.json'.length);
@@ -707,7 +796,11 @@ export function App() {
         setCutoutMode('none');
         setCustomKeyHex(null);
         setStyleEffect('none');
-        setExportStatus(`已导入皮肤包 ${String(manifest.displayName ?? manifest.id ?? file.name)}`);
+        setExportStatus(
+          formatStudioTemplate(msg.statusZipImportedPack, {
+            name: String(manifest.displayName ?? manifest.id ?? file.name),
+          }),
+        );
         return;
       }
 
@@ -715,7 +808,7 @@ export function App() {
         const sheetName = manifest.spritesheetPath;
         const raw = entries[prefix + sheetName] ?? entries[sheetName];
         if (!raw) {
-          setExportStatus(`导入失败：未找到精灵图 ${sheetName}`);
+          setExportStatus(formatStudioTemplate(msg.statusZipMissingSheet, { sheet: sheetName }));
           return;
         }
         const sheetUrl = bytesToDataUrl(raw, sheetName);
@@ -734,10 +827,18 @@ export function App() {
         setCutoutMode('none');
         setCustomKeyHex(null);
         setStyleEffect('none');
-        setExportStatus(`已从 OpenPets 精灵图导入：${String(manifest.displayName ?? file.name)}`);
+        setExportStatus(
+          formatStudioTemplate(msg.statusZipImportedOpenPets, {
+            name: String(manifest.displayName ?? file.name),
+          }),
+        );
       }
     } catch (err) {
-      setExportStatus(`导入 ZIP 失败: ${err instanceof Error ? err.message : String(err)}`);
+      setExportStatus(
+        formatStudioTemplate(msg.statusZipImportFailed, {
+          error: err instanceof Error ? err.message : String(err),
+        }),
+      );
     }
   };
 
@@ -757,7 +858,7 @@ export function App() {
   const handleApplyToDesktopPet = async () => {
     if (!bitmaps.default) return;
     setBusy(true);
-    setExportStatus('正在保存到本机私有库并切换桌面宠物…');
+    setExportStatus(msg.statusApplyingToDesktop);
     try {
       const probe = await bridgeRef.current?.probeLocalDaemon();
       if (probe) setOverlayBridgeReady(probe.overlayConnected);
@@ -771,79 +872,89 @@ export function App() {
             slotsPayload[slot] = bmp.canvas.toDataURL('image/png');
           }
         }
+        const finalName = displayName || msg.fallbackCustomPetName;
         const res = await bridgeRef.current.applyLocalSkin({
-          id: id || makeSlugId(displayName),
-          displayName: displayName || '定制宠物',
+          id: id || makeSlugId(finalName),
+          displayName: finalName,
           renderMode: bakeConfig.renderMode,
           slots: slotsPayload,
         });
         void res;
-        setExportStatus(`已为桌面换上「${displayName}」！可随时在桌面「宠物控制中心」切换。`);
+        setExportStatus(formatStudioTemplate(msg.statusAppliedToDesktop, { name: finalName }));
       } else {
         const res = await bakeSimpleSourcePackage(bitmaps, bakeConfig);
         const filename = `${id}-local-skin.zip`;
         downloadBlob(res.zipBytes, filename);
-        setExportStatus(`未检测到桌面端运行，已下载 ${filename}；也可先打开 PetPetOverlay 后再一键换装`);
+        setExportStatus(formatStudioTemplate(msg.statusOverlayOfflineDownloaded, { file: filename }));
       }
     } catch (err) {
-      setExportStatus(`应用失败: ${err instanceof Error ? err.message : String(err)}`);
+      setExportStatus(
+        formatStudioTemplate(msg.statusApplyFailed, {
+          error: err instanceof Error ? err.message : String(err),
+        }),
+      );
     } finally {
       setBusy(false);
     }
   };
 
   const buildAiHatchPromptText = (): string => {
-    const presetMeta = AI_STYLE_PRESETS.find((p) => p.id === aiStylePreset) ?? AI_STYLE_PRESETS[0];
-    const targetName = aiSkinName.trim() || '我的专属萌宠';
+    const presetMeta = aiStylePresets.find((p) => p.id === aiStylePreset) ?? aiStylePresets[0];
+    const targetName = aiSkinName.trim() || msg.defaultCustomPetName;
     const targetId = makeSlugId(targetName);
     const renderFlag = aiStylePreset === 'chibi-sticker' || aiStylePreset === 'geek-buddy' ? 'smooth' : 'pixel';
     const lines = [
-      `请使用 hatch-pet Skill（~/.gemini/config/plugins/petpet/skills/hatch-pet/SKILL.md）为我定制桌面宠物皮肤：`,
-      `- 名称：${targetName}（id: ${targetId}）`,
-      `- 画风：${presetMeta.title}（${presetMeta.id}）`,
-      `- 数量：${aiFiveStates ? '全套 5 态表情（default/running/waiting/done/failed）' : '单张主图极速模式'}`,
-      `- 构图：纯平 #FFFFFF 白色背景，二头身 Q 版正面居中，四周留 18% 白边，无阴影无文字`,
+      msg.promptHeader,
+      formatStudioTemplate(msg.promptNameLine, { name: targetName, id: targetId }),
+      formatStudioTemplate(msg.promptStyleLine, { styleTitle: presetMeta.title, styleId: presetMeta.id }),
+      aiFiveStates ? msg.promptCountFive : msg.promptCountSingle,
+      msg.promptCompositionLine,
     ];
     if (aiRefUrl) {
-      lines.push(`- 附带我的参考宠物图片（先看图提取物种/毛色/花纹/神态，再按可爱 Q 版画风重绘提亮，不直接糊缩原图）`);
+      lines.push(msg.promptRefPhotoLine);
     }
     if (aiPrompt.trim()) {
-      lines.push(`- 补充要求：${aiPrompt.trim()}`);
+      lines.push(formatStudioTemplate(msg.promptExtraReqLine, { prompt: aiPrompt.trim() }));
     }
     lines.push(
-      `完成后请执行 node "$HOME/.gemini/config/plugins/petpet/bin/petpet-install-skin.mjs" --id "${targetId}" --name "${targetName}" --render ${renderFlag} --cutout auto --sticker --default <生成图路径> 自动去底安装并热切桌面宠物。`,
+      formatStudioTemplate(msg.promptInstallCmdLine, {
+        id: targetId,
+        name: targetName,
+        render: renderFlag,
+      }),
     );
     return lines.join('\n');
   };
 
   const handleTriggerAiHatch = async () => {
     if (!aiPrompt.trim() && !aiRefUrl) {
-      setExportStatus('请先输入一句宠物描述，或上传一张参考图');
+      setExportStatus(msg.statusAiNeedInput);
       return;
     }
     setBusy(true);
-    setExportStatus('正在提交 AI 萌化定制任务到 AGY…');
+    setExportStatus(msg.statusAiSubmitting);
     try {
       const res = await bridgeRef.current?.triggerAiHatch({
         prompt: aiPrompt.trim(),
         stylePreset: aiStylePreset,
-        skinName: aiSkinName.trim() || '我的专属萌宠',
+        skinName: aiSkinName.trim() || msg.defaultCustomPetName,
         fiveStates: aiFiveStates,
         referenceImageDataUrl: aiRefUrl ?? undefined,
+        lang: locale,
       });
       if (res?.started) {
-        setExportStatus('已发送给 AGY 后台绘制！完成后桌面宠物将自动热切换并导出分享包。');
+        setExportStatus(msg.statusAiStarted);
       } else {
         const textToCopy = res?.copiedPrompt || buildAiHatchPromptText();
         await navigator.clipboard?.writeText(textToCopy).catch(() => {});
-        setExportStatus(
-          res
-            ? 'AGY 暂未建立实时连接，已自动复制标准孵宠提示词到剪贴板，去 AGY 粘贴发送即可'
-            : '已复制 hatch-pet 提示词到剪贴板，去 AGY 粘贴发送即可自动生宠并换装',
-        );
+        setExportStatus(res ? msg.statusAiOfflineCopied : msg.statusAiPromptCopiedShort);
       }
     } catch (err) {
-      setExportStatus(`AI 生宠提交失败: ${err instanceof Error ? err.message : String(err)}`);
+      setExportStatus(
+        formatStudioTemplate(msg.statusAiSubmitFailed, {
+          error: err instanceof Error ? err.message : String(err),
+        }),
+      );
     } finally {
       setBusy(false);
     }
@@ -853,7 +964,7 @@ export function App() {
     const txt = buildAiHatchPromptText();
     try {
       await navigator.clipboard.writeText(txt);
-      setExportStatus('已复制标准孵宠提示词！如带着图片去 AGY，一并拖入参考图发给 AI 即可');
+      setExportStatus(msg.statusAiPromptCopiedManual);
     } catch {
       setExportStatus(txt);
     }
@@ -862,7 +973,7 @@ export function App() {
   const handleExportOpenPets = async () => {
     if (!bitmaps.default || !manifestCheck.valid) return;
     setBusy(true);
-    setExportStatus('正在烘焙精灵图并打包...');
+    setExportStatus(msg.statusBakingOpenPets);
     try {
       const res = await bakeOpenPetsPackage(bitmaps, bakeConfig);
       const filename = `${id}-openpets-v${spriteVersion}.zip`;
@@ -876,16 +987,30 @@ export function App() {
           manifest: res.manifest,
         });
         setExportStatus(
-          `已导出 ${dims.width}×${dims.height} (${res.manifest.spritesheetPath}) 并保存至 ${saved?.savedZipPath ?? filename}`,
+          formatStudioTemplate(msg.statusExportedSavedToDisk, {
+            width: dims.width,
+            height: dims.height,
+            sheet: res.manifest.spritesheetPath,
+            path: saved?.savedZipPath ?? filename,
+          }),
         );
       } else {
         downloadBlob(res.zipBytes, filename);
         setExportStatus(
-          `已下载 ${filename}（${dims.width}×${dims.height}，共 ${(res.zipBytes.byteLength / 1024).toFixed(1)} KB）`,
+          formatStudioTemplate(msg.statusDownloadedOpenPets, {
+            file: filename,
+            width: dims.width,
+            height: dims.height,
+            kb: (res.zipBytes.byteLength / 1024).toFixed(1),
+          }),
         );
       }
     } catch (err) {
-      setExportStatus(`导出失败: ${err instanceof Error ? err.message : String(err)}`);
+      setExportStatus(
+        formatStudioTemplate(msg.statusExportFailed, {
+          error: err instanceof Error ? err.message : String(err),
+        }),
+      );
     } finally {
       setBusy(false);
     }
@@ -894,13 +1019,13 @@ export function App() {
   const handleExportSimple = async () => {
     if (!bitmaps.default || !manifestCheck.valid) return;
     setBusy(true);
-    setExportStatus('正在打包 Simple 源码包...');
+    setExportStatus(msg.statusPackingSimple);
     try {
       const res = await bakeSimpleSourcePackage(bitmaps, bakeConfig, {
-        running: { bubble: '正在干活...' },
-        waiting: { bubble: '等待确认中' },
-        done: { bubble: '搞定！' },
-        failed: { bubble: '出错啦' },
+        running: { bubble: translateReactionBubble('running', locale) },
+        waiting: { bubble: translateReactionBubble('waiting', locale) },
+        done: { bubble: translateReactionBubble('done', locale) },
+        failed: { bubble: translateReactionBubble('failed', locale) },
       });
       const filename = `${id}-simple-source.zip`;
       if (bridgeRef.current?.canSaveToDisk()) {
@@ -910,13 +1035,21 @@ export function App() {
           zipBase64: uint8ToBase64(res.zipBytes),
           manifest: res.manifest,
         });
-        setExportStatus(`已保存 Simple 源码包至 ${saved?.savedZipPath ?? filename}`);
+        setExportStatus(
+          formatStudioTemplate(msg.statusSavedSimpleToDisk, {
+            path: saved?.savedZipPath ?? filename,
+          }),
+        );
       } else {
         downloadBlob(res.zipBytes, filename);
-        setExportStatus(`已下载 ${filename}`);
+        setExportStatus(formatStudioTemplate(msg.statusDownloadedSimple, { file: filename }));
       }
     } catch (err) {
-      setExportStatus(`导出失败: ${err instanceof Error ? err.message : String(err)}`);
+      setExportStatus(
+        formatStudioTemplate(msg.statusExportFailed, {
+          error: err instanceof Error ? err.message : String(err),
+        }),
+      );
     } finally {
       setBusy(false);
     }
@@ -934,9 +1067,7 @@ export function App() {
       }}
       onDrop={handleHeroDrop}
     >
-      {heroDragging && (
-        <div className="drop-overlay">松开鼠标即可导入图片或 .zip 宠物包</div>
-      )}
+      {heroDragging && <div className="drop-overlay">{msg.dropOverlay}</div>}
 
       <input
         ref={heroFileRef}
@@ -966,21 +1097,37 @@ export function App() {
           <img className="brand-logo" src={PETPET_LOGO_DATA_URL} alt="PetPet Logo" width={36} height={36} />
           <div>
             <div className="brand-title">PetPet Studio</div>
-            <div className="brand-sub">{galleryItems.length} 款原创桌宠 · 传图或一句话定制你的桌面搭子</div>
+            <div className="brand-sub">
+              {formatStudioTemplate(msg.brandSubtitle, { count: galleryItems.length })}
+            </div>
           </div>
         </div>
         <div className="header-actions">
           <span className={`conn-pill ${overlayBridgeReady ? 'connected' : ''}`}>
             <span className="conn-dot" />
-            {overlayBridgeReady ? '已连接桌面宠物' : '独立预览模式'}
+            {overlayBridgeReady ? msg.connectedOverlay : msg.standaloneMode}
           </span>
+          <div className="lang-switch" role="group" aria-label={msg.languageGroupAria}>
+            {STUDIO_LANGUAGE_OPTIONS.map((opt) => (
+              <button
+                key={opt.locale}
+                type="button"
+                className={`lang-switch-btn ${locale === opt.locale ? 'active' : ''}`}
+                aria-label={opt.ariaLabel}
+                aria-pressed={locale === opt.locale}
+                onClick={() => handleChangeLocale(opt.locale)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
           {!bridgeRef.current?.isEmbedded && (
             <button
               type="button"
               className="btn"
               onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
             >
-              {theme === 'light' ? '深色模式' : '浅色模式'}
+              {theme === 'light' ? msg.switchToDark : msg.switchToLight}
             </button>
           )}
         </div>
@@ -996,7 +1143,7 @@ export function App() {
               onClick={() => setLeftTab('gallery')}
             >
               <IconGridSvg />
-              宠物库 ({galleryItems.length})
+              {formatStudioTemplate(msg.tabGallery, { count: galleryItems.length })}
             </button>
             <button
               type="button"
@@ -1004,7 +1151,7 @@ export function App() {
               onClick={() => setLeftTab('ai')}
             >
               <IconSparkSvg />
-              AI 捏宠
+              {msg.tabAi}
             </button>
             <button
               type="button"
@@ -1012,7 +1159,7 @@ export function App() {
               onClick={() => setLeftTab('custom')}
             >
               <IconImageSvg />
-              传图定制
+              {msg.tabCustom}
             </button>
           </div>
 
@@ -1029,8 +1176,11 @@ export function App() {
                     if (f) {
                       void fileToDataUrl(f).then((u) => {
                         setAiRefUrl(u);
-                        const clean = sanitizeDisplayNameFromFilename(f.name.replace(/\.[^.]+$/, ''));
-                        if (aiSkinName === '我的专属萌宠') setAiSkinName(clean);
+                        const clean = sanitizeDisplayNameFromFilename(
+                          f.name.replace(/\.[^.]+$/, ''),
+                          msg.defaultCustomPetName,
+                        );
+                        if (DEFAULT_CUSTOM_PET_NAMES.has(aiSkinName)) setAiSkinName(clean);
                       });
                     }
                     e.target.value = '';
@@ -1038,32 +1188,32 @@ export function App() {
                 />
                 {aiRefUrl ? (
                   <>
-                    <img src={aiRefUrl} alt="参考图" className="ref-thumb" />
+                    <img src={aiRefUrl} alt={msg.refAttachedAlt} className="ref-thumb" />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 12, fontWeight: 700 }}>已挂载参考照（看图萌化重绘）</div>
-                      <div style={{ fontSize: 10.5, color: 'var(--txt-2)' }}>AI 将提取毛色花纹重绘成高颜值 Q 版</div>
+                      <div style={{ fontSize: 12, fontWeight: 700 }}>{msg.refAttachedTitle}</div>
+                      <div style={{ fontSize: 10.5, color: 'var(--txt-2)' }}>{msg.refAttachedSub}</div>
                     </div>
                     <button type="button" className="chip-btn" onClick={() => setAiRefUrl(null)}>
-                      清除
+                      {msg.refClearBtn}
                     </button>
                   </>
                 ) : (
                   <>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: 12, fontWeight: 700 }}>参考照片（可选 · 实拍重绘）</div>
-                      <div style={{ fontSize: 10.5, color: 'var(--txt-2)' }}>不传图也能直接用一句话从零生成</div>
+                      <div style={{ fontSize: 12, fontWeight: 700 }}>{msg.refOptionalTitle}</div>
+                      <div style={{ fontSize: 10.5, color: 'var(--txt-2)' }}>{msg.refOptionalSub}</div>
                     </div>
                     <button type="button" className="chip-btn" onClick={() => aiRefFileRef.current?.click()}>
-                      选参考图…
+                      {msg.refChooseBtn}
                     </button>
                   </>
                 )}
               </div>
 
               <div>
-                <h2 className="section-title">1. 选一种出片画风</h2>
+                <h2 className="section-title">{msg.aiStep1Style}</h2>
                 <div className="preset-grid">
-                  {AI_STYLE_PRESETS.map((preset) => (
+                  {aiStylePresets.map((preset) => (
                     <button
                       key={preset.id}
                       type="button"
@@ -1078,28 +1228,28 @@ export function App() {
               </div>
 
               <div className="field">
-                <label>2. 给它起个名字</label>
+                <label>{msg.aiStep2Name}</label>
                 <input
                   className="input"
                   value={aiSkinName}
-                  placeholder="例如：揣手虎斑像素喵"
+                  placeholder={msg.aiNamePlaceholder}
                   onChange={(e) => setAiSkinName(e.target.value)}
                 />
               </div>
 
               <div className="field">
-                <label>3. 一句话描述特征或动作</label>
+                <label>{msg.aiStep3Prompt}</label>
                 <textarea
                   className="input"
                   rows={2}
                   value={aiPrompt}
-                  placeholder="例如：把我家灰虎斑猫重画成大眼 16-bit 像素猫，保留额头 M 纹和揣手蹲姿"
+                  placeholder={msg.aiPromptPlaceholder}
                   onChange={(e) => setAiPrompt(e.target.value)}
                 />
               </div>
 
               <div className="inspiration-row">
-                {AI_INSPIRATION_CHIPS.map((idea) => (
+                {aiInspirationChips.map((idea) => (
                   <button
                     key={idea}
                     type="button"
@@ -1107,7 +1257,7 @@ export function App() {
                     style={{ fontSize: 11, padding: '4px 8px' }}
                     onClick={() => {
                       setAiPrompt(idea);
-                      setAiSkinName(idea.slice(0, 10));
+                      setAiSkinName(idea.slice(0, 18));
                     }}
                   >
                     + {idea}
@@ -1122,7 +1272,7 @@ export function App() {
                   style={{ flex: 1 }}
                   onClick={() => setAiFiveStates(false)}
                 >
-                  单图极速 (约15秒)
+                  {msg.aiSingleFastBtn}
                 </button>
                 <button
                   type="button"
@@ -1130,7 +1280,7 @@ export function App() {
                   style={{ flex: 1 }}
                   onClick={() => setAiFiveStates(true)}
                 >
-                  全套 5 态表情
+                  {msg.aiFiveStatesBtn}
                 </button>
               </div>
 
@@ -1143,40 +1293,44 @@ export function App() {
                   onClick={() => void handleTriggerAiHatch()}
                 >
                   <IconSparkSvg />
-                  一键生成{overlayBridgeReady ? '并换上桌面' : ''}
+                  {overlayBridgeReady ? msg.aiGenerateAndApplyBtn : msg.aiGenerateBtn}
                 </button>
                 <button type="button" className="btn" onClick={() => void handleCopyAiPrompt()}>
-                  复制提示词
+                  {msg.aiCopyPromptBtn}
                 </button>
               </div>
             </div>
           ) : leftTab === 'gallery' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div className="theme-pills">
-                {themeFilters.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    className={`chip-btn ${selectedThemeFilter === t ? 'active' : ''}`}
-                    onClick={() => setSelectedThemeFilter(t)}
-                  >
-                    {t}
-                  </button>
-                ))}
+                {themeFilters.map((t) => {
+                  const label = t === ALL_THEME_FILTER ? sharedUi.allThemes : translateSkinTheme(t, locale);
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      className={`chip-btn ${selectedThemeFilter === t ? 'active' : ''}`}
+                      onClick={() => setSelectedThemeFilter(t)}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
               </div>
               <div className="gallery-grid">
                 {filteredTemplates.map((tpl) => {
                   const isPixel = tpl.renderMode === 'pixel';
+                  const localizedName = translateSkinName(tpl.id, locale, tpl.displayName);
                   return (
                     <div
                       key={tpl.id}
                       className={`skin-card ${selectedTemplateId === tpl.id ? 'active' : ''}`}
-                      onClick={() => void applyTemplate(tpl.id)}
+                      onClick={() => void applyTemplate(tpl.id, locale)}
                       title={tpl.description}
                     >
-                      {isPixel && <span className="pixel-tag">像素</span>}
-                      <img src={templateThumbMap[tpl.id]} alt={tpl.displayName} crossOrigin="anonymous" />
-                      <div className="skin-card-name">{tpl.displayName}</div>
+                      {isPixel && <span className="pixel-tag">{msg.pixelTag}</span>}
+                      <img src={templateThumbMap[tpl.id]} alt={localizedName} crossOrigin="anonymous" />
+                      <div className="skin-card-name">{localizedName}</div>
                     </div>
                   );
                 })}
@@ -1188,17 +1342,17 @@ export function App() {
                 className={`hero-dropzone ${heroDragging ? 'dragging' : ''}`}
                 onClick={() => heroFileRef.current?.click()}
               >
-                <div className="hero-title">+ 选择 / 拖入本地图片或 .zip 包</div>
-                <div className="hero-sub">支持自家猫狗照、表情包、角色图（仅保留在本地）</div>
+                <div className="hero-title">{msg.heroDropTitle}</div>
+                <div className="hero-sub">{msg.heroDropSub}</div>
                 <div className="hero-actions" onClick={(e) => e.stopPropagation()}>
                   <button type="button" className="chip-btn active" onClick={() => heroFileRef.current?.click()}>
-                    选择图片…
+                    {msg.heroChooseImage}
                   </button>
                   <button type="button" className="chip-btn" onClick={() => void handlePasteButtonClick()}>
-                    粘贴截图 (⌘V)
+                    {msg.heroPasteClipboard}
                   </button>
                   <button type="button" className="chip-btn" onClick={() => zipInputRef.current?.click()}>
-                    导入 .zip 包
+                    {msg.heroImportZip}
                   </button>
                 </div>
               </div>
@@ -1210,7 +1364,7 @@ export function App() {
                   style={{ flex: 1 }}
                   onClick={() => setUploadMode('1-image')}
                 >
-                  单图极速模式 (1 张)
+                  {msg.mode1Image}
                 </button>
                 <button
                   type="button"
@@ -1218,21 +1372,23 @@ export function App() {
                   style={{ flex: 1 }}
                   onClick={() => setUploadMode('5-expression')}
                 >
-                  5 表情进阶模式
+                  {msg.mode5Expression}
                 </button>
               </div>
 
               <UploadSlots
                 mode={uploadMode}
+                locale={locale}
                 slotUrls={slotUrls}
                 onUploadSlot={(slot, url) => applyUploadedDataUrl(slot, url)}
                 onClearSlot={handleClearSlot}
               />
 
-              {lowQualityReason && (
+              {lowQualityReasonText && (
                 <div className="rescue-banner">
                   <div>
-                    <strong>检测到低对比度/实拍素材</strong>（{lowQualityReason}）：已自动提亮画面。若想获得更可爱的游戏像素效果，可直接转给 AI 重绘：
+                    <strong>{msg.rescueTitle}</strong>
+                    {formatStudioTemplate(msg.rescueBody, { reason: lowQualityReasonText })}
                   </div>
                   <button
                     type="button"
@@ -1242,22 +1398,22 @@ export function App() {
                       if (rawSlotUrls.default ?? slotUrls.default) {
                         setAiRefUrl(rawSlotUrls.default ?? slotUrls.default ?? null);
                       }
-                      if (displayName && displayName !== '火焰小精灵') {
+                      if (displayName && selectedTemplateId === 'custom') {
                         setAiSkinName(displayName);
                       }
                       if (!aiPrompt.trim()) {
-                        setAiPrompt('保留参考图里的毛色花纹、耳型与蹲姿，重绘成高对比大眼二头身 16-bit 像素桌宠');
+                        setAiPrompt(msg.rescueDefaultPrompt);
                       }
                       setLeftTab('ai');
                     }}
                   >
-                    转去 AI 看图萌化重绘
+                    {msg.rescueButton}
                   </button>
                 </div>
               )}
 
               <div>
-                <h2 className="section-title">抠图去底</h2>
+                <h2 className="section-title">{msg.cutoutSectionTitle}</h2>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <button
                     type="button"
@@ -1266,7 +1422,7 @@ export function App() {
                     style={{ flex: 1 }}
                     onClick={() => void handleCutoutModeChange('ai')}
                   >
-                    AI 抠主体
+                    {msg.cutoutAiBtn}
                   </button>
                   <button
                     type="button"
@@ -1274,7 +1430,7 @@ export function App() {
                     style={{ flex: 1 }}
                     onClick={() => void handleCutoutModeChange('chroma')}
                   >
-                    纯色去底
+                    {msg.cutoutChromaBtn}
                   </button>
                   <button
                     type="button"
@@ -1282,7 +1438,7 @@ export function App() {
                     style={{ flex: 1 }}
                     onClick={() => void handleCutoutModeChange('none')}
                   >
-                    不抠图
+                    {msg.cutoutNoneBtn}
                   </button>
                 </div>
               </div>
@@ -1290,7 +1446,7 @@ export function App() {
               {cutoutMode === 'chroma' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <div className="toggle-row">
-                    <span>指定抠除颜色</span>
+                    <span>{msg.chromaPickColorLabel}</span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <input
                         type="color"
@@ -1299,18 +1455,18 @@ export function App() {
                       />
                       {'EyeDropper' in window && (
                         <button type="button" className="chip-btn" onClick={() => void handleEyeDropper()}>
-                          吸管取色
+                          {msg.chromaEyedropperBtn}
                         </button>
                       )}
                       {customKeyHex !== null && (
                         <button type="button" className="chip-btn" onClick={() => setCustomKeyHex(null)}>
-                          四角自动
+                          {msg.chromaAutoCornerBtn}
                         </button>
                       )}
                     </div>
                   </div>
                   <label className="toggle-row">
-                    <span>去底容差 ({chromaTolerance})</span>
+                    <span>{formatStudioTemplate(msg.chromaToleranceLabel, { value: chromaTolerance })}</span>
                     <input
                       type="range"
                       min={10}
@@ -1323,7 +1479,7 @@ export function App() {
               )}
 
               <div>
-                <h2 className="section-title">风格滤镜</h2>
+                <h2 className="section-title">{msg.filterSectionTitle}</h2>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <button
                     type="button"
@@ -1331,7 +1487,7 @@ export function App() {
                     style={{ flex: 1 }}
                     onClick={() => handleStyleEffectChange('none')}
                   >
-                    原图高清
+                    {msg.filterOriginalBtn}
                   </button>
                   <button
                     type="button"
@@ -1339,7 +1495,7 @@ export function App() {
                     style={{ flex: 1 }}
                     onClick={() => handleStyleEffectChange('sticker')}
                   >
-                    白边贴纸
+                    {msg.filterStickerBtn}
                   </button>
                   <button
                     type="button"
@@ -1347,14 +1503,14 @@ export function App() {
                     style={{ flex: 1 }}
                     onClick={() => handleStyleEffectChange('pixelize')}
                   >
-                    转像素风
+                    {msg.filterPixelBtn}
                   </button>
                 </div>
               </div>
 
               {styleEffect === 'pixelize' && (
                 <label className="toggle-row">
-                  <span>像素网格精度 ({pixelGrid}px)</span>
+                  <span>{formatStudioTemplate(msg.pixelGridLabel, { value: pixelGrid })}</span>
                   <input
                     type="range"
                     min={24}
@@ -1367,7 +1523,7 @@ export function App() {
               )}
 
               <div className="field">
-                <label>宠物名称</label>
+                <label>{msg.petNameLabel}</label>
                 <input
                   className="input"
                   value={displayName}
@@ -1380,7 +1536,7 @@ export function App() {
               </div>
 
               <label className="toggle-row">
-                <span>画面大小 ({Math.round(scale * 100)}%)</span>
+                <span>{formatStudioTemplate(msg.scaleLabel, { percent: Math.round(scale * 100) })}</span>
                 <input
                   type="range"
                   min={0.55}
@@ -1393,28 +1549,28 @@ export function App() {
 
               <details className="dev-drawer">
                 <summary>
-                  <span>高级参数调整</span>
+                  <span>{msg.advancedDrawerTitle}</span>
                   <span>▾</span>
                 </summary>
                 <div className="dev-drawer-body">
                   <div className="field">
-                    <label>唯一标识 (英文/连字符)</label>
+                    <label>{msg.slugIdLabel}</label>
                     <input className="input" value={id} onChange={(e) => setId(e.target.value.toLowerCase())} />
                   </div>
                   <label className="toggle-row">
-                    <span>自动裁切透明留白</span>
+                    <span>{msg.autoTrimLabel}</span>
                     <input type="checkbox" checked={autoTrim} onChange={(e) => setAutoTrim(e.target.checked)} />
                   </label>
                   <label className="toggle-row">
-                    <span>实拍美颜提亮</span>
+                    <span>{msg.enhancePhotoLabel}</span>
                     <input type="checkbox" checked={enhancePhoto} onChange={(e) => setEnhancePhoto(e.target.checked)} />
                   </label>
                   <label className="toggle-row">
-                    <span>叠加状态小图标</span>
+                    <span>{msg.showBadgesLabel}</span>
                     <input type="checkbox" checked={showBadges} onChange={(e) => setShowBadges(e.target.checked)} />
                   </label>
                   <label className="toggle-row">
-                    <span>上下位置微调 ({offsetY}px)</span>
+                    <span>{formatStudioTemplate(msg.offsetYLabel, { value: offsetY })}</span>
                     <input
                       type="range"
                       min={-24}
@@ -1426,26 +1582,26 @@ export function App() {
                   </label>
                   <div className="field-grid">
                     <div className="field">
-                      <label>动效幅度</label>
+                      <label>{msg.motionIntensityLabel}</label>
                       <select
                         className="select"
                         value={intensity}
                         onChange={(e) => setIntensity(e.target.value as MotionIntensity)}
                       >
-                        <option value="subtle">克制</option>
-                        <option value="normal">标准</option>
-                        <option value="bouncy">活泼</option>
+                        <option value="subtle">{translateMotionIntensity('subtle', locale)}</option>
+                        <option value="normal">{translateMotionIntensity('normal', locale)}</option>
+                        <option value="bouncy">{translateMotionIntensity('bouncy', locale)}</option>
                       </select>
                     </div>
                     <div className="field">
-                      <label>渲染插值</label>
+                      <label>{msg.renderModeLabel}</label>
                       <select
                         className="select"
                         value={bakeConfig.renderMode}
                         onChange={(e) => setRenderMode(e.target.value as 'pixel' | 'smooth')}
                       >
-                        <option value="smooth">平滑插画</option>
-                        <option value="pixel">像素锐利</option>
+                        <option value="smooth">{sharedUi.renderSmooth}</option>
+                        <option value="pixel">{sharedUi.renderPixel}</option>
                       </select>
                     </div>
                   </div>
@@ -1459,7 +1615,7 @@ export function App() {
         <section className="panel">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <h2 className="section-title" style={{ margin: 0, fontSize: 13.5 }}>
-              桌面效果预览 · {displayName}
+              {formatStudioTemplate(msg.previewHeaderTitle, { name: displayName })}
             </h2>
           </div>
 
@@ -1469,14 +1625,15 @@ export function App() {
                 bitmaps={bitmaps}
                 activeRow={activeRow}
                 config={bakeConfig}
+                locale={locale}
                 bubbleText={activeBubble}
                 backdrop={backdrop}
                 onBackdropChange={setBackdrop}
               />
               <div>
-                <h2 className="section-title">看看不同心情状态</h2>
+                <h2 className="section-title">{msg.moodSectionTitle}</h2>
                 <div className="action-pills">
-                  {CONSUMER_MOODS.map((m) => (
+                  {consumerMoods.map((m) => (
                     <button
                       key={m.row}
                       type="button"
@@ -1492,14 +1649,24 @@ export function App() {
           ) : (
             <>
               <label className="toggle-row">
-                <span>显示 {CELL_WIDTH}×{CELL_HEIGHT} 对齐辅助线与行标签</span>
+                <span>
+                  {formatStudioTemplate(msg.gridOverlayToggleLabel, {
+                    width: CELL_WIDTH,
+                    height: CELL_HEIGHT,
+                  })}
+                </span>
                 <input
                   type="checkbox"
                   checked={showGridOverlay}
                   onChange={(e) => setShowGridOverlay(e.target.checked)}
                 />
               </label>
-              <GridInspector bitmaps={bitmaps} config={bakeConfig} showGridOverlay={showGridOverlay} />
+              <GridInspector
+                bitmaps={bitmaps}
+                config={bakeConfig}
+                locale={locale}
+                showGridOverlay={showGridOverlay}
+              />
             </>
           )}
 
@@ -1511,29 +1678,37 @@ export function App() {
               onClick={() => void handleApplyToDesktopPet()}
             >
               <IconSparkleSendSvg />
-              一键换到桌面宠物
+              {msg.applyToDesktopBtn}
             </button>
             <button
               type="button"
               className="btn"
               disabled={busy || !bitmaps.default || !manifestCheck.valid}
               onClick={() => void handleExportSimple()}
-              title="导出轻量皮肤分享包 (.zip)，可发给朋友导入或向开源仓库投稿"
+              title={msg.exportShareZipTooltip}
             >
-              导出分享包 (.zip)
+              {msg.exportShareZipBtn}
             </button>
           </div>
 
           {!manifestCheck.valid && (
             <div style={{ color: 'var(--danger)', fontSize: 12 }}>
-              校验未通过：{manifestCheck.errors.join('；')}
+              {formatStudioTemplate(msg.validationFailedPrefix, {
+                errors: manifestCheck.errors.join('; '),
+              })}
             </div>
           )}
           {exportStatus && <div className="status-note">{exportStatus}</div>}
 
           <details className="dev-drawer">
             <summary>
-              <span>高级调试与兼容 Codex 导出（OpenPets v{spriteVersion} · {dims.width}×{dims.height}）</span>
+              <span>
+                {formatStudioTemplate(msg.debugExportDrawerTitle, {
+                  version: spriteVersion,
+                  width: dims.width,
+                  height: dims.height,
+                })}
+              </span>
               <span>▾</span>
             </summary>
             <div className="dev-drawer-body">
@@ -1543,19 +1718,24 @@ export function App() {
                   className={`chip-btn ${!showGrid ? 'active' : ''}`}
                   onClick={() => setShowGrid(false)}
                 >
-                  单宠动画舞台
+                  {msg.singleStageViewBtn}
                 </button>
                 <button
                   type="button"
                   className={`chip-btn ${showGrid ? 'active' : ''}`}
                   onClick={() => setShowGrid(true)}
                 >
-                  精灵图网格检查 ({dims.width}×{dims.height})
+                  {formatStudioTemplate(msg.gridInspectorViewBtn, {
+                    width: dims.width,
+                    height: dims.height,
+                  })}
                 </button>
               </div>
 
               <div>
-                <h2 className="section-title">全部动作行调试（R0–R{rowSpecs.length - 1}）</h2>
+                <h2 className="section-title">
+                  {formatStudioTemplate(msg.allActionRowsTitle, { maxRow: rowSpecs.length - 1 })}
+                </h2>
                 <div className="action-pills">
                   {rowSpecs.map((spec) => (
                     <button
@@ -1564,7 +1744,7 @@ export function App() {
                       className={`chip-btn ${activeRow === spec.id ? 'active' : ''}`}
                       onClick={() => setActiveRow(spec.id)}
                     >
-                      R{spec.row} {spec.labelZh}
+                      R{spec.row} {translateActionRow(spec.id, locale)}
                     </button>
                   ))}
                 </div>
@@ -1572,7 +1752,7 @@ export function App() {
 
               <div className="export-bar" style={{ paddingTop: 4 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <label style={{ fontSize: 12, fontWeight: 600 }}>导出格式:</label>
+                  <label style={{ fontSize: 12, fontWeight: 600 }}>{msg.exportFormatLabel}</label>
                   <select
                     className="select"
                     style={{ width: 'auto' }}
@@ -1597,7 +1777,7 @@ export function App() {
                     disabled={busy || !bitmaps.default || !manifestCheck.valid}
                     onClick={() => void handleExportOpenPets()}
                   >
-                    导出兼容 Codex 包 (OpenPets ZIP)
+                    {msg.exportOpenPetsBtn}
                   </button>
                 </div>
               </div>

@@ -221,7 +221,7 @@ final class PetView: NSView, NSTextFieldDelegate {
     var suppressDockAndBubble = false {
         didSet { needsDisplay = true }
     }
-    var composerPlaceholder = "开始新聊天" {
+    var composerPlaceholder = L10n.tr("composer.placeholder") {
         didSet { syncComposerVisibility() }
     }
 
@@ -407,7 +407,7 @@ final class PetView: NSView, NSTextFieldDelegate {
         promptField.drawsBackground = false
         promptField.focusRingType = .none
         promptField.font = NSFont.systemFont(ofSize: 12.5, weight: .regular)
-        promptField.placeholderString = "开始新聊天"
+        promptField.placeholderString = L10n.tr("composer.placeholder")
         promptField.delegate = self
         promptField.isHidden = true
         if let cell = promptField.cell as? NSTextFieldCell {
@@ -439,13 +439,21 @@ final class PetView: NSView, NSTextFieldDelegate {
         window?.makeFirstResponder(promptField)
     }
 
+    func refreshLocalization() {
+        composerPlaceholder = L10n.tr("composer.placeholder")
+        syncComposerVisibility()
+        needsDisplay = true
+    }
+
     private func syncComposerVisibility() {
         let editing = (dockMode == .composer || dockMode == .voice)
         if !editing {
             promptField.isHidden = true
         }
         if dockMode == .voice {
-            promptField.placeholderString = isVoiceListening ? "正在聆听，请说话..." : "确认或编辑语音内容..."
+            promptField.placeholderString = isVoiceListening
+                ? L10n.tr("voice.listeningPlaceholder")
+                : L10n.tr("voice.confirmPlaceholder")
         } else {
             promptField.placeholderString = composerPlaceholder
         }
@@ -1322,19 +1330,31 @@ final class PetView: NSView, NSTextFieldDelegate {
 
         // 1. Active context items & quick clear
         if composerContext.activeItemCount > 0 {
-            let hdr = NSMenuItem(title: "已附加上下文 (\(composerContext.activeItemCount))", action: nil, keyEquivalent: "")
+            let hdr = NSMenuItem(
+                title: L10n.fmt("composer.attachedHeader", ["count": "\(composerContext.activeItemCount)"]),
+                action: nil,
+                keyEquivalent: ""
+            )
             hdr.isEnabled = false
             menu.addItem(hdr)
 
             if let cmd = composerContext.slashCommand {
-                let item = NSMenuItem(title: "移除指令: \(cmd)", action: #selector(menuClearSlashCommand), keyEquivalent: "")
+                let item = NSMenuItem(
+                    title: L10n.fmt("composer.removeSlash", ["cmd": cmd]),
+                    action: #selector(menuClearSlashCommand),
+                    keyEquivalent: ""
+                )
                 item.target = self
                 item.state = .on
                 menu.addItem(item)
             }
             if let wp = composerContext.selectedWorkspacePath {
                 let name = URL(fileURLWithPath: wp).lastPathComponent
-                let item = NSMenuItem(title: "取消工作区: \(name)", action: #selector(menuClearWorkspace), keyEquivalent: "")
+                let item = NSMenuItem(
+                    title: L10n.fmt("composer.clearWorkspace", ["name": name]),
+                    action: #selector(menuClearWorkspace),
+                    keyEquivalent: ""
+                )
                 item.target = self
                 item.state = .on
                 menu.addItem(item)
@@ -1346,41 +1366,41 @@ final class PetView: NSView, NSTextFieldDelegate {
                 item.state = .on
                 menu.addItem(item)
             }
-            let clearAll = NSMenuItem(title: "清空本次附加内容", action: #selector(menuClearAllAttachments), keyEquivalent: "")
+            let clearAll = NSMenuItem(title: L10n.tr("composer.clearAllAttachments"), action: #selector(menuClearAllAttachments), keyEquivalent: "")
             clearAll.target = self
             menu.addItem(clearAll)
             menu.addItem(NSMenuItem.separator())
         }
 
         // 2. Media & Clipboard
-        let addFilesItem = NSMenuItem(title: "添加图片或文件…", action: #selector(menuAddImagesOrFiles), keyEquivalent: "")
+        let addFilesItem = NSMenuItem(title: L10n.tr("composer.addImagesOrFiles"), action: #selector(menuAddImagesOrFiles), keyEquivalent: "")
         addFilesItem.target = self
         menu.addItem(addFilesItem)
 
-        let pasteImgItem = NSMenuItem(title: "粘贴剪贴板图片 (⌘V)", action: #selector(menuPasteClipboardImage), keyEquivalent: "")
+        let pasteImgItem = NSMenuItem(title: L10n.tr("composer.pasteImage"), action: #selector(menuPasteClipboardImage), keyEquivalent: "")
         pasteImgItem.target = self
         pasteImgItem.isEnabled = composerContext.clipboardHasImageOrFiles()
         menu.addItem(pasteImgItem)
 
-        let quoteItem = NSMenuItem(title: "引用剪贴板文本 (Quote)", action: #selector(menuQuoteClipboardText), keyEquivalent: "")
+        let quoteItem = NSMenuItem(title: L10n.tr("composer.quoteText"), action: #selector(menuQuoteClipboardText), keyEquivalent: "")
         quoteItem.target = self
         quoteItem.isEnabled = (composerContext.clipboardPlainText() != nil)
         menu.addItem(quoteItem)
 
         // 3. @ Mentions submenu
-        let mentionsRoot = NSMenuItem(title: "@ 提及上下文 (Mentions)", action: nil, keyEquivalent: "")
+        let mentionsRoot = NSMenuItem(title: L10n.tr("composer.mentionsRoot"), action: nil, keyEquivalent: "")
         let mentionsMenu = NSMenu()
 
-        let mentionPathItem = NSMenuItem(title: "提及文件或文件夹…", action: #selector(menuMentionFilesOrFolders), keyEquivalent: "")
+        let mentionPathItem = NSMenuItem(title: L10n.tr("composer.mentionPaths"), action: #selector(menuMentionFilesOrFolders), keyEquivalent: "")
         mentionPathItem.target = self
         mentionsMenu.addItem(mentionPathItem)
 
         // Rules submenu
-        let rulesRoot = NSMenuItem(title: "附加规则 (Rules)", action: nil, keyEquivalent: "")
+        let rulesRoot = NSMenuItem(title: L10n.tr("composer.rulesRoot"), action: nil, keyEquivalent: "")
         let rulesMenu = NSMenu()
         let discoveredRules = ComposerContextState.discoverRules(workspacePath: composerContext.selectedWorkspacePath)
         if discoveredRules.isEmpty {
-            let emptyRule = NSMenuItem(title: "暂无可用规则文件", action: nil, keyEquivalent: "")
+            let emptyRule = NSMenuItem(title: L10n.tr("composer.noRules"), action: nil, keyEquivalent: "")
             emptyRule.isEnabled = false
             rulesMenu.addItem(emptyRule)
         } else {
@@ -1395,11 +1415,11 @@ final class PetView: NSView, NSTextFieldDelegate {
         mentionsMenu.addItem(rulesRoot)
 
         // Past conversations submenu
-        let convsRoot = NSMenuItem(title: "引用历史对话 (Conversations)", action: nil, keyEquivalent: "")
+        let convsRoot = NSMenuItem(title: L10n.tr("composer.convsRoot"), action: nil, keyEquivalent: "")
         let convsMenu = NSMenu()
         let mergedConvs = collectRecentConversationsForMenu()
         if mergedConvs.isEmpty {
-            let emptyConv = NSMenuItem(title: "暂无历史对话", action: nil, keyEquivalent: "")
+            let emptyConv = NSMenuItem(title: L10n.tr("composer.noConvs"), action: nil, keyEquivalent: "")
             emptyConv.isEnabled = false
             convsMenu.addItem(emptyConv)
         } else {
@@ -1418,9 +1438,9 @@ final class PetView: NSView, NSTextFieldDelegate {
         menu.addItem(mentionsRoot)
 
         // 4. / Slash Commands submenu
-        let slashRoot = NSMenuItem(title: "/ 快捷指令 (Slash Commands)", action: nil, keyEquivalent: "")
+        let slashRoot = NSMenuItem(title: L10n.tr("composer.slashRoot"), action: nil, keyEquivalent: "")
         let slashMenu = NSMenu()
-        let noSlash = NSMenuItem(title: "不使用指令", action: #selector(menuClearSlashCommand), keyEquivalent: "")
+        let noSlash = NSMenuItem(title: L10n.tr("composer.noSlash"), action: #selector(menuClearSlashCommand), keyEquivalent: "")
         noSlash.target = self
         noSlash.state = (composerContext.slashCommand == nil) ? .on : .off
         slashMenu.addItem(noSlash)
@@ -1438,9 +1458,9 @@ final class PetView: NSView, NSTextFieldDelegate {
         menu.addItem(NSMenuItem.separator())
 
         // 5. Workspace / Project submenu
-        let wsRoot = NSMenuItem(title: "工作区与项目", action: nil, keyEquivalent: "")
+        let wsRoot = NSMenuItem(title: L10n.tr("composer.workspaceRoot"), action: nil, keyEquivalent: "")
         let wsMenu = NSMenu()
-        let defaultWs = NSMenuItem(title: "默认全局环境", action: #selector(menuSelectDefaultWorkspace), keyEquivalent: "")
+        let defaultWs = NSMenuItem(title: L10n.tr("composer.defaultWorkspace"), action: #selector(menuSelectDefaultWorkspace), keyEquivalent: "")
         defaultWs.target = self
         defaultWs.state = (composerContext.selectedWorkspacePath == nil && composerContext.selectedProjectId.isEmpty) ? .on : .off
         wsMenu.addItem(defaultWs)
@@ -1462,7 +1482,7 @@ final class PetView: NSView, NSTextFieldDelegate {
         if !projIds.isEmpty {
             wsMenu.addItem(NSMenuItem.separator())
             for pid in projIds {
-                let pItem = NSMenuItem(title: "项目: \(pid)", action: #selector(menuPickProjectId(_:)), keyEquivalent: "")
+                let pItem = NSMenuItem(title: L10n.fmt("composer.projectPrefix", ["id": pid]), action: #selector(menuPickProjectId(_:)), keyEquivalent: "")
                 pItem.target = self
                 pItem.representedObject = MenuBox(pid)
                 pItem.state = (composerContext.selectedProjectId == pid) ? .on : .off
@@ -1471,7 +1491,7 @@ final class PetView: NSView, NSTextFieldDelegate {
         }
 
         wsMenu.addItem(NSMenuItem.separator())
-        let pickFolder = NSMenuItem(title: "选择本地工作区目录…", action: #selector(menuChooseWorkspaceFolder), keyEquivalent: "")
+        let pickFolder = NSMenuItem(title: L10n.tr("composer.chooseWorkspace"), action: #selector(menuChooseWorkspaceFolder), keyEquivalent: "")
         pickFolder.target = self
         wsMenu.addItem(pickFolder)
 
@@ -1479,12 +1499,12 @@ final class PetView: NSView, NSTextFieldDelegate {
         menu.addItem(wsRoot)
 
         // 6. Model selector submenu
-        let modelRoot = NSMenuItem(title: "模型 (\(selectedModelLabel()))", action: nil, keyEquivalent: "")
+        let modelRoot = NSMenuItem(title: L10n.fmt("composer.modelRoot", ["model": selectedModelLabel()]), action: nil, keyEquivalent: "")
         let modelMenu = NSMenu()
         let models: [(String, String)] = [
-            ("Flash (快速默认)", "flash"),
-            ("Pro (深度推理)", "pro"),
-            ("Flash Lite (极简)", "flash_lite"),
+            (L10n.tr("composer.modelFlash"), "flash"),
+            (L10n.tr("composer.modelPro"), "pro"),
+            (L10n.tr("composer.modelFlashLite"), "flash_lite"),
         ]
         for (idx, m) in models.enumerated() {
             let item = NSMenuItem(title: m.0, action: #selector(pickModel(_:)), keyEquivalent: "")
@@ -1499,16 +1519,16 @@ final class PetView: NSView, NSTextFieldDelegate {
         menu.addItem(NSMenuItem.separator())
 
         // 7. Handoff & collapse
-        let autoFocusItem = NSMenuItem(title: "发送后自动切回 AGY", action: #selector(menuToggleAutoOpenAgy), keyEquivalent: "")
+        let autoFocusItem = NSMenuItem(title: L10n.tr("composer.autoOpenAgy"), action: #selector(menuToggleAutoOpenAgy), keyEquivalent: "")
         autoFocusItem.target = self
         autoFocusItem.state = composerContext.autoOpenAgyAfterSend ? .on : .off
         menu.addItem(autoFocusItem)
 
-        let handoffItem = NSMenuItem(title: "带着当前草稿切回 AGY ↗", action: #selector(menuHandOffDraftToAgy), keyEquivalent: "")
+        let handoffItem = NSMenuItem(title: L10n.tr("composer.handoffDraft"), action: #selector(menuHandOffDraftToAgy), keyEquivalent: "")
         handoffItem.target = self
         menu.addItem(handoffItem)
 
-        let cancelItem = NSMenuItem(title: "收起输入框 (Esc)", action: #selector(handleCancelFromMenu), keyEquivalent: "")
+        let cancelItem = NSMenuItem(title: L10n.tr("composer.collapse"), action: #selector(handleCancelFromMenu), keyEquivalent: "")
         cancelItem.target = self
         menu.addItem(cancelItem)
 
@@ -1589,7 +1609,7 @@ final class PetView: NSView, NSTextFieldDelegate {
     }
 
     @objc private func menuAddImagesOrFiles() {
-        presentOpenPanel(title: "选择要附加的图片或文件", chooseFiles: true, chooseDirectories: false, allowMultiple: true) { [weak self] urls in
+        presentOpenPanel(title: L10n.tr("composer.panelAttachFiles"), chooseFiles: true, chooseDirectories: false, allowMultiple: true) { [weak self] urls in
             self?.composerContext.addFiles(urls: urls)
         }
     }
@@ -1605,7 +1625,7 @@ final class PetView: NSView, NSTextFieldDelegate {
     }
 
     @objc private func menuMentionFilesOrFolders() {
-        presentOpenPanel(title: "选择要提及的文件或文件夹", chooseFiles: true, chooseDirectories: true, allowMultiple: true) { [weak self] urls in
+        presentOpenPanel(title: L10n.tr("composer.panelMentionPaths"), chooseFiles: true, chooseDirectories: true, allowMultiple: true) { [weak self] urls in
             self?.composerContext.addFiles(urls: urls)
         }
     }
@@ -1646,7 +1666,7 @@ final class PetView: NSView, NSTextFieldDelegate {
     }
 
     @objc private func menuChooseWorkspaceFolder() {
-        presentOpenPanel(title: "选择本地工作区目录", chooseFiles: false, chooseDirectories: true, allowMultiple: false) { [weak self] urls in
+        presentOpenPanel(title: L10n.tr("composer.panelChooseWorkspace"), chooseFiles: false, chooseDirectories: true, allowMultiple: false) { [weak self] urls in
             if let dir = urls.first {
                 self?.composerContext.selectedWorkspacePath = dir.path
             }

@@ -8,9 +8,9 @@ enum ControlCenterTab: Int, CaseIterable {
 
     var title: String {
         switch self {
-        case .wardrobe: return "宠物衣橱"
-        case .appearance: return "外观与陪伴"
-        case .interactions: return "互动玩法"
+        case .wardrobe: return L10n.tr("cc.tab.wardrobe")
+        case .appearance: return L10n.tr("cc.tab.appearance")
+        case .interactions: return L10n.tr("cc.tab.interactions")
         }
     }
 }
@@ -18,6 +18,7 @@ enum ControlCenterTab: Int, CaseIterable {
 struct ControlCenterSnapshot {
     var skins: [LoadedSkin]
     var activeSkinId: String
+    var languageSetting: String
     var petSize: CGFloat
     var petOpacity: CGFloat
     var alwaysShowDock: Bool
@@ -61,17 +62,17 @@ private final class ControlSkinCardView: NSView {
         addSubview(imgView)
 
         if isSelected {
-            let pill = NSTextField(labelWithString: "使用中")
+            let pill = NSTextField(labelWithString: L10n.tr("cc.badgeInUse"))
             pill.font = .systemFont(ofSize: 9.5, weight: .bold)
             pill.textColor = .white
             pill.alignment = .center
             pill.wantsLayer = true
             pill.layer?.backgroundColor = NSColor(calibratedRed: 0.976, green: 0.451, blue: 0.086, alpha: 1.0).cgColor
             pill.layer?.cornerRadius = 6
-            pill.frame = NSRect(x: frame.width - 46, y: frame.height - 20, width: 40, height: 14)
+            pill.frame = NSRect(x: frame.width - 50, y: frame.height - 20, width: 44, height: 14)
             addSubview(pill)
         } else if case .procedural3D = skin.kind {
-            let b3d = NSTextField(labelWithString: "真3D")
+            let b3d = NSTextField(labelWithString: L10n.tr("cc.badgeTrue3D"))
             b3d.font = .systemFont(ofSize: 9, weight: .bold)
             b3d.textColor = .white
             b3d.alignment = .center
@@ -91,18 +92,18 @@ private final class ControlSkinCardView: NSView {
             b3d.frame = NSRect(x: frame.width - 42, y: frame.height - 19, width: 36, height: 13)
             addSubview(b3d)
         } else if skin.prefersPixelCrisp {
-            let px = NSTextField(labelWithString: "像素")
+            let px = NSTextField(labelWithString: L10n.tr("cc.badgePixel"))
             px.font = .systemFont(ofSize: 9, weight: .semibold)
             px.textColor = .secondaryLabelColor
             px.alignment = .center
             px.wantsLayer = true
             px.layer?.backgroundColor = NSColor.quaternaryLabelColor.cgColor
             px.layer?.cornerRadius = 5
-            px.frame = NSRect(x: frame.width - 34, y: frame.height - 19, width: 28, height: 13)
+            px.frame = NSRect(x: frame.width - 38, y: frame.height - 19, width: 32, height: 13)
             addSubview(px)
         }
 
-        let nameLabel = NSTextField(labelWithString: skin.displayName)
+        let nameLabel = NSTextField(labelWithString: skin.localizedDisplayName)
         nameLabel.font = .systemFont(ofSize: 11.5, weight: isSelected ? .bold : .medium)
         nameLabel.textColor = .labelColor
         nameLabel.alignment = .center
@@ -110,7 +111,7 @@ private final class ControlSkinCardView: NSView {
         nameLabel.frame = NSRect(x: 6, y: 18, width: frame.width - 12, height: 17)
         addSubview(nameLabel)
 
-        let subText = skin.theme ?? skin.sourceLabel
+        let subText = skin.localizedThemeOrSource
         let subLabel = NSTextField(labelWithString: subText)
         subLabel.font = .systemFont(ofSize: 9.5, weight: .regular)
         subLabel.textColor = .tertiaryLabelColor
@@ -154,12 +155,15 @@ final class PetControlCenterController: NSWindowController {
     var onOpenStudio: (() -> Void)?
     var onImportSkin: (() -> Void)?
     var onReloadSkins: (() -> Void)?
+    var onSelectLanguage: ((String) -> Void)?
 
     private var currentTab: ControlCenterTab = .wardrobe
-    private var selectedThemeFilter: String = "全部"
+    private var selectedThemeFilterKey: String = "__all__"
+    private var activeThemeFilterKeys: [String] = []
     private var snapshot: ControlCenterSnapshot?
     private var thumbCache: [String: NSImage] = [:]
 
+    private let titleLabel = NSTextField(labelWithString: "")
     private let headerSubtitleLabel = NSTextField(labelWithString: "")
     private let statusBadgeLabel = NSTextField(labelWithString: "")
     private let tabControl = NSSegmentedControl(labels: ControlCenterTab.allCases.map(\.title), trackingMode: .selectOne, target: nil, action: nil)
@@ -176,7 +180,7 @@ final class PetControlCenterController: NSWindowController {
             backing: .buffered,
             defer: false
         )
-        win.title = "PetPet 控制中心"
+        win.title = L10n.tr("cc.windowTitle")
         win.titleVisibility = .hidden
         win.titlebarAppearsTransparent = true
         win.isReleasedWhenClosed = false
@@ -225,7 +229,7 @@ final class PetControlCenterController: NSWindowController {
         logoView.image = Self.loadAppLogoImage()
         header.addSubview(logoView)
 
-        let titleLabel = NSTextField(labelWithString: "PetPet 控制中心")
+        titleLabel.stringValue = L10n.tr("cc.windowTitle")
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         titleLabel.font = .systemFont(ofSize: 17, weight: .bold)
         titleLabel.textColor = .labelColor
@@ -297,15 +301,24 @@ final class PetControlCenterController: NSWindowController {
 
     private func renderHeaderAndActiveTab() {
         guard let snap = snapshot else { return }
-        let activeName = snap.skins.first(where: { $0.id == snap.activeSkinId })?.displayName ?? snap.activeSkinId
-        headerSubtitleLabel.stringValue = "当前桌面宠物：\(activeName) · 今日已完成 \(snap.todayCompleted) 次对话"
+        window?.title = L10n.tr("cc.windowTitle")
+        titleLabel.stringValue = L10n.tr("cc.windowTitle")
+        for tab in ControlCenterTab.allCases {
+            tabControl.setLabel(tab.title, forSegment: tab.rawValue)
+        }
+
+        let activeName = snap.skins.first(where: { $0.id == snap.activeSkinId })?.localizedDisplayName ?? snap.activeSkinId
+        headerSubtitleLabel.stringValue = L10n.fmt(
+            "cc.headerSub",
+            ["name": activeName, "count": "\(snap.todayCompleted)"]
+        )
 
         if snap.agyConnected {
-            statusBadgeLabel.stringValue = "  ● 已连接 AGY  "
+            statusBadgeLabel.stringValue = L10n.tr("cc.statusConnected")
             statusBadgeLabel.textColor = NSColor(calibratedRed: 0.04, green: 0.56, blue: 0.30, alpha: 1.0)
             statusBadgeLabel.layer?.backgroundColor = NSColor(calibratedRed: 0.08, green: 0.72, blue: 0.42, alpha: 0.14).cgColor
         } else {
-            statusBadgeLabel.stringValue = "  ○ 独立陪伴中  "
+            statusBadgeLabel.stringValue = L10n.tr("cc.statusStandalone")
             statusBadgeLabel.textColor = .secondaryLabelColor
             statusBadgeLabel.layer?.backgroundColor = NSColor.quaternaryLabelColor.cgColor
         }
@@ -324,19 +337,20 @@ final class PetControlCenterController: NSWindowController {
     // MARK: - Tab 1: Wardrobe
 
     private func buildWardrobeTab(in root: NSView, snap: ControlCenterSnapshot) {
-        var themes: [String] = ["全部"]
+        var filterKeys: [String] = ["__all__"]
         let hasLocal = snap.skins.contains { $0.sourceLabel != "内置精选" }
-        if hasLocal { themes.append("本地定制") }
+        if hasLocal { filterKeys.append("__local__") }
         var seenTheme = Set<String>()
         for skin in snap.skins where skin.sourceLabel == "内置精选" {
             let t = skin.theme ?? "精选宠物"
             if seenTheme.insert(t).inserted {
-                themes.append(t)
+                filterKeys.append(t)
             }
         }
-        if !themes.contains(selectedThemeFilter) {
-            selectedThemeFilter = "全部"
+        if !filterKeys.contains(selectedThemeFilterKey) {
+            selectedThemeFilterKey = "__all__"
         }
+        activeThemeFilterKeys = filterKeys
 
         // Theme filter scroll row
         let filterScroll = NSScrollView()
@@ -348,9 +362,13 @@ final class PetControlCenterController: NSWindowController {
 
         let filterDoc = FlippedStackContentView(frame: NSRect(x: 0, y: 0, width: 676, height: 32))
         var fx: CGFloat = 0
-        for (idx, t) in themes.enumerated() {
-            let isSelected = (t == selectedThemeFilter)
-            let btn = NSButton(title: t, target: self, action: #selector(handlePickThemeFilter(_:)))
+        for (idx, fKey) in filterKeys.enumerated() {
+            let isSelected = (fKey == selectedThemeFilterKey)
+            let btn = NSButton(
+                title: L10n.themeFilterTitle(fKey),
+                target: self,
+                action: #selector(handlePickThemeFilter(_:))
+            )
             btn.tag = idx
             btn.bezelStyle = .rounded
             btn.font = .systemFont(ofSize: 11.5, weight: isSelected ? .bold : .medium)
@@ -367,10 +385,10 @@ final class PetControlCenterController: NSWindowController {
         filterScroll.documentView = filterDoc
 
         let filtered = snap.skins.filter { skin in
-            switch selectedThemeFilter {
-            case "全部": return true
-            case "本地定制": return skin.sourceLabel != "内置精选"
-            default: return (skin.theme ?? "精选宠物") == selectedThemeFilter && skin.sourceLabel == "内置精选"
+            switch selectedThemeFilterKey {
+            case "__all__": return true
+            case "__local__": return skin.sourceLabel != "内置精选"
+            default: return (skin.theme ?? "精选宠物") == selectedThemeFilterKey && skin.sourceLabel == "内置精选"
             }
         }
 
@@ -411,24 +429,24 @@ final class PetControlCenterController: NSWindowController {
         footer.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(footer)
 
-        let studioBtn = NSButton(title: "AI 捏宠 / 传图定制 (Studio)", target: self, action: #selector(handleOpenStudio))
+        let studioBtn = NSButton(title: L10n.tr("cc.btnOpenStudio"), target: self, action: #selector(handleOpenStudio))
         studioBtn.translatesAutoresizingMaskIntoConstraints = false
         studioBtn.bezelStyle = .rounded
         studioBtn.bezelColor = NSColor(calibratedRed: 0.145, green: 0.388, blue: 0.922, alpha: 1.0)
         studioBtn.contentTintColor = .white
         footer.addSubview(studioBtn)
 
-        let importBtn = NSButton(title: "导入皮肤包…", target: self, action: #selector(handleImportSkin))
+        let importBtn = NSButton(title: L10n.tr("cc.btnImportSkin"), target: self, action: #selector(handleImportSkin))
         importBtn.translatesAutoresizingMaskIntoConstraints = false
         importBtn.bezelStyle = .rounded
         footer.addSubview(importBtn)
 
-        let reloadBtn = NSButton(title: "刷新衣橱", target: self, action: #selector(handleReloadSkins))
+        let reloadBtn = NSButton(title: L10n.tr("cc.btnReloadWardrobe"), target: self, action: #selector(handleReloadSkins))
         reloadBtn.translatesAutoresizingMaskIntoConstraints = false
         reloadBtn.bezelStyle = .rounded
         footer.addSubview(reloadBtn)
 
-        let countNote = NSTextField(labelWithString: "共 \(filtered.count) 款")
+        let countNote = NSTextField(labelWithString: L10n.fmt("cc.countTotal", ["count": "\(filtered.count)"]))
         countNote.translatesAutoresizingMaskIntoConstraints = false
         countNote.font = .systemFont(ofSize: 11.5, weight: .regular)
         countNote.textColor = .secondaryLabelColor
@@ -494,49 +512,98 @@ final class PetControlCenterController: NSWindowController {
             stack.trailingAnchor.constraint(equalTo: doc.trailingAnchor, constant: -8),
         ])
 
+        // Card 0: Interface Language
+        let langCard = makeSettingsCard(title: L10n.tr("cc.cardLanguageTitle"))
+        let langRow = NSStackView()
+        langRow.orientation = .horizontal
+        langRow.alignment = .centerY
+        langRow.spacing = 12
+
+        let langLeft = NSStackView()
+        langLeft.orientation = .vertical
+        langLeft.alignment = .leading
+        langLeft.spacing = 1
+        let langTitle = NSTextField(labelWithString: L10n.tr("cc.langLabel"))
+        langTitle.font = .systemFont(ofSize: 12.5, weight: .medium)
+        let langSub = NSTextField(labelWithString: L10n.tr("cc.langSubtitle"))
+        langSub.font = .systemFont(ofSize: 11)
+        langSub.textColor = .secondaryLabelColor
+        langLeft.addArrangedSubview(langTitle)
+        langLeft.addArrangedSubview(langSub)
+
+        let langSpacer = NSView()
+        langSpacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
+
+        let langOptions: [(code: String, label: String)] = [
+            ("system", L10n.tr("cc.langSystemShort")),
+            ("zh-CN", L10n.tr("menu.lang.zhCN")),
+            ("en", L10n.tr("menu.lang.en")),
+            ("ja", L10n.tr("menu.lang.ja")),
+        ]
+        let langSeg = NSSegmentedControl(
+            labels: langOptions.map(\.label),
+            trackingMode: .selectOne,
+            target: self,
+            action: #selector(handleLanguageSeg(_:))
+        )
+        let curLangCode = PetLanguageSetting.normalize(snap.languageSetting).rawValue
+        if let selIdx = langOptions.firstIndex(where: { $0.code == curLangCode }) {
+            langSeg.selectedSegment = selIdx
+        } else {
+            langSeg.selectedSegment = 0
+        }
+
+        langRow.addArrangedSubview(langLeft)
+        langRow.addArrangedSubview(langSpacer)
+        langRow.addArrangedSubview(langSeg)
+        langCard.bodyStack.addArrangedSubview(langRow)
+        langRow.widthAnchor.constraint(equalTo: langCard.bodyStack.widthAnchor).isActive = true
+        stack.addArrangedSubview(langCard.box)
+        langCard.box.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
         // Card 1: Size & Opacity
-        let card1 = makeSettingsCard(title: "桌面显示尺寸与透明度")
+        let card1 = makeSettingsCard(title: L10n.tr("cc.cardSizeOpacityTitle"))
         sizeValueLabel.stringValue = "\(Int(snap.petSize)) px"
         let sizeSlider = NSSlider(value: Double(snap.petSize), minValue: 80, maxValue: 200, target: self, action: #selector(handleSizeSlider(_:)))
         sizeSlider.isContinuous = true
-        card1.bodyStack.addArrangedSubview(makeSliderRow(title: "宠物大小", subtitle: "推荐使用 104px 清爽大小", slider: sizeSlider, valueLabel: sizeValueLabel))
+        card1.bodyStack.addArrangedSubview(makeSliderRow(title: L10n.tr("cc.sizeTitle"), subtitle: L10n.tr("cc.sizeSubtitle"), slider: sizeSlider, valueLabel: sizeValueLabel))
 
         opacityValueLabel.stringValue = "\(Int(round(snap.petOpacity * 100)))%"
         let opacitySlider = NSSlider(value: Double(round(snap.petOpacity * 100)), minValue: 40, maxValue: 100, target: self, action: #selector(handleOpacitySlider(_:)))
         opacitySlider.isContinuous = true
-        card1.bodyStack.addArrangedSubview(makeSliderRow(title: "整体透明度", subtitle: "需要专注看代码时可调低透明度", slider: opacitySlider, valueLabel: opacityValueLabel))
+        card1.bodyStack.addArrangedSubview(makeSliderRow(title: L10n.tr("cc.opacityTitle"), subtitle: L10n.tr("cc.opacitySubtitle"), slider: opacitySlider, valueLabel: opacityValueLabel))
         stack.addArrangedSubview(card1.box)
         card1.box.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
 
         // Card 2: Companion toggles
-        let card2 = makeSettingsCard(title: "陪伴习惯")
+        let card2 = makeSettingsCard(title: L10n.tr("cc.cardHabitsTitle"))
         card2.bodyStack.addArrangedSubview(makeSwitchRow(
-            title: "常驻底部快捷栏",
-            subtitle: "不移动鼠标到宠物身上也始终显示对话、语音和结果按钮",
+            title: L10n.tr("cc.alwaysDockTitle"),
+            subtitle: L10n.tr("cc.alwaysDockSub"),
             isOn: snap.alwaysShowDock,
             action: #selector(handleSwitchAlwaysShowDock(_:))
         ))
         card2.bodyStack.addArrangedSubview(makeSwitchRow(
-            title: "显示头顶状态气泡",
-            subtitle: "AI 思考、执行工具或完成任务时展示轻量进度提醒",
+            title: L10n.tr("cc.showBubbleTitle"),
+            subtitle: L10n.tr("cc.showBubbleSub"),
             isOn: snap.showBubble,
             action: #selector(handleSwitchShowBubble(_:))
         ))
         card2.bodyStack.addArrangedSubview(makeSwitchRow(
-            title: "闲置时自由卖萌",
-            subtitle: "空余时间宠物会偶尔在桌面上做出可爱小动作",
+            title: L10n.tr("cc.ambientTitle"),
+            subtitle: L10n.tr("cc.ambientSub"),
             isOn: snap.ambientEnabled,
             action: #selector(handleSwitchAmbient(_:))
         ))
         card2.bodyStack.addArrangedSubview(makeSwitchRow(
-            title: "闲置 3 分钟自动打盹 (Zzz)",
-            subtitle: "长时间未对话时宠物会蜷缩休息，有新任务会自动醒来",
+            title: L10n.tr("cc.sleepTitle"),
+            subtitle: L10n.tr("cc.sleepSub"),
             isOn: snap.sleepEnabled,
             action: #selector(handleSwitchSleep(_:))
         ))
         card2.bodyStack.addArrangedSubview(makeSwitchRow(
-            title: "鼠标穿透（不挡底层点击）",
-            subtitle: "开启后点击会直接穿透宠物落到下方的窗口上",
+            title: L10n.tr("cc.clickThroughTitle"),
+            subtitle: L10n.tr("cc.clickThroughSub"),
             isOn: snap.clickThrough,
             action: #selector(handleSwitchClickThrough(_:))
         ))
@@ -544,10 +611,10 @@ final class PetControlCenterController: NSWindowController {
         card2.box.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
 
         // Card 3: Window Snap
-        let card3 = makeSettingsCard(title: "窗口停靠位置")
+        let card3 = makeSettingsCard(title: L10n.tr("cc.cardSnapTitle"))
         card3.bodyStack.addArrangedSubview(makeSwitchRow(
-            title: "吸附在 Antigravity 窗口角落",
-            subtitle: "开启后宠物会自动跟着 AGY 主窗口边缘移动",
+            title: L10n.tr("cc.snapTitle"),
+            subtitle: L10n.tr("cc.snapSub"),
             isOn: snap.isSnapEnabled,
             action: #selector(handleSwitchSnap(_:))
         ))
@@ -569,7 +636,7 @@ final class PetControlCenterController: NSWindowController {
 
     private func buildInteractionsTab(in root: NSView, snap: ControlCenterSnapshot) {
         let activeSkin = snap.skins.first(where: { $0.id == snap.activeSkinId })
-        let summaryCard = makeSettingsCard(title: "当前宠物专属互动性格")
+        let summaryCard = makeSettingsCard(title: L10n.tr("cc.cardPersonalityTitle"))
 
         let heroRow = NSStackView()
         heroRow.orientation = .horizontal
@@ -588,11 +655,11 @@ final class PetControlCenterController: NSWindowController {
         infoStack.orientation = .vertical
         infoStack.alignment = .leading
         infoStack.spacing = 3
-        let titleLbl = NSTextField(labelWithString: "\(activeSkin?.displayName ?? snap.activeSkinId) · \(snap.activeArchetype.displayName)")
+        let titleLbl = NSTextField(labelWithString: "\(activeSkin?.localizedDisplayName ?? snap.activeSkinId) · \(snap.activeArchetype.displayName)")
         titleLbl.font = .systemFont(ofSize: 13.5, weight: .bold)
         let subLbl = NSTextField(labelWithString: snap.archetypeOverride == nil
-            ? "当前为自动匹配的专属性格，轻揉宠物或双击即可触发"
-            : "已手动指定为当前性格（默认匹配：\(snap.defaultArchetype.displayName)）")
+            ? L10n.tr("cc.personalityAutoSub")
+            : L10n.fmt("cc.personalityManualSub", ["defaultName": snap.defaultArchetype.displayName]))
         subLbl.font = .systemFont(ofSize: 11.5)
         subLbl.textColor = .secondaryLabelColor
         infoStack.addArrangedSubview(titleLbl)
@@ -603,14 +670,14 @@ final class PetControlCenterController: NSWindowController {
         spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
         heroRow.addArrangedSubview(spacer)
 
-        let playBtn = NSButton(title: "▶ 试玩一下", target: self, action: #selector(handlePlaySignature))
+        let playBtn = NSButton(title: L10n.tr("cc.btnTryNow"), target: self, action: #selector(handlePlaySignature))
         playBtn.bezelStyle = .rounded
         playBtn.bezelColor = NSColor(calibratedRed: 0.976, green: 0.451, blue: 0.086, alpha: 1.0)
         playBtn.contentTintColor = .white
         heroRow.addArrangedSubview(playBtn)
 
         if snap.archetypeOverride != nil {
-            let resetBtn = NSButton(title: "恢复默认", target: self, action: #selector(handleClearArchetype))
+            let resetBtn = NSButton(title: L10n.tr("cc.btnResetDefault"), target: self, action: #selector(handleClearArchetype))
             resetBtn.bezelStyle = .rounded
             heroRow.addArrangedSubview(resetBtn)
         }
@@ -618,7 +685,7 @@ final class PetControlCenterController: NSWindowController {
         heroRow.widthAnchor.constraint(equalTo: summaryCard.bodyStack.widthAnchor).isActive = true
 
         // 10 Personality Grid
-        let pickCard = makeSettingsCard(title: "切换你喜欢的互动反应（点选立即生效并试玩）")
+        let pickCard = makeSettingsCard(title: L10n.tr("cc.cardPickPersonalityTitle"))
         let allArchs = PetInteractionArchetype.allCases
         for rowIdx in stride(from: 0, to: allArchs.count, by: 2) {
             let row = NSStackView()
@@ -645,7 +712,7 @@ final class PetControlCenterController: NSWindowController {
         }
 
         // Tricks Card
-        let tricksCard = makeSettingsCard(title: "小剧场动作快捷触发")
+        let tricksCard = makeSettingsCard(title: L10n.tr("cc.cardTricksTitle"))
         let trickRow = NSStackView()
         trickRow.orientation = .horizontal
         trickRow.spacing = 8
@@ -655,7 +722,7 @@ final class PetControlCenterController: NSWindowController {
             b.bezelStyle = .rounded
             trickRow.addArrangedSubview(b)
         }
-        let sleepBtn = NSButton(title: "打盹 (Zzz)", target: self, action: #selector(handlePlaySleep))
+        let sleepBtn = NSButton(title: L10n.tr("cc.btnSleepZzz"), target: self, action: #selector(handlePlaySleep))
         sleepBtn.bezelStyle = .rounded
         trickRow.addArrangedSubview(sleepBtn)
         tricksCard.bodyStack.addArrangedSubview(trickRow)
@@ -822,8 +889,17 @@ final class PetControlCenterController: NSWindowController {
     }
 
     @objc private func handlePickThemeFilter(_ sender: NSButton) {
-        selectedThemeFilter = sender.title
+        let idx = sender.tag
+        guard idx >= 0 && idx < activeThemeFilterKeys.count else { return }
+        selectedThemeFilterKey = activeThemeFilterKeys[idx]
         renderHeaderAndActiveTab()
+    }
+
+    @objc private func handleLanguageSeg(_ sender: NSSegmentedControl) {
+        let codes = ["system", "zh-CN", "en", "ja"]
+        let idx = sender.selectedSegment
+        guard idx >= 0 && idx < codes.count else { return }
+        onSelectLanguage?(codes[idx])
     }
 
     @objc private func handleSizeSlider(_ sender: NSSlider) {

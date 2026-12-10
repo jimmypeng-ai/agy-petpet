@@ -26,6 +26,17 @@ struct LoadedSkin {
     let kind: SkinKind
     let prefersPixelCrisp: Bool
     let customFolderURL: URL?
+
+    var localizedDisplayName: String {
+        return L10n.skinName(id: id, fallback: displayName)
+    }
+
+    var localizedThemeOrSource: String {
+        if let t = theme, !t.isEmpty {
+            return L10n.theme(t)
+        }
+        return L10n.sourceLabel(sourceLabel)
+    }
 }
 
 enum SkinImportError: LocalizedError {
@@ -35,9 +46,9 @@ enum SkinImportError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case let .invalidArchive(msg): return "皮肤包校验失败：\(msg)"
-        case let .unsupportedFile(msg): return "不支持的皮肤文件：\(msg)"
-        case .missingManifest: return "目录或压缩包内缺少 pet.json"
+        case let .invalidArchive(msg): return L10n.fmt("err.skinInvalidArchive", ["msg": msg])
+        case let .unsupportedFile(msg): return L10n.fmt("err.skinUnsupportedFile", ["msg": msg])
+        case .missingManifest: return L10n.tr("err.skinMissingManifest")
         }
     }
 }
@@ -169,6 +180,26 @@ final class SkinLoader {
         return candidates.first { fm.fileExists(atPath: $0.appendingPathComponent("registry.json").path) || fm.fileExists(atPath: $0.path) }
     }
 
+    static func resolvedStudioHtmlFileURL() -> URL? {
+        let fm = FileManager.default
+        let repoRoot = Bundle.main.bundleURL
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        var candidates: [URL] = [
+            repoRoot.appendingPathComponent("plugin/mcp-server/dist/studio.html"),
+            repoRoot.appendingPathComponent("packages/studio/dist-web/index.html"),
+        ]
+        if let resHtml = Bundle.main.resourceURL?.appendingPathComponent("studio.html") {
+            candidates.append(resHtml)
+        }
+        candidates.append(
+            fm.homeDirectoryForCurrentUser.appendingPathComponent(".gemini/config/plugins/petpet/mcp-server/dist/studio.html")
+        )
+        return candidates.first { fm.fileExists(atPath: $0.path) }
+    }
+
     static func ensureLocalSkinsDirExists() {
         try? FileManager.default.createDirectory(at: localSkinsDir, withIntermediateDirectories: true)
     }
@@ -270,7 +301,7 @@ final class SkinLoader {
         let fm = FileManager.default
         var isDir: ObjCBool = false
         guard fm.fileExists(atPath: sourceURL.path, isDirectory: &isDir) else {
-            throw SkinImportError.unsupportedFile("文件不存在")
+            throw SkinImportError.unsupportedFile(L10n.tr("err.fileNotExist"))
         }
 
         if isDir.boolValue {
@@ -294,11 +325,11 @@ final class SkinLoader {
         if ext == "zip" {
             let entries = try listZipEntries(sourceURL)
             guard !entries.isEmpty else {
-                throw SkinImportError.invalidArchive("压缩包为空")
+                throw SkinImportError.invalidArchive(L10n.tr("err.archiveEmpty"))
             }
             for entry in entries {
                 if entry.hasPrefix("/") || entry.contains("..") {
-                    throw SkinImportError.invalidArchive("存在不安全路径 \(entry)")
+                    throw SkinImportError.invalidArchive(L10n.fmt("err.unsafePath", ["entry": entry]))
                 }
             }
 
@@ -314,7 +345,7 @@ final class SkinLoader {
             try unzip.run()
             unzip.waitUntilExit()
             guard unzip.terminationStatus == 0 else {
-                let msg = String(data: errPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? "解压失败"
+                let msg = String(data: errPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? L10n.tr("err.unzipFailed")
                 throw SkinImportError.invalidArchive(msg)
             }
 
@@ -364,7 +395,7 @@ final class SkinLoader {
         try proc.run()
         proc.waitUntilExit()
         guard proc.terminationStatus == 0 else {
-            throw SkinImportError.invalidArchive("无法读取 ZIP 目录")
+            throw SkinImportError.invalidArchive(L10n.tr("err.zipReadFailed"))
         }
         let raw = String(data: outPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
         return raw.split(separator: "\n").map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }

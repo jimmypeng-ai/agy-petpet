@@ -13,11 +13,21 @@ enum CustomSkinSlot: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .idle: return "主图 (必填)"
-        case .running: return "干活中"
-        case .waiting: return "等待中"
-        case .done: return "已完成"
-        case .failed: return "报错"
+        case .idle: return L10n.tr("cust.slotIdle")
+        case .running: return L10n.tr("cust.slotRunning")
+        case .waiting: return L10n.tr("cust.slotWaiting")
+        case .done: return L10n.tr("cust.slotDone")
+        case .failed: return L10n.tr("cust.slotFailed")
+        }
+    }
+
+    var shortTitle: String {
+        switch self {
+        case .idle: return L10n.tr("cust.shortIdle")
+        case .running: return L10n.tr("cust.shortRunning")
+        case .waiting: return L10n.tr("cust.shortWaiting")
+        case .done: return L10n.tr("cust.shortDone")
+        case .failed: return L10n.tr("cust.shortFailed")
         }
     }
 
@@ -774,7 +784,7 @@ private final class CustomizerPreviewView: NSView {
                 .font: NSFont.systemFont(ofSize: 11.5, weight: .medium),
                 .foregroundColor: NSColor.secondaryLabelColor,
             ]
-            let s = NSString(string: "上传图片 / 照片 / 截图")
+            let s = NSString(string: L10n.tr("cust.emptyPreview"))
             let sz = s.size(withAttributes: emptyAttrs)
             s.draw(at: NSPoint(x: bounds.midX - sz.width / 2, y: bounds.midY - sz.height / 2), withAttributes: emptyAttrs)
             return
@@ -845,6 +855,15 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
     private var resetKeyColorBtn: NSButton?
     private var gifNoteLabel: NSTextField?
     private var saveButton: NSButton?
+    private var topTitleLabel: NSTextField?
+    private var pasteButton: NSButton?
+    private var previewTitleLabel: NSTextField?
+    private var nameTitleLabel: NSTextField?
+    private var cutoutTitleLabel: NSTextField?
+    private var styleTitleLabel: NSTextField?
+    private var webStudioButton: NSButton?
+    private var aiRedrawButton: NSButton?
+    private var cancelButton: NSButton?
     private var stateButtons: [CustomSkinSlot: NSButton] = [:]
 
     private var rawSlotImages: [CustomSkinSlot: CGImage] = [:]
@@ -867,6 +886,7 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
         if window == nil {
             buildWindow()
         }
+        refreshLocalization()
         resetDraftState()
         if #available(macOS 14.0, *) {
             NSApp.activate()
@@ -899,7 +919,43 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
         pixelModeCheckbox?.state = .off
         enhancePhotoCheckbox?.state = .off
         toleranceSlider?.doubleValue = 36
-        toleranceLabel?.stringValue = "容差: 36"
+        toleranceLabel?.stringValue = L10n.fmt("cust.tolerance", ["val": "36"])
+        refreshAllUI()
+    }
+
+    func refreshLocalization() {
+        guard let win = window else { return }
+        win.title = L10n.tr("cust.windowTitle")
+        topTitleLabel?.stringValue = L10n.tr("cust.step1Title")
+        pasteButton?.title = L10n.tr("cust.pasteBtn")
+        previewTitleLabel?.stringValue = L10n.tr("cust.previewTitle")
+        nameTitleLabel?.stringValue = L10n.tr("cust.step2Name")
+        nameField?.placeholderString = L10n.tr("cust.namePlaceholder")
+        cutoutTitleLabel?.stringValue = L10n.tr("cust.step3Cutout")
+        cutoutSeg?.setLabel(L10n.tr("cust.cutNone"), forSegment: 0)
+        cutoutSeg?.setLabel(L10n.tr("cust.cutAi"), forSegment: 1)
+        cutoutSeg?.setLabel(L10n.tr("cust.cutChroma"), forSegment: 2)
+        resetKeyColorBtn?.title = L10n.tr("cust.resetKeyColor")
+        let tolVal = Int(round(toleranceSlider?.doubleValue ?? 36))
+        toleranceLabel?.stringValue = L10n.fmt("cust.tolerance", ["val": "\(tolVal)"])
+        styleTitleLabel?.stringValue = L10n.tr("cust.step4Style")
+        styleSeg?.setLabel(L10n.tr("cust.styleOrig"), forSegment: 0)
+        styleSeg?.setLabel(L10n.tr("cust.styleSticker"), forSegment: 1)
+        styleSeg?.setLabel(L10n.tr("cust.stylePixel"), forSegment: 2)
+        autoTrimCheckbox?.title = L10n.tr("cust.autoTrim")
+        pixelModeCheckbox?.title = L10n.tr("cust.pixelCrisp")
+        enhancePhotoCheckbox?.title = L10n.tr("cust.enhancePhoto")
+        webStudioButton?.title = L10n.tr("cust.webStudioBtn")
+        aiRedrawButton?.title = L10n.tr("cust.aiRedrawBtn")
+        cancelButton?.title = L10n.tr("cust.cancelBtn")
+        saveButton?.title = L10n.tr("cust.saveApplyBtn")
+        for (slot, btn) in stateButtons {
+            btn.title = slot.shortTitle
+        }
+        for card in slotCards.values {
+            card.needsDisplay = true
+        }
+        previewView?.needsDisplay = true
         refreshAllUI()
     }
 
@@ -910,7 +966,7 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
-        win.title = "自制桌面宠物（真宠实拍 / IP 角色 / 动图 GIF）"
+        win.title = L10n.tr("cust.windowTitle")
         win.level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
         win.isReleasedWhenClosed = false
         win.delegate = self
@@ -919,16 +975,18 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
         win.contentView = root
 
         // Top section header + clipboard paste button
-        let topTitle = NSTextField(labelWithString: "1. 点击或拖入图片（传 1 张主图即可，也支持分传 5 组表情）")
+        let topTitle = NSTextField(labelWithString: L10n.tr("cust.step1Title"))
         topTitle.font = NSFont.systemFont(ofSize: 12, weight: .semibold)
         topTitle.frame = NSRect(x: 18, y: 502, width: 372, height: 18)
         root.addSubview(topTitle)
+        topTitleLabel = topTitle
 
-        let pasteBtn = NSButton(title: "粘贴剪贴板图片", target: self, action: #selector(handlePasteImage))
+        let pasteBtn = NSButton(title: L10n.tr("cust.pasteBtn"), target: self, action: #selector(handlePasteImage))
         pasteBtn.bezelStyle = .rounded
         pasteBtn.font = NSFont.systemFont(ofSize: 11.5, weight: .medium)
         pasteBtn.frame = NSRect(x: 400, y: 497, width: 122, height: 26)
         root.addSubview(pasteBtn)
+        pasteButton = pasteBtn
 
         // 5 Slot Drop Cards
         let cardW: CGFloat = 94
@@ -956,11 +1014,12 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
         }
 
         // Middle Left: Live Animated Preview
-        let previewTitle = NSTextField(labelWithString: "实时预览（纯色去底时可点击画面吸色）")
+        let previewTitle = NSTextField(labelWithString: L10n.tr("cust.previewTitle"))
         previewTitle.font = NSFont.systemFont(ofSize: 11, weight: .semibold)
         previewTitle.textColor = .secondaryLabelColor
         previewTitle.frame = NSRect(x: 18, y: 362, width: 228, height: 16)
         root.addSubview(previewTitle)
+        previewTitleLabel = previewTitle
 
         let pv = CustomizerPreviewView(frame: NSRect(x: 18, y: 164, width: 192, height: 192))
         pv.onSampleNormalizedPoint = { [weak self] norm in
@@ -972,15 +1031,7 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
         // Preview state quick tabs under canvas
         let previewSlots: [CustomSkinSlot] = [.idle, .running, .waiting, .done, .failed]
         for (idx, s) in previewSlots.enumerated() {
-            let shortTitle: String
-            switch s {
-            case .idle: shortTitle = "待机"
-            case .running: shortTitle = "干活"
-            case .waiting: shortTitle = "等待"
-            case .done: shortTitle = "完成"
-            case .failed: shortTitle = "报错"
-            }
-            let btn = NSButton(title: shortTitle, target: self, action: #selector(handlePreviewTab(_:)))
+            let btn = NSButton(title: s.shortTitle, target: self, action: #selector(handlePreviewTab(_:)))
             btn.bezelStyle = .recessed
             btn.setButtonType(.pushOnPushOff)
             btn.font = NSFont.systemFont(ofSize: 10.5, weight: .medium)
@@ -994,24 +1045,26 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
         let rightX: CGFloat = 228
         let rightW: CGFloat = 294
 
-        let nameLbl = NSTextField(labelWithString: "2. 宠物名称（仅存本机私有目录）")
+        let nameLbl = NSTextField(labelWithString: L10n.tr("cust.step2Name"))
         nameLbl.font = NSFont.systemFont(ofSize: 12, weight: .semibold)
         nameLbl.frame = NSRect(x: rightX, y: 358, width: rightW, height: 18)
         root.addSubview(nameLbl)
+        nameTitleLabel = nameLbl
 
         let nf = PasteAwareTextField(frame: NSRect(x: rightX, y: 328, width: rightW, height: 24))
-        nf.placeholderString = "例如：我家橘猫 / 皮卡丘"
+        nf.placeholderString = L10n.tr("cust.namePlaceholder")
         nf.font = NSFont.systemFont(ofSize: 12.5)
         root.addSubview(nf)
         nameField = nf
 
-        let cutLbl = NSTextField(labelWithString: "3. 智能抠图去底")
+        let cutLbl = NSTextField(labelWithString: L10n.tr("cust.step3Cutout"))
         cutLbl.font = NSFont.systemFont(ofSize: 12, weight: .semibold)
         cutLbl.frame = NSRect(x: rightX, y: 298, width: rightW, height: 18)
         root.addSubview(cutLbl)
+        cutoutTitleLabel = cutLbl
 
         let cSeg = NSSegmentedControl(
-            labels: ["不抠图", "AI 抠主体 (真宠)", "纯色去底"],
+            labels: [L10n.tr("cust.cutNone"), L10n.tr("cust.cutAi"), L10n.tr("cust.cutChroma")],
             trackingMode: .selectOne,
             target: self,
             action: #selector(handleCutoutSegChanged)
@@ -1030,15 +1083,15 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
         root.addSubview(swatch)
         keyColorSwatch = swatch
 
-        let resetColorBtn = NSButton(title: "恢复四角自动取色", target: self, action: #selector(handleResetKeyColor))
+        let resetColorBtn = NSButton(title: L10n.tr("cust.resetKeyColor"), target: self, action: #selector(handleResetKeyColor))
         resetColorBtn.bezelStyle = .rounded
         resetColorBtn.font = NSFont.systemFont(ofSize: 11)
-        resetColorBtn.frame = NSRect(x: rightX + 26, y: 235, width: 132, height: 24)
+        resetColorBtn.frame = NSRect(x: rightX + 26, y: 235, width: 152, height: 24)
         resetColorBtn.isHidden = true
         root.addSubview(resetColorBtn)
         resetKeyColorBtn = resetColorBtn
 
-        let tolLbl = NSTextField(labelWithString: "容差: 36")
+        let tolLbl = NSTextField(labelWithString: L10n.fmt("cust.tolerance", ["val": "36"]))
         tolLbl.font = NSFont.systemFont(ofSize: 11.5)
         tolLbl.frame = NSRect(x: rightX, y: 210, width: 72, height: 18)
         root.addSubview(tolLbl)
@@ -1049,13 +1102,14 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
         root.addSubview(slider)
         toleranceSlider = slider
 
-        let styleLbl = NSTextField(labelWithString: "4. 风格特效（真宠贴纸 / 像素化）")
+        let styleLbl = NSTextField(labelWithString: L10n.tr("cust.step4Style"))
         styleLbl.font = NSFont.systemFont(ofSize: 12, weight: .semibold)
         styleLbl.frame = NSRect(x: rightX, y: 180, width: rightW, height: 18)
         root.addSubview(styleLbl)
+        styleTitleLabel = styleLbl
 
         let sSeg = NSSegmentedControl(
-            labels: ["原图高清", "Q版白边贴纸", "一键转像素风"],
+            labels: [L10n.tr("cust.styleOrig"), L10n.tr("cust.styleSticker"), L10n.tr("cust.stylePixel")],
             trackingMode: .selectOne,
             target: self,
             action: #selector(handleStyleSegChanged)
@@ -1065,20 +1119,20 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
         root.addSubview(sSeg)
         styleSeg = sSeg
 
-        let trimCb = NSButton(checkboxWithTitle: "自动裁切透明留白", target: self, action: #selector(handleControlChanged))
+        let trimCb = NSButton(checkboxWithTitle: L10n.tr("cust.autoTrim"), target: self, action: #selector(handleControlChanged))
         trimCb.state = .on
         trimCb.font = NSFont.systemFont(ofSize: 11.5)
-        trimCb.frame = NSRect(x: rightX, y: 124, width: 132, height: 18)
+        trimCb.frame = NSRect(x: rightX, y: 124, width: 148, height: 18)
         root.addSubview(trimCb)
         autoTrimCheckbox = trimCb
 
-        let pxCb = NSButton(checkboxWithTitle: "像素锐利渲染", target: self, action: #selector(handleControlChanged))
+        let pxCb = NSButton(checkboxWithTitle: L10n.tr("cust.pixelCrisp"), target: self, action: #selector(handleControlChanged))
         pxCb.font = NSFont.systemFont(ofSize: 11.5)
-        pxCb.frame = NSRect(x: rightX + 136, y: 124, width: 112, height: 18)
+        pxCb.frame = NSRect(x: rightX + 152, y: 124, width: 142, height: 18)
         root.addSubview(pxCb)
         pixelModeCheckbox = pxCb
 
-        let enhCb = NSButton(checkboxWithTitle: "实拍美颜提亮 (防暗灰糊块)", target: self, action: #selector(handleControlChanged))
+        let enhCb = NSButton(checkboxWithTitle: L10n.tr("cust.enhancePhoto"), target: self, action: #selector(handleControlChanged))
         enhCb.font = NSFont.systemFont(ofSize: 11.5)
         enhCb.frame = NSRect(x: rightX, y: 102, width: rightW, height: 18)
         root.addSubview(enhCb)
@@ -1096,24 +1150,27 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
         sep.boxType = .separator
         root.addSubview(sep)
 
-        let webBtn = NSButton(title: "网页高级工坊…", target: self, action: #selector(handleOpenWebStudio))
+        let webBtn = NSButton(title: L10n.tr("cust.webStudioBtn"), target: self, action: #selector(handleOpenWebStudio))
         webBtn.bezelStyle = .rounded
         webBtn.font = NSFont.systemFont(ofSize: 11.5)
         webBtn.frame = NSRect(x: 18, y: 22, width: 118, height: 30)
         root.addSubview(webBtn)
+        webStudioButton = webBtn
 
-        let aiBtn = NSButton(title: "✨ AI 萌化重绘", target: self, action: #selector(handleTriggerAiHatch))
+        let aiBtn = NSButton(title: L10n.tr("cust.aiRedrawBtn"), target: self, action: #selector(handleTriggerAiHatch))
         aiBtn.bezelStyle = .rounded
         aiBtn.font = NSFont.systemFont(ofSize: 11.5, weight: .semibold)
         aiBtn.frame = NSRect(x: 142, y: 22, width: 140, height: 30)
         root.addSubview(aiBtn)
+        aiRedrawButton = aiBtn
 
-        let cancelBtn = NSButton(title: "取消", target: self, action: #selector(handleCancel))
+        let cancelBtn = NSButton(title: L10n.tr("cust.cancelBtn"), target: self, action: #selector(handleCancel))
         cancelBtn.bezelStyle = .rounded
-        cancelBtn.frame = NSRect(x: 312, y: 22, width: 76, height: 30)
+        cancelBtn.frame = NSRect(x: 302, y: 22, width: 86, height: 30)
         root.addSubview(cancelBtn)
+        cancelButton = cancelBtn
 
-        let saveBtn = NSButton(title: "保存并立即换上", target: self, action: #selector(handleSaveAndApply))
+        let saveBtn = NSButton(title: L10n.tr("cust.saveApplyBtn"), target: self, action: #selector(handleSaveAndApply))
         saveBtn.bezelStyle = .rounded
         saveBtn.keyEquivalent = "\r"
         saveBtn.frame = NSRect(x: 396, y: 22, width: 126, height: 30)
@@ -1139,7 +1196,7 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
 
     private func openImagePicker(for slot: CustomSkinSlot) {
         let panel = NSOpenPanel()
-        panel.title = "选择\(slot.title)图片"
+        panel.title = L10n.fmt("cust.pickSlotImageTitle", ["slot": slot.title])
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
@@ -1179,7 +1236,7 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
             if let nf = nameField, nf.stringValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 let rawHint = (suggestedName ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
                 let looksLikeHash = rawHint.count >= 20 && rawHint.range(of: "^[a-fA-F0-9_-]+$", options: .regularExpression) != nil
-                nf.stringValue = (rawHint.isEmpty || looksLikeHash) ? "我的定制宠物" : rawHint
+                nf.stringValue = (rawHint.isEmpty || looksLikeHash) ? L10n.tr("cust.defaultMyPet") : rawHint
             }
         }
         selectedSlot = slot
@@ -1255,7 +1312,7 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
         for slot in CustomSkinSlot.allCases {
             slotCards[slot]?.thumbnail = processedSlotImages[slot]
             slotCards[slot]?.isSelectedSlot = (slot == selectedSlot)
-            slotCards[slot]?.badgeLabel = (slot == .idle && rawSlotIsAnimatedGif[.idle] == true) ? "主图 (GIF)" : nil
+            slotCards[slot]?.badgeLabel = (slot == .idle && rawSlotIsAnimatedGif[.idle] == true) ? L10n.tr("cust.slotIdleGif") : nil
         }
 
         for (slot, btn) in stateButtons {
@@ -1285,13 +1342,13 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
         }
 
         if isGifPrimary {
-            gifNoteLabel?.stringValue = "检测到动图 GIF：保存时将保留原多帧动画"
+            gifNoteLabel?.stringValue = L10n.tr("cust.noteGif")
         } else if cutoutMode == .aiSubject {
-            gifNoteLabel?.stringValue = "已启用本地 Vision AI 抠主体：真猫真狗或复杂背景也可直接抠出"
+            gifNoteLabel?.stringValue = L10n.tr("cust.noteAi")
         } else if isChroma {
-            gifNoteLabel?.stringValue = "提示：直接点击左侧预览画布的背景色区域，可吸色精准抠除"
+            gifNoteLabel?.stringValue = L10n.tr("cust.noteChroma")
         } else {
-            gifNoteLabel?.stringValue = "私有定制图片仅保存在 ~/.petpet/local-skins，绝不上传或写入仓库"
+            gifNoteLabel?.stringValue = L10n.tr("cust.notePrivacy")
         }
 
         saveButton?.isEnabled = (processedSlotImages[.idle] != nil)
@@ -1307,7 +1364,7 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
         if let img = NSImage(pasteboard: pb) {
             var rect = NSRect(origin: .zero, size: img.size)
             if let cg = img.cgImage(forProposedRect: &rect, context: nil, hints: nil) {
-                setSlotImage(.idle, cg: cg, url: nil, suggestedName: "剪贴板宠物", isGif: false)
+                setSlotImage(.idle, cg: cg, url: nil, suggestedName: L10n.tr("cust.clipboardPet"), isGif: false)
                 return
             }
         }
@@ -1341,7 +1398,7 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
 
     @objc private func handleToleranceChanged() {
         let val = Int(round(toleranceSlider?.doubleValue ?? 36))
-        toleranceLabel?.stringValue = "容差: \(val)"
+        toleranceLabel?.stringValue = L10n.fmt("cust.tolerance", ["val": "\(val)"])
         reprocessAllSlots()
     }
 
@@ -1356,7 +1413,7 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
 
     @objc private func handleTriggerAiHatch() {
         let rawName = nameField?.stringValue.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let petName = rawName.isEmpty ? "定制萌宠" : rawName
+        let petName = rawName.isEmpty ? L10n.tr("cust.defaultAiPet") : rawName
         let refImg = rawSlotImages[selectedSlot] ?? rawSlotImages[.idle]
         window?.close()
         onTriggerAiHatch?(petName, refImg, styleEffect)
@@ -1371,7 +1428,7 @@ final class SkinCustomizerController: NSObject, NSWindowDelegate {
         SkinLoader.ensureLocalSkinsDirExists()
 
         let rawName = nameField?.stringValue.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let displayName = rawName.isEmpty ? "定制宠物" : rawName
+        let displayName = rawName.isEmpty ? L10n.tr("cust.defaultCustomPet") : rawName
         let skinId = SkinLoader.sanitizeSkinId(displayName, fallbackPrefix: "custom")
         let fm = FileManager.default
 

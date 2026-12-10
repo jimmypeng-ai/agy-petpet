@@ -15,6 +15,10 @@ final class LocalStudioServer {
     var onApplyLocalSkin: ((_ skinId: String) -> Void)?
     var onTriggerAiHatch: ((_ prompt: String, _ title: String) -> Bool)?
 
+    var isListening: Bool {
+        return running && listenFd >= 0
+    }
+
     func start() {
         guard !running else { return }
         let fd = Darwin.socket(AF_INET, SOCK_STREAM, 0)
@@ -126,6 +130,9 @@ final class LocalStudioServer {
         case ("POST", "/ai-hatch"):
             handleAiHatch(body: parsed.body, fd: fd, origin: origin)
 
+        case ("GET", "/studio"), ("GET", "/"):
+            handleServeStudioHtml(fd: fd, origin: origin)
+
         case ("GET", "/skins/registry.json"):
             handleServeBuiltInSkinAsset(skinId: nil, fileName: "registry.json", fd: fd, origin: origin)
 
@@ -153,7 +160,7 @@ final class LocalStudioServer {
 
         guard let cutCG = SkinImageProcessor.extractForegroundSubject(cg),
               let pngData = SkinImageProcessor.encodePNG(cutCG) else {
-            writeJSONResponse(fd: fd, status: 422, origin: origin, obj: ["ok": false, "error": "未能识别前景主体"])
+            writeJSONResponse(fd: fd, status: 422, origin: origin, obj: ["ok": false, "error": L10n.tr("err.noForegroundSubject")])
             return
         }
 
@@ -174,7 +181,7 @@ final class LocalStudioServer {
 
         let rawId = (obj["id"] as? String) ?? ""
         let rawName = ((obj["displayName"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let displayName = rawName.isEmpty ? "定制宠物" : rawName
+        let displayName = rawName.isEmpty ? L10n.tr("cust.defaultCustomPet") : rawName
         let safeId = SkinLoader.sanitizeSkinId(rawId.isEmpty ? displayName : rawId, fallbackPrefix: "custom")
         let renderMode = ((obj["renderMode"] as? String) == "pixel") ? "pixel" : "smooth"
 
@@ -243,6 +250,7 @@ final class LocalStudioServer {
         let stylePreset = ((obj["stylePreset"] as? String) ?? "pixel-game").trimmingCharacters(in: .whitespacesAndNewlines)
         let rawName = ((obj["skinName"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let fiveStates = (obj["fiveStates"] as? Bool) ?? false
+        let reqLocale = (obj["lang"] as? String).map { L10n.resolveLocale(from: $0) } ?? L10n.shared.resolvedLocale
 
         var savedRefPath: String? = nil
         if let refUrl = obj["referenceImageDataUrl"] as? String,
@@ -256,11 +264,13 @@ final class LocalStudioServer {
         }
 
         if userPrompt.isEmpty && savedRefPath == nil {
-            writeJSONResponse(fd: fd, status: 400, origin: origin, obj: ["ok": false, "error": "请输入描述或先上传一张参考图"])
+            writeJSONResponse(fd: fd, status: 400, origin: origin, obj: ["ok": false, "error": L10n.tr("err.needPromptOrRef", locale: reqLocale)])
             return
         }
 
-        let skinTitle = rawName.isEmpty ? (userPrompt.isEmpty ? "我的萌宠" : String(userPrompt.prefix(12))) : rawName
+        let skinTitle = rawName.isEmpty
+            ? (userPrompt.isEmpty ? L10n.tr("cust.defaultAiPet", locale: reqLocale) : String(userPrompt.prefix(16)))
+            : rawName
         let slug = SkinLoader.sanitizeSkinId(skinTitle, fallbackPrefix: "ai-pet")
         let fullPrompt = Self.buildAiHatchPrompt(
             userPrompt: userPrompt,
@@ -268,13 +278,15 @@ final class LocalStudioServer {
             skinName: skinTitle,
             slug: slug,
             fiveStates: fiveStates,
-            refImagePath: savedRefPath
+            refImagePath: savedRefPath,
+            locale: reqLocale
         )
 
         var started = false
+        let hatchTitle = L10n.fmt("toast.aiHatchTitle", ["name": skinTitle], locale: reqLocale)
         DispatchQueue.main.sync { [weak self] in
             guard let self = self else { return }
-            started = self.onTriggerAiHatch?(fullPrompt, "✨ AI 孵宠: \(skinTitle)") ?? false
+            started = self.onTriggerAiHatch?(fullPrompt, hatchTitle) ?? false
         }
 
         var resp: [String: Any] = [
@@ -297,36 +309,95 @@ final class LocalStudioServer {
         skinName: String,
         slug: String,
         fiveStates: Bool,
-        refImagePath: String?
+        refImagePath: String?,
+        locale: PetLocale = L10n.shared.resolvedLocale
     ) -> String {
-        let styleDesc: String
-        switch stylePreset {
-        case "chibi-sticker":
-            styleDesc = "二头身 Q 版潮玩贴纸插画（chibi-sticker，光滑粗轮廓线、亮色高光、大眼睛高光点）"
-        case "tamago-lcd":
-            styleDesc = "复古掌机点阵像素宠（tamago-lcd，清晰大颗粒像素、高对比色板）"
-        case "geek-buddy":
-            styleDesc = "极客赛博桌面搭子（geek-buddy，戴耳机/键帽/咖啡杯装饰的二头身 Q 版萌宠）"
-        default:
-            styleDesc = "16-bit 亮色游戏像素风（pixel-game，二头身大头小身 Q 版比例、大眼睛带白色像素高光点、深色 1px 清晰轮廓）"
-        }
-
         let renderFlag = (stylePreset == "chibi-sticker" || stylePreset == "geek-buddy") ? "smooth" : "pixel"
-        var lines: [String] = [
-            "请使用 `hatch-pet` Skill（~/.gemini/config/plugins/petpet/skills/hatch-pet/SKILL.md）为我定制桌面宠物皮肤。",
-            "- 目标名称：`\(skinName)`（id: `\(slug)`）",
-            "- 目标画风：\(styleDesc)",
-            "- 产出数量：\(fiveStates ? "全套 5 态表情（default/running/waiting/done/failed）" : "单张高质量主图（1 张极速模式）")",
-            "- 构图铁律：纯平 `#FFFFFF` 白色背景，角色正面居中四周留 18% 白边，无阴影无文字无复杂背景。",
-        ]
-        if let ref = refImagePath {
-            lines.append("- 用户参考照片：`\(ref)`。请先读取该图片提取物种、毛色花纹、耳型与神态特征，再按上述可爱 Q 版画风重绘提亮（切勿直接把暗淡糊图缩小）。")
+        switch locale {
+        case .en:
+            let styleDesc: String
+            switch stylePreset {
+            case "chibi-sticker":
+                styleDesc = "2-head chibi vinyl die-cut sticker (chibi-sticker, clean outline, soft shading, bright eye highlights)"
+            case "tamago-lcd":
+                styleDesc = "retro handheld dot-matrix pixel pet (tamago-lcd, chunky pixels, high-contrast palette)"
+            case "geek-buddy":
+                styleDesc = "developer desk buddy chibi mascot (geek-buddy, wearing headphones/keycap/coffee mug prop)"
+            default:
+                styleDesc = "16-bit bright game pixel art (pixel-game, 2-head chibi proportions, expressive eyes, crisp 1px dark contour)"
+            }
+            var lines: [String] = [
+                "Please use the `hatch-pet` Skill (~/.gemini/config/plugins/petpet/skills/hatch-pet/SKILL.md) to create a custom desktop pet skin.",
+                "- Name: `\(skinName)` (id: `\(slug)`)",
+                "- Art style: \(styleDesc)",
+                "- Output count: \(fiveStates ? "Full 5-state expressions (default/running/waiting/done/failed)" : "Single main sprite (1-image fast mode)")",
+                "- Framing: Flat `#FFFFFF` white background, centered front-facing character with 18% margin, no drop shadow or text.",
+            ]
+            if let ref = refImagePath {
+                lines.append("- Reference photo: `\(ref)`. Inspect the photo first to extract species, coat colors, markings, ear shape, and pose, then redraw cleanly in the chibi art style above.")
+            }
+            if !userPrompt.isEmpty {
+                lines.append("- Additional notes: \(userPrompt)")
+            }
+            lines.append("Once generated, run `node \"$HOME/.gemini/config/plugins/petpet/bin/petpet-install-skin.mjs\" --id \"\(slug)\" --name \"\(skinName)\" --render \(renderFlag) --cutout auto --sticker --default <image_path>` to remove background, install into `~/.petpet/local-skins/`, and hot-swap the desktop pet.")
+            return lines.joined(separator: "\n")
+
+        case .ja:
+            let styleDesc: String
+            switch stylePreset {
+            case "chibi-sticker":
+                styleDesc = "2頭身デフォルメ白フチステッカー風イラスト（chibi-sticker、滑らかな輪郭線とハイライト）"
+            case "tamago-lcd":
+                styleDesc = "レトロ携帯機ドット絵ペット（tamago-lcd、大きめピクセル・高コントラスト配色）"
+            case "geek-buddy":
+                styleDesc = "ギークデスク相棒マスコット（geek-buddy、ヘッドホン・キーキャップ・マグカップ装飾の2頭身デフォルメ）"
+            default:
+                styleDesc = "16-bit ブライトドット絵（pixel-game、2頭身ちびキャラ比率、白い瞳ハイライト、1px濃色輪郭）"
+            }
+            var lines: [String] = [
+                "`hatch-pet` スキル（~/.gemini/config/plugins/petpet/skills/hatch-pet/SKILL.md）を使ってデスクトップペットスキンを作成してください。",
+                "- 名前：`\(skinName)`（id: `\(slug)`）",
+                "- スタイル：\(styleDesc)",
+                "- 生成枚数：\(fiveStates ? "全5状態セット（default/running/waiting/done/failed）" : "メイン画像1枚（スピードモード）")",
+                "- 構図：純白 `#FFFFFF` 背景、正面中央配置で周囲18%の余白、影・文字・背景装飾なし。",
+            ]
+            if let ref = refImagePath {
+                lines.append("- 参考写真：`\(ref)`。画像を読み取り種類・毛色・模様・耳の形・ポーズを抽出した上で、上記のデフォルメ画風で明るく再描画してください。")
+            }
+            if !userPrompt.isEmpty {
+                lines.append("- 追加リクエスト：\(userPrompt)")
+            }
+            lines.append("生成後、`node \"$HOME/.gemini/config/plugins/petpet/bin/petpet-install-skin.mjs\" --id \"\(slug)\" --name \"\(skinName)\" --render \(renderFlag) --cutout auto --sticker --default <画像パス>` を実行して背景透過・`~/.petpet/local-skins/` への保存・ホットスワップを行ってください。")
+            return lines.joined(separator: "\n")
+
+        case .zhCN:
+            let styleDesc: String
+            switch stylePreset {
+            case "chibi-sticker":
+                styleDesc = "二头身 Q 版潮玩贴纸插画（chibi-sticker，光滑粗轮廓线、亮色高光、大眼睛高光点）"
+            case "tamago-lcd":
+                styleDesc = "复古掌机点阵像素宠（tamago-lcd，清晰大颗粒像素、高对比色板）"
+            case "geek-buddy":
+                styleDesc = "极客赛博桌面搭子（geek-buddy，戴耳机/键帽/咖啡杯装饰的二头身 Q 版萌宠）"
+            default:
+                styleDesc = "16-bit 亮色游戏像素风（pixel-game，二头身大头小身 Q 版比例、大眼睛带白色像素高光点、深色 1px 清晰轮廓）"
+            }
+            var lines: [String] = [
+                "请使用 `hatch-pet` Skill（~/.gemini/config/plugins/petpet/skills/hatch-pet/SKILL.md）为我定制桌面宠物皮肤。",
+                "- 目标名称：`\(skinName)`（id: `\(slug)`）",
+                "- 目标画风：\(styleDesc)",
+                "- 产出数量：\(fiveStates ? "全套 5 态表情（default/running/waiting/done/failed）" : "单张高质量主图（1 张快速模式）")",
+                "- 构图要求：纯平 `#FFFFFF` 白色背景，角色正面居中四周留 18% 白边，无阴影无文字无复杂背景。",
+            ]
+            if let ref = refImagePath {
+                lines.append("- 用户参考照片：`\(ref)`。请先读取该图片提取物种、毛色花纹、耳型与神态特征，再按上述 Q 版画风重绘提亮（勿直接把原图缩小）。")
+            }
+            if !userPrompt.isEmpty {
+                lines.append("- 用户补充要求：\(userPrompt)")
+            }
+            lines.append("生成后请执行 `node \"$HOME/.gemini/config/plugins/petpet/bin/petpet-install-skin.mjs\" --id \"\(slug)\" --name \"\(skinName)\" --render \(renderFlag) --cutout auto --sticker --default <图片路径>` 自动去底安装到 `~/.petpet/local-skins/`、导出分享包并通知桌面宠物热切换。")
+            return lines.joined(separator: "\n")
         }
-        if !userPrompt.isEmpty {
-            lines.append("- 用户补充要求：\(userPrompt)")
-        }
-        lines.append("生成后请务必执行 `node \"$HOME/.gemini/config/plugins/petpet/bin/petpet-install-skin.mjs\" --id \"\(slug)\" --name \"\(skinName)\" --render \(renderFlag) --cutout auto --sticker --default <图片路径>` 自动去底安装到 `~/.petpet/local-skins/`、导出分享包并通知桌面宠物热切换。")
-        return lines.joined(separator: "\n")
     }
 
     // MARK: - HTTP Parsing & Security Helpers
@@ -474,6 +545,28 @@ final class LocalStudioServer {
             "Content-Length: 0\r\n" +
             "Connection: close\r\n\r\n"
         sendAll(fd: fd, data: Data(raw.utf8))
+    }
+
+    private func handleServeStudioHtml(fd: Int32, origin: String?) {
+        guard let htmlURL = SkinLoader.resolvedStudioHtmlFileURL(),
+              let data = try? Data(contentsOf: htmlURL) else {
+            writeJSONResponse(fd: fd, status: 404, origin: origin, obj: ["ok": false, "error": "Studio HTML bundle not found"])
+            return
+        }
+        var header = "HTTP/1.1 200 OK\r\n" +
+            "Content-Type: text/html; charset=utf-8\r\n" +
+            "Content-Length: \(data.count)\r\n" +
+            "Cache-Control: no-store\r\n" +
+            "Connection: close\r\n"
+        if let origin = origin, !origin.isEmpty {
+            header += "Access-Control-Allow-Origin: \(origin)\r\nVary: Origin\r\n"
+        } else {
+            header += "Access-Control-Allow-Origin: *\r\n"
+        }
+        header += "\r\n"
+        var payload = Data(header.utf8)
+        payload.append(data)
+        sendAll(fd: fd, data: payload)
     }
 
     private func handleServeBuiltInSkinAsset(skinId: String?, fileName: String, fd: Int32, origin: String?) {

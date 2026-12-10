@@ -21,13 +21,13 @@ final class VoiceInputController {
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 guard authStatus == .authorized else {
-                    self.onError?("请在系统设置中允许语音识别权限")
+                    self.onError?(L10n.tr("voice.errSpeechPermission"))
                     return
                 }
                 AVCaptureDevice.requestAccess(for: .audio) { granted in
                     DispatchQueue.main.async {
                         guard granted else {
-                            self.onError?("请在系统设置中允许麦克风权限")
+                            self.onError?(L10n.tr("voice.errMicPermission"))
                             return
                         }
                         self.beginSession()
@@ -56,9 +56,9 @@ final class VoiceInputController {
     private func beginSession() {
         stopListening()
 
-        let rec = SFSpeechRecognizer(locale: Locale(identifier: "zh-CN")) ?? SFSpeechRecognizer()
+        let rec = SFSpeechRecognizer(locale: Locale(identifier: L10n.shared.speechLocaleIdentifier)) ?? SFSpeechRecognizer()
         guard let rec = rec, rec.isAvailable else {
-            onError?("当前系统语音识别暂不可用")
+            onError?(L10n.tr("voice.errUnavailable"))
             return
         }
         recognizer = rec
@@ -92,7 +92,7 @@ final class VoiceInputController {
             try audioEngine.start()
         } catch {
             inputNode.removeTap(onBus: 0)
-            onError?("麦克风启动失败: \(error.localizedDescription)")
+            onError?(L10n.fmt("voice.errMicStart", ["error": error.localizedDescription]))
             return
         }
 
@@ -110,7 +110,7 @@ final class VoiceInputController {
                     let nsErr = error as NSError
                     // Ignore cancellation noise when user manually stops
                     if nsErr.code != 216 && nsErr.code != 1110 {
-                        self.onError?("语音识别中断: \(error.localizedDescription)")
+                        self.onError?(L10n.fmt("voice.errInterrupted", ["error": error.localizedDescription]))
                     }
                     self.stopListening()
                 }

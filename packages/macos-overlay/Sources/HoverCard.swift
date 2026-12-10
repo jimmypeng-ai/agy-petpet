@@ -51,7 +51,7 @@ enum CodexCardMode {
 }
 
 private final class CodexPillCanvasView: NSView, NSTextFieldDelegate {
-    var mode: CodexCardMode = .running(title: "测试", statusText: "正在思考", conversationId: "") {
+    var mode: CodexCardMode = .running(title: "", statusText: L10n.tr("state.thinking"), conversationId: "") {
         didSet { needsDisplay = true }
     }
     var isFollowUpOpen = false {
@@ -120,7 +120,7 @@ private final class CodexPillCanvasView: NSView, NSTextFieldDelegate {
         followUpField.drawsBackground = false
         followUpField.focusRingType = .none
         followUpField.font = NSFont.systemFont(ofSize: 12.5, weight: .regular)
-        followUpField.placeholderString = "继续跟进"
+        followUpField.placeholderString = L10n.tr("hover.followUpPlaceholder")
         followUpField.delegate = self
         followUpField.isHidden = true
         if let cell = followUpField.cell as? NSTextFieldCell {
@@ -137,6 +137,11 @@ private final class CodexPillCanvasView: NSView, NSTextFieldDelegate {
 
     func clearFollowUpText() {
         followUpField.stringValue = ""
+    }
+
+    func refreshLocalization() {
+        followUpField.placeholderString = L10n.tr("hover.followUpPlaceholder")
+        needsDisplay = true
     }
 
     private func syncFollowUpVisibility() {
@@ -761,9 +766,9 @@ final class HoverCardPanel: NSPanel {
                 project: "AGY",
                 timestamp: Date(),
                 durationSec: nil,
-                promptText: "暂无已完成对话",
+                promptText: L10n.tr("hover.emptyResultTitle"),
                 replyText: "",
-                previewText: "在 Antigravity 或左侧输入框发起对话",
+                previewText: L10n.tr("hover.emptyResultPreview"),
                 isError: false,
                 transcriptPath: nil
             )]
@@ -797,6 +802,26 @@ final class HoverCardPanel: NSPanel {
 
         if resultChanged || switchedFromRunning {
             canvasView.mode = .result(item: targetItem)
+        }
+    }
+
+    func refreshLocalization() {
+        canvasView.refreshLocalization()
+        if !isShowingRunning, displayedResultId == "empty" {
+            let emptyItem = CompletedResultItem(
+                id: "empty",
+                conversationId: "",
+                project: "AGY",
+                timestamp: Date(),
+                durationSec: nil,
+                promptText: L10n.tr("hover.emptyResultTitle"),
+                replyText: "",
+                previewText: L10n.tr("hover.emptyResultPreview"),
+                isError: false,
+                transcriptPath: nil
+            )
+            resultItems = [emptyItem]
+            canvasView.mode = .result(item: emptyItem)
         }
     }
 

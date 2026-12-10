@@ -11,6 +11,7 @@ export interface StudioPreloadPayload {
   id?: string;
   preloadedImage?: string;
   dataDir?: string;
+  lang?: string;
 }
 
 export interface SavePackParams {
@@ -44,6 +45,7 @@ export interface AiHatchParams {
   skinName: string;
   fiveStates: boolean;
   referenceImageDataUrl?: string;
+  lang?: string;
 }
 
 export interface AiHatchResponse {
@@ -130,6 +132,7 @@ export class StudioBridge {
           templateId: typeof a.templateId === 'string' ? a.templateId : undefined,
           displayName: typeof a.displayName === 'string' ? a.displayName : undefined,
           id: typeof a.id === 'string' ? a.id : undefined,
+          lang: typeof a.lang === 'string' ? a.lang : undefined,
         });
       }
     };
@@ -143,6 +146,7 @@ export class StudioBridge {
         id: typeof sc.id === 'string' ? sc.id : undefined,
         preloadedImage: typeof sc.preloadedImage === 'string' ? sc.preloadedImage : undefined,
         dataDir: typeof sc.dataDir === 'string' ? sc.dataDir : undefined,
+        lang: typeof sc.lang === 'string' ? sc.lang : undefined,
       });
     };
 

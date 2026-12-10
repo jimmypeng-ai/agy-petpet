@@ -97,7 +97,7 @@ final class TranscriptReader {
         let finalReply = foundReply ?? (isError ? foundError : nil)
         guard let reply = finalReply, !reply.isEmpty else { return nil }
         let prompt = foundPrompt ?? cleanUserInput(fallbackPrompt ?? "")
-        let cleanPrompt = stripMarkdownForPreview(prompt.isEmpty ? "当前对话" : prompt)
+        let cleanPrompt = stripMarkdownForPreview(prompt.isEmpty ? L10n.tr("state.currentConversation") : prompt)
 
         return CompletedResultItem(
             id: "\(conversationId)-\(Int((foundTimestamp ?? Date()).timeIntervalSince1970))",

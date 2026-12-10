@@ -6,11 +6,14 @@ import {
   drawCellFrame,
   getRowSpec,
   resolveBitmapForRow,
+  translateActionRow,
   type BakeConfig,
   type ExpressionSlotId,
   type PetActionRowId,
+  type PetLocale,
   type ProcessedSlotBitmap,
 } from '@petpet/engine';
+import { STUDIO_MESSAGES, formatStudioTemplate } from '../i18n';
 
 export type StageBackdrop = 'checker' | 'dark-desk' | 'light-desk';
 
@@ -18,6 +21,7 @@ export interface PetStageProps {
   bitmaps: Partial<Record<ExpressionSlotId, ProcessedSlotBitmap>>;
   activeRow: PetActionRowId;
   config: BakeConfig;
+  locale: PetLocale;
   bubbleText?: string;
   backdrop: StageBackdrop;
   onBackdropChange: (b: StageBackdrop) => void;
@@ -27,6 +31,7 @@ export function PetStage({
   bitmaps,
   activeRow,
   config,
+  locale,
   bubbleText,
   backdrop,
   onBackdropChange,
@@ -36,7 +41,9 @@ export function PetStage({
   const [paused, setPaused] = useState(false);
   const [enable3DDepth, setEnable3DDepth] = useState(true);
 
+  const msg = STUDIO_MESSAGES[locale];
   const rowSpec = getRowSpec(activeRow);
+  const rowLabel = translateActionRow(activeRow, locale);
   const currentFrameTransform = computeFrameTransform(activeRow, frameIndex % rowSpec.frameCount, {
     intensity: config.intensity,
     showBadges: config.showBadges,
@@ -142,7 +149,14 @@ export function PetStage({
           }}
         >
           <span>
-            {rowSpec.labelZh} ({rowSpec.id}) · 帧 {(frameIndex % rowSpec.frameCount) + 1}/{rowSpec.frameCount} · {CELL_WIDTH}×{CELL_HEIGHT}
+            {formatStudioTemplate(msg.stageFrameHud, {
+              rowLabel,
+              rowId: rowSpec.id,
+              frame: (frameIndex % rowSpec.frameCount) + 1,
+              total: rowSpec.frameCount,
+              width: CELL_WIDTH,
+              height: CELL_HEIGHT,
+            })}
           </span>
           <div style={{ display: 'flex', gap: 4 }}>
             <button
@@ -151,21 +165,21 @@ export function PetStage({
               style={{ padding: '3px 8px', fontSize: 11 }}
               onClick={() => setEnable3DDepth((v) => !v)}
             >
-              {enable3DDepth ? '2.5D 景深: 开' : '2.5D 景深: 关'}
+              {enable3DDepth ? msg.stageDepthOn : msg.stageDepthOff}
             </button>
             <button type="button" className="btn" style={{ padding: '3px 8px', fontSize: 11 }} onClick={() => setPaused((p) => !p)}>
-              {paused ? '继续' : '暂停'}
+              {paused ? msg.stageResume : msg.stagePause}
             </button>
             <select
               className="select"
               style={{ width: 'auto', padding: '2px 6px', fontSize: 11 }}
               value={backdrop}
               onChange={(e) => onBackdropChange(e.target.value as StageBackdrop)}
-              aria-label="预览背景"
+              aria-label={msg.stageBackdropAria}
             >
-              <option value="checker">透明棋盘</option>
-              <option value="dark-desk">深色桌面</option>
-              <option value="light-desk">浅色桌面</option>
+              <option value="checker">{msg.backdropChecker}</option>
+              <option value="dark-desk">{msg.backdropDarkDesk}</option>
+              <option value="light-desk">{msg.backdropLightDesk}</option>
             </select>
           </div>
         </div>

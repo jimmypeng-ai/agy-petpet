@@ -13,23 +13,23 @@ enum Procedural3DPetPreset: String, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .claySlime3D: return "3D 软陶云朵史莱姆"
-        case .voxelShiba3D: return "3D 体素极客柴犬"
-        case .clayCapy3D: return "3D 软陶佛系水豚"
-        case .voxelCat3D: return "3D 体素终端黑猫"
-        case .clayBunny3D: return "3D 软陶糯米团兔"
-        case .voxelDragon3D: return "3D 体素翡翠幼龙"
+        case .claySlime3D: return L10n.skinName(id: rawValue, fallback: "3D Clay Cloud Slime")
+        case .voxelShiba3D: return L10n.skinName(id: rawValue, fallback: "3D Voxel Geek Shiba")
+        case .clayCapy3D: return L10n.skinName(id: rawValue, fallback: "3D Clay Zen Capybara")
+        case .voxelCat3D: return L10n.skinName(id: rawValue, fallback: "3D Voxel Terminal Cat")
+        case .clayBunny3D: return L10n.skinName(id: rawValue, fallback: "3D Clay Mochi Bunny")
+        case .voxelDragon3D: return L10n.skinName(id: rawValue, fallback: "3D Voxel Jade Dragon")
         }
     }
 
     var description: String {
         switch self {
-        case .claySlime3D: return "薄荷软陶材质、云朵顶冠与环绕金星"
-        case .voxelShiba3D: return "多关节立体体素柴犬，支持独立转头、摇尾与前爪敲击"
-        case .clayCapy3D: return "暖咖哑光软陶水豚，头顶微颤立体小橘子"
-        case .voxelCat3D: return "深空黑体素终端猫，翠绿极客大眼与摇摆黑尾"
-        case .clayBunny3D: return "奶白软陶团兔，独立垂耳摇曳并抱着胡萝卜"
-        case .voxelDragon3D: return "青玉绿体素幼龙，金色小龙角与可扇动双翼"
+        case .claySlime3D: return L10n.tr("pet3d.claySlimeDesc")
+        case .voxelShiba3D: return L10n.tr("pet3d.voxelShibaDesc")
+        case .clayCapy3D: return L10n.tr("pet3d.clayCapyDesc")
+        case .voxelCat3D: return L10n.tr("pet3d.voxelCatDesc")
+        case .clayBunny3D: return L10n.tr("pet3d.clayBunnyDesc")
+        case .voxelDragon3D: return L10n.tr("pet3d.voxelDragonDesc")
         }
     }
 

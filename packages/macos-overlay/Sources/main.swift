@@ -119,6 +119,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         cc.onReloadSkins = { [weak self] in
             self?.handleReloadSkins()
         }
+        cc.onSelectLanguage = { [weak self] lang in
+            self?.applyLanguageSetting(lang)
+        }
         return cc
     }()
     private lazy var skinCustomizer: SkinCustomizerController = {
@@ -151,7 +154,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 fiveStates: false,
                 refImagePath: savedRefPath
             )
-            _ = self.triggerAiHatchFromBridge(prompt: fullPrompt, title: "✨ AI 孵宠: \(petName)")
+            _ = self.triggerAiHatchFromBridge(
+                prompt: fullPrompt,
+                title: L10n.fmt("toast.aiHatchTitle", ["name": petName])
+            )
         }
         return ctrl
     }()
@@ -418,7 +424,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self = self else { return }
             self.reloadSkins(preferSavedId: skinId, toastOnChange: false)
             if let active = self.petView.skin {
-                self.stateStore.showToast(bubble: "已换上新皮肤: \(active.displayName) ✨")
+                self.stateStore.showToast(bubble: L10n.fmt("toast.appliedNewSkin", ["name": active.localizedDisplayName]))
             }
             self.refreshMenu()
             self.refreshHoverCardIfVisible()
@@ -609,7 +615,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: - Composer & Voice Modes
 
-    private func enterComposerMode(voice: Bool, placeholder: String = "开始新聊天", clearAttachments: Bool = true) {
+    private func enterComposerMode(voice: Bool, placeholder: String? = nil, clearAttachments: Bool = true) {
+        let resolvedPlaceholder = placeholder ?? L10n.tr("composer.placeholder")
         stateStore.recordUserInteraction()
         petView.choreographer.cancelScreenExcursion()
         if wasApplyingExcursion {
@@ -624,7 +631,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.allowsKeyInput = true
         panel.makeKeyAndOrderFront(nil)
 
-        petView.composerPlaceholder = placeholder
+        petView.composerPlaceholder = resolvedPlaceholder
         petView.setPromptText("")
         if voice {
             petView.isVoiceListening = true
@@ -641,7 +648,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if hoverCard.showingRunningState {
             let cid = hoverCard.activeConversationId.isEmpty ? activeSubmittedConvId : hoverCard.activeConversationId
             stateStore.enqueueFollowUp(text: text, conversationId: cid)
-            hoverCard.updateRunningStatus("已追加跟进 · 正在思考")
+            hoverCard.updateRunningStatus(L10n.tr("toast.followUpQueued"))
             return
         }
 
@@ -649,7 +656,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             _ = agyClient.reloadFromDiskIfChanged()
         }
         guard agyClient.isConnected else {
-            stateStore.showToast(bubble: "请先在 AGY 中发一次消息以建立连接", state: .waiting, duration: 3.0)
+            stateStore.showToast(bubble: L10n.tr("toast.connectAgyFirst"), state: .waiting, duration: 3.0)
             return
         }
 
@@ -659,7 +666,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let prev = target {
             let cleanReply = String(prev.replyText.prefix(500))
             let transcriptRef = prev.transcriptPath.map { ", transcript: \($0)" } ?? ""
-            fallbackPrompt = "【延续指定对话上下文】\n[Referenced Conversation: \"\(prev.promptText)\" (id: \(prev.conversationId)\(transcriptRef))]\n该轮问题：\(prev.promptText)\n该轮回复：\(cleanReply)\n\n继续跟进：\(text)"
+            fallbackPrompt = L10n.fmt("toast.followUpFallbackPrompt", [
+                "title": prev.promptText,
+                "id": prev.conversationId,
+                "transcript": transcriptRef,
+                "reply": cleanReply,
+                "text": text,
+            ])
         } else {
             fallbackPrompt = text
         }
@@ -668,7 +681,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         activeSubmittedTitle = text
         activeSubmittedConvId = pendingId
         stateStore.registerLocalSubmittedTurn(conversationId: pendingId, prompt: text)
-        showRunningCard(title: text, statusText: "正在续写对话", conversationId: pendingId)
+        showRunningCard(title: text, statusText: L10n.tr("toast.continuingChat"), conversationId: pendingId)
 
         let autoOpen = petView.composerContext.autoOpenAgyAfterSend
         agyClient.continueConversation(
@@ -689,7 +702,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     prompt: text
                 )
                 if self.hoverCard.isVisible && self.hoverCard.showingRunningState {
-                    let status = res.continuedInPlace ? "已续写原对话 · 正在思考" : "正在思考"
+                    let status = res.continuedInPlace ? L10n.tr("toast.continuedThinking") : L10n.tr("state.thinking")
                     self.hoverCard.showRunning(title: text, statusText: status, conversationId: res.conversationId, preserveFollowUp: true)
                 }
                 if autoOpen {
@@ -717,7 +730,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func exitComposerMode() {
         voiceController.stopListening()
         petView.isVoiceListening = false
-        petView.composerPlaceholder = "开始新聊天"
+        petView.composerPlaceholder = L10n.tr("composer.placeholder")
         petView.setPromptText("")
         petView.composerContext.clearTurnAttachments()
         petView.dockMode = .icons
@@ -734,7 +747,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         exitComposerMode()
         focusAntigravity()
         if !draft.isEmpty {
-            stateStore.showToast(bubble: "草稿已复制，请在 AGY 中 ⌘V 粘贴", state: .waving, duration: 3.0)
+            stateStore.showToast(bubble: L10n.tr("toast.draftCopied"), state: .waving, duration: 3.0)
         }
     }
 
@@ -759,7 +772,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let pb = NSPasteboard.general
             pb.clearContents()
             pb.setString(prompt, forType: .string)
-            stateStore.showToast(bubble: "AGY 尚未连接，已复制 AI 孵宠提示词", state: .waiting, duration: 3.5)
+            stateStore.showToast(bubble: L10n.tr("toast.agyOfflinePromptCopied"), state: .waiting, duration: 3.5)
             return false
         }
         submitNewChat(prompt: prompt, displayTitle: title, model: petView.selectedModelAlias, autoOpenAgy: false)
@@ -777,7 +790,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             _ = agyClient.reloadFromDiskIfChanged()
         }
         guard agyClient.isConnected else {
-            stateStore.showToast(bubble: "请先在 AGY 中发一次消息以建立连接", state: .waiting, duration: 3.0)
+            stateStore.showToast(bubble: L10n.tr("toast.connectAgyFirst"), state: .waiting, duration: 3.0)
             return
         }
 
@@ -788,7 +801,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         activeSubmittedConvId = pendingId
         stateStore.registerLocalSubmittedTurn(conversationId: pendingId, prompt: title)
 
-        showRunningCard(title: title, statusText: "正在思考", conversationId: pendingId)
+        showRunningCard(title: title, statusText: L10n.tr("state.thinking"), conversationId: pendingId)
 
         agyClient.createConversation(prompt: prompt, title: title, projectId: projectId, model: model) { [weak self] result in
             guard let self = self else { return }
@@ -797,7 +810,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self.activeSubmittedConvId = convId
                 self.stateStore.registerLocalSubmittedTurn(conversationId: convId, replacingPendingId: pendingId, prompt: title)
                 if self.hoverCard.isVisible && self.hoverCard.showingRunningState {
-                    self.hoverCard.showRunning(title: title, statusText: "正在思考", conversationId: convId, preserveFollowUp: true)
+                    self.hoverCard.showRunning(title: title, statusText: L10n.tr("state.thinking"), conversationId: convId, preserveFollowUp: true)
                 }
                 if autoOpenAgy {
                     self.focusAntigravity()
@@ -982,11 +995,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let newSkin = added {
             petView.skin = newSkin
             defaults.set(newSkin.id, forKey: "selectedSkinId")
-            stateStore.showToast(bubble: "已加载新皮肤: \(newSkin.displayName)")
+            stateStore.showToast(bubble: L10n.fmt("toast.loadedNewSkin", ["name": newSkin.localizedDisplayName]))
         } else if let curId = prevCurrentId, let updated = fresh.first(where: { $0.id == curId }) {
             petView.skin = updated
             if let prevMod = prevCurrentMod, updated.modifiedAt > prevMod {
-                stateStore.showToast(bubble: "已更新皮肤: \(updated.displayName)")
+                stateStore.showToast(bubble: L10n.fmt("toast.updatedSkin", ["name": updated.localizedDisplayName]))
             }
         } else if let first = fresh.first {
             petView.skin = first
@@ -1003,13 +1016,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             petView.skin = match
             defaults.set(match.id, forKey: "selectedSkinId")
             if toastOnChange {
-                stateStore.showToast(bubble: "已切换皮肤: \(match.displayName)")
+                stateStore.showToast(bubble: L10n.fmt("toast.switchedSkin", ["name": match.localizedDisplayName]))
             }
         } else if let first = skins.first {
             petView.skin = first
             defaults.set(first.id, forKey: "selectedSkinId")
             if toastOnChange {
-                stateStore.showToast(bubble: "已刷新皮肤: \(first.displayName)")
+                stateStore.showToast(bubble: L10n.fmt("toast.reloadedSkin", ["name": first.localizedDisplayName]))
             }
         }
         syncArchetypeOverrideForActiveSkin()
@@ -1137,6 +1150,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return ControlCenterSnapshot(
             skins: skins,
             activeSkinId: activeSkin?.id ?? "",
+            languageSetting: stateStore.language,
             petSize: petSize,
             petOpacity: petOpacity,
             alwaysShowDock: petView.alwaysShowDock,
@@ -1154,11 +1168,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
     }
 
+    private func applyLanguageSetting(_ code: String) {
+        stateStore.setLanguage(code)
+        petView.refreshLocalization()
+        hoverCard.refreshLocalization()
+        skinCustomizer.refreshLocalization()
+        refreshMenu()
+        refreshHoverCardIfVisible()
+    }
+
+    @objc private func selectLanguageMenu(_ sender: NSMenuItem) {
+        let codes = ["system", "zh-CN", "en", "ja"]
+        guard sender.tag >= 0 && sender.tag < codes.count else { return }
+        applyLanguageSetting(codes[sender.tag])
+    }
+
     private func buildMenu() -> NSMenu {
         let menu = NSMenu()
         let snap = stateStore.snapshot()
-        let skinName = petView.skin?.displayName ?? "无皮肤"
-        let connTag = agyClient.isVerifiedLive ? "已连接 AGY" : "待连接 AGY"
+        let skinName = petView.skin?.localizedDisplayName ?? L10n.tr("menu.noSkin")
+        let connTag = agyClient.isVerifiedLive ? L10n.tr("menu.agyConnected") : L10n.tr("menu.agyPending")
         let info = NSMenuItem(
             title: "PetPet · \(skinName) · \(snap.statusDisplayLabel) (\(connTag))",
             action: nil,
@@ -1167,116 +1196,144 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         info.isEnabled = false
         menu.addItem(info)
 
-        let centerItem = NSMenuItem(title: "打开宠物控制中心…", action: #selector(openControlCenterAppearance), keyEquivalent: ",")
+        let centerItem = NSMenuItem(title: L10n.tr("menu.openControlCenter"), action: #selector(openControlCenterAppearance), keyEquivalent: ",")
         centerItem.target = self
         menu.addItem(centerItem)
 
-        let wardrobeItem = NSMenuItem(title: "换装衣橱（\(skins.count) 款宠物）…", action: #selector(openControlCenterWardrobe), keyEquivalent: "")
+        let wardrobeItem = NSMenuItem(
+            title: L10n.fmt("menu.wardrobeCount", ["count": "\(skins.count)"]),
+            action: #selector(openControlCenterWardrobe),
+            keyEquivalent: ""
+        )
         wardrobeItem.target = self
         menu.addItem(wardrobeItem)
 
-        let playItem = NSMenuItem(title: "互动玩法与动作…", action: #selector(openControlCenterInteractions), keyEquivalent: "")
+        let playItem = NSMenuItem(title: L10n.tr("menu.interactions"), action: #selector(openControlCenterInteractions), keyEquivalent: "")
         playItem.target = self
         menu.addItem(playItem)
 
         menu.addItem(NSMenuItem.separator())
 
-        let newChatItem = NSMenuItem(title: "开始新对话", action: #selector(handleNewChatMenu), keyEquivalent: "")
+        let newChatItem = NSMenuItem(title: L10n.tr("menu.newChat"), action: #selector(handleNewChatMenu), keyEquivalent: "")
         newChatItem.target = self
         menu.addItem(newChatItem)
 
-        let focusItem = NSMenuItem(title: "切回 Antigravity", action: #selector(handleFocusAGYMenu), keyEquivalent: "")
+        let focusItem = NSMenuItem(title: L10n.tr("menu.focusAgy"), action: #selector(handleFocusAGYMenu), keyEquivalent: "")
         focusItem.target = self
         menu.addItem(focusItem)
 
-        let studioItem = NSMenuItem(title: "AI 捏宠 / 传图定制 (Studio)…", action: #selector(openWebStudio), keyEquivalent: "")
+        let studioItem = NSMenuItem(title: L10n.tr("menu.openStudio"), action: #selector(openWebStudio), keyEquivalent: "")
         studioItem.target = self
         menu.addItem(studioItem)
 
         menu.addItem(NSMenuItem.separator())
 
-        let passthroughToggle = NSMenuItem(title: "鼠标穿透（不挡底层点击）", action: #selector(toggleClickThrough), keyEquivalent: "")
+        let passthroughToggle = NSMenuItem(title: L10n.tr("menu.clickThrough"), action: #selector(toggleClickThrough), keyEquivalent: "")
         passthroughToggle.target = self
         passthroughToggle.state = clickThrough ? .on : .off
         menu.addItem(passthroughToggle)
 
-        let hideItem = NSMenuItem(title: isHidden ? "显示悬浮宠物" : "暂时隐藏宠物", action: #selector(toggleHidden), keyEquivalent: "")
+        let hideItem = NSMenuItem(
+            title: isHidden ? L10n.tr("menu.showPet") : L10n.tr("menu.hidePet"),
+            action: #selector(toggleHidden),
+            keyEquivalent: ""
+        )
         hideItem.target = self
         menu.addItem(hideItem)
+
+        // Language / 语言 Submenu
+        let langMenu = NSMenu()
+        let curLang = PetLanguageSetting.normalize(stateStore.language).rawValue
+        let langOptions: [(code: String, title: String)] = [
+            ("system", L10n.tr("menu.lang.system")),
+            ("zh-CN", L10n.tr("menu.lang.zhCN")),
+            ("en", L10n.tr("menu.lang.en")),
+            ("ja", L10n.tr("menu.lang.ja")),
+        ]
+        for (idx, opt) in langOptions.enumerated() {
+            let item = NSMenuItem(title: opt.title, action: #selector(selectLanguageMenu(_:)), keyEquivalent: "")
+            item.target = self
+            item.tag = idx
+            item.state = (curLang == opt.code) ? .on : .off
+            langMenu.addItem(item)
+        }
+        let langRoot = NSMenuItem(title: L10n.tr("menu.languageRoot"), action: nil, keyEquivalent: "")
+        langRoot.submenu = langMenu
+        menu.addItem(langRoot)
 
         menu.addItem(NSMenuItem.separator())
 
         // Developer & Advanced Submenu
         let devMenu = NSMenu()
-        let reconnectItem = NSMenuItem(title: "立即重连 / 同步 AGY", action: #selector(handleReconnectAgy), keyEquivalent: "")
+        let reconnectItem = NSMenuItem(title: L10n.tr("menu.reconnectAgy"), action: #selector(handleReconnectAgy), keyEquivalent: "")
         reconnectItem.target = self
         devMenu.addItem(reconnectItem)
 
-        let clearSessionsItem = NSMenuItem(title: "清空活跃会话状态", action: #selector(handleClearSessions), keyEquivalent: "")
+        let clearSessionsItem = NSMenuItem(title: L10n.tr("menu.clearSessions"), action: #selector(handleClearSessions), keyEquivalent: "")
         clearSessionsItem.target = self
         devMenu.addItem(clearSessionsItem)
 
-        let crispToggle = NSMenuItem(title: "像素锐利渲染（适合像素宠）", action: #selector(togglePixelCrisp), keyEquivalent: "")
+        let crispToggle = NSMenuItem(title: L10n.tr("menu.pixelCrisp"), action: #selector(togglePixelCrisp), keyEquivalent: "")
         crispToggle.target = self
         crispToggle.state = petView.pixelCrispMode ? .on : .off
         devMenu.addItem(crispToggle)
 
-        let gazeToggle = NSMenuItem(title: "鼠标移动时眼神追随 (v2)", action: #selector(toggleGaze), keyEquivalent: "")
+        let gazeToggle = NSMenuItem(title: L10n.tr("menu.gazeFollow"), action: #selector(toggleGaze), keyEquivalent: "")
         gazeToggle.target = self
         gazeToggle.state = petView.gazeFollowEnabled ? .on : .off
         devMenu.addItem(gazeToggle)
 
-        let customToolItem = NSMenuItem(title: "原生快速抠图工具…", action: #selector(openSkinCustomizer), keyEquivalent: "")
+        let customToolItem = NSMenuItem(title: L10n.tr("menu.quickCustomizer"), action: #selector(openSkinCustomizer), keyEquivalent: "")
         customToolItem.target = self
         devMenu.addItem(customToolItem)
 
-        let importItem = NSMenuItem(title: "导入皮肤包 (.zip / GIF / PNG)…", action: #selector(importSkinPackage), keyEquivalent: "")
+        let importItem = NSMenuItem(title: L10n.tr("menu.importSkin"), action: #selector(importSkinPackage), keyEquivalent: "")
         importItem.target = self
         devMenu.addItem(importItem)
 
-        let reloadItem = NSMenuItem(title: "刷新皮肤列表", action: #selector(handleReloadSkins), keyEquivalent: "r")
+        let reloadItem = NSMenuItem(title: L10n.tr("menu.reloadSkins"), action: #selector(handleReloadSkins), keyEquivalent: "r")
         reloadItem.target = self
         devMenu.addItem(reloadItem)
 
-        let openLocalItem = NSMenuItem(title: "打开本地皮肤目录 (~/.petpet/local-skins)", action: #selector(openLocalSkinsFolder), keyEquivalent: "")
+        let openLocalItem = NSMenuItem(title: L10n.tr("menu.openLocalSkins"), action: #selector(openLocalSkinsFolder), keyEquivalent: "")
         openLocalItem.target = self
         devMenu.addItem(openLocalItem)
 
-        let openExportsItem = NSMenuItem(title: "打开 Studio 导出目录", action: #selector(openExportsFolder), keyEquivalent: "")
+        let openExportsItem = NSMenuItem(title: L10n.tr("menu.openExports"), action: #selector(openExportsFolder), keyEquivalent: "")
         openExportsItem.target = self
         devMenu.addItem(openExportsItem)
 
         let testMenu = NSMenu()
-        let tests: [(String, PetVisualState, String?)] = [
-            ("待机 (Idle)", .idle, nil),
-            ("向右散步 (Walk R)", .runningRight, nil),
-            ("向左散步 (Walk L)", .runningLeft, nil),
-            ("干活中 (Running)", .running, "[petpet] 改 App.tsx · 8s"),
-            ("思考中 (Review)", .review, "[petpet] 思考中 · 4s"),
-            ("等待确认 (Waiting)", .waiting, "等你确认执行"),
-            ("任务完成 (Jumping)", .jumping, "[petpet] 完成 · 14s"),
-            ("报错提醒 (Failed)", .failed, "[petpet] 报错 · 6s"),
-            ("打招呼 (Waving)", .waving, "你好呀 👋"),
+        let testLabels: [String] = [
+            L10n.tr("menu.testIdle"),
+            L10n.tr("menu.testWalkR"),
+            L10n.tr("menu.testWalkL"),
+            L10n.tr("menu.testRunning"),
+            L10n.tr("menu.testReview"),
+            L10n.tr("menu.testWaiting"),
+            L10n.tr("menu.testJumping"),
+            L10n.tr("menu.testFailed"),
+            L10n.tr("menu.testWaving"),
         ]
-        for (idx, t) in tests.enumerated() {
-            let item = NSMenuItem(title: t.0, action: #selector(triggerTestState(_:)), keyEquivalent: "")
+        for (idx, title) in testLabels.enumerated() {
+            let item = NSMenuItem(title: title, action: #selector(triggerTestState(_:)), keyEquivalent: "")
             item.target = self
             item.tag = idx
             testMenu.addItem(item)
         }
-        let sleepTestItem = NSMenuItem(title: "休眠打盹 (Sleep Zzz)", action: #selector(triggerSleepTest), keyEquivalent: "")
+        let sleepTestItem = NSMenuItem(title: L10n.tr("menu.testSleep"), action: #selector(triggerSleepTest), keyEquivalent: "")
         sleepTestItem.target = self
         testMenu.addItem(sleepTestItem)
-        let testRoot = NSMenuItem(title: "测试状态动效", action: nil, keyEquivalent: "")
+        let testRoot = NSMenuItem(title: L10n.tr("menu.testRoot"), action: nil, keyEquivalent: "")
         testRoot.submenu = testMenu
         devMenu.addItem(testRoot)
 
-        let devRoot = NSMenuItem(title: "开发者与调试", action: nil, keyEquivalent: "")
+        let devRoot = NSMenuItem(title: L10n.tr("menu.devRoot"), action: nil, keyEquivalent: "")
         devRoot.submenu = devMenu
         menu.addItem(devRoot)
 
         menu.addItem(NSMenuItem.separator())
-        let quitItem = NSMenuItem(title: "退出 PetPet", action: #selector(quitApp), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: L10n.tr("menu.quit"), action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
         return menu
@@ -1314,9 +1371,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self = self else { return }
             self.refreshMenu()
             if ok {
-                self.stateStore.showToast(bubble: "AGY 已连接 (\(self.agyClient.recentConversations.count) 条会话)")
+                self.stateStore.showToast(
+                    bubble: L10n.fmt("toast.agyConnectedCount", ["count": "\(self.agyClient.recentConversations.count)"])
+                )
             } else {
-                self.stateStore.showToast(bubble: "暂未检测到 AGY 端点，请在 AGY 发一次消息", state: .waiting, duration: 3.0)
+                self.stateStore.showToast(bubble: L10n.tr("toast.agyEndpointPending"), state: .waiting, duration: 3.0)
             }
         }
     }
@@ -1334,7 +1393,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self = self else { return }
             self.reloadSkins(preferSavedId: savedId, toastOnChange: false)
             if let active = self.petView.skin {
-                self.stateStore.showToast(bubble: "已换上定制皮肤: \(active.displayName)")
+                self.stateStore.showToast(
+                    bubble: L10n.fmt("toast.appliedCustomSkin", ["name": active.localizedDisplayName])
+                )
             }
             self.refreshMenu()
             self.refreshHoverCardIfVisible()
@@ -1353,7 +1414,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 NSApp.activate(ignoringOtherApps: true)
             }
             let picker = NSOpenPanel()
-            picker.title = "选择皮肤包 (.zip / 目录 / GIF / PNG / USDZ)"
+            picker.title = L10n.tr("menu.importPanelTitle")
             picker.canChooseFiles = true
             picker.canChooseDirectories = true
             picker.allowsMultipleSelection = false
@@ -1363,7 +1424,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     let importedId = try SkinLoader.importSkinFileOrArchive(from: url)
                     self.reloadSkins(preferSavedId: importedId, toastOnChange: false)
                     if let active = self.petView.skin {
-                        self.stateStore.showToast(bubble: "已导入并启用: \(active.displayName)")
+                        self.stateStore.showToast(
+                            bubble: L10n.fmt("toast.importedSkin", ["name": active.localizedDisplayName])
+                        )
                     }
                     self.refreshMenu()
                     self.refreshHoverCardIfVisible()
@@ -1375,23 +1438,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func openWebStudio() {
-        let fm = FileManager.default
-        let repoRoot = Bundle.main.bundleURL
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        var candidates: [URL] = [
-            repoRoot.appendingPathComponent("plugin/mcp-server/dist/studio.html"),
-            repoRoot.appendingPathComponent("packages/studio/dist-web/index.html"),
-        ]
-        if let resHtml = Bundle.main.resourceURL?.appendingPathComponent("studio.html") {
-            candidates.append(resHtml)
+        let resolvedLang = L10n.shared.resolvedLocale.rawValue
+        if localStudioServer.isListening,
+           let httpURL = URL(string: "http://127.0.0.1:\(LocalStudioServer.port)/studio?lang=\(resolvedLang)"),
+           NSWorkspace.shared.open(httpURL) {
+            return
         }
-        candidates.append(
-            fm.homeDirectoryForCurrentUser.appendingPathComponent(".gemini/config/plugins/petpet/mcp-server/dist/studio.html")
-        )
-        if let target = candidates.first(where: { fm.fileExists(atPath: $0.path) }) {
+        if let target = SkinLoader.resolvedStudioHtmlFileURL() {
+            var comps = URLComponents(url: target, resolvingAgainstBaseURL: false)
+            comps?.queryItems = [URLQueryItem(name: "lang", value: resolvedLang)]
+            if let withLang = comps?.url, NSWorkspace.shared.open(withLang) {
+                return
+            }
             NSWorkspace.shared.open(target)
         }
     }
@@ -1504,9 +1562,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if windowSnapper.isSnapEnabled {
             if let target = windowSnapper.targetOrigin(panelSize: panel.frame.size, allowOffscreenFallback: true) {
                 startSnapGlide(to: target)
-                stateStore.showToast(bubble: "已吸附 AGY 窗口 · \(windowSnapper.corner.displayName)")
+                stateStore.showToast(bubble: L10n.fmt("toast.snappedToAgy", ["corner": windowSnapper.corner.displayName]))
             } else {
-                stateStore.showToast(bubble: "未检测到可见的 AGY 窗口", state: .waiting, duration: 2.5)
+                stateStore.showToast(bubble: L10n.tr("toast.noVisibleAgyWindow"), state: .waiting, duration: 2.5)
             }
         } else {
             isGlidingToSnap = false
@@ -1523,9 +1581,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         windowSnapper.isSnapEnabled = true
         if let target = windowSnapper.targetOrigin(panelSize: panel.frame.size, allowOffscreenFallback: true) {
             startSnapGlide(to: target)
-            stateStore.showToast(bubble: "已吸附 AGY 窗口 · \(chosen.displayName)")
+            stateStore.showToast(bubble: L10n.fmt("toast.snappedToAgy", ["corner": chosen.displayName]))
         } else {
-            stateStore.showToast(bubble: "未检测到可见的 AGY 窗口", state: .waiting, duration: 2.5)
+            stateStore.showToast(bubble: L10n.tr("toast.noVisibleAgyWindow"), state: .waiting, duration: 2.5)
         }
         refreshMenu()
     }
@@ -1602,12 +1660,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             (.idle, nil),
             (.runningRight, nil),
             (.runningLeft, nil),
-            (.running, "[petpet] 改 App.tsx · 8s"),
-            (.review, "[petpet] 思考中 · 4s"),
-            (.waiting, "等你确认执行"),
-            (.jumping, "[petpet] 完成 · 14s"),
-            (.failed, "[petpet] 报错 · 6s"),
-            (.waving, "你好呀 👋"),
+            (.running, L10n.tr("menu.testRunningBubble")),
+            (.review, L10n.tr("menu.testReviewBubble")),
+            (.waiting, L10n.tr("menu.testWaitingBubble")),
+            (.jumping, L10n.tr("menu.testJumpingBubble")),
+            (.failed, L10n.tr("menu.testFailedBubble")),
+            (.waving, L10n.tr("menu.testWavingBubble")),
         ]
         guard sender.tag >= 0 && sender.tag < tests.count else { return }
         let chosen = tests[sender.tag]

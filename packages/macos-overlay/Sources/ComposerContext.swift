@@ -63,15 +63,18 @@ enum ComposerAttachmentItem: Equatable {
     var menuTitle: String {
         switch self {
         case let .image(_, label):
-            return "移除图片: \(Self.shortLabel(label, max: 28))"
+            return L10n.fmt("composer.removeImage", ["name": Self.shortLabel(label, max: 28)])
         case let .file(url, isDir):
-            return "移除\(isDir ? "目录" : "文件"): \(Self.shortLabel(url.lastPathComponent, max: 28))"
+            return L10n.fmt(
+                isDir ? "composer.removeDir" : "composer.removeFile",
+                ["name": Self.shortLabel(url.lastPathComponent, max: 28)]
+            )
         case let .rule(name, _):
-            return "移除规则: \(Self.shortLabel(name, max: 28))"
+            return L10n.fmt("composer.removeRule", ["name": Self.shortLabel(name, max: 28)])
         case let .conversation(_, title):
-            return "移除对话引用: \(Self.shortLabel(title, max: 24))"
+            return L10n.fmt("composer.removeConv", ["name": Self.shortLabel(title, max: 24)])
         case let .quote(text):
-            return "移除引用: \(Self.shortLabel(text, max: 24))"
+            return L10n.fmt("composer.removeQuote", ["name": Self.shortLabel(text, max: 24)])
         }
     }
 
@@ -88,15 +91,17 @@ final class ComposerContextState {
     private static let imageExts: Set<String> = ["png", "jpg", "jpeg", "webp", "gif", "bmp", "tiff", "heic"]
     private static let maxAttachments = 12
 
-    static let slashCommands: [(cmd: String, desc: String)] = [
-        ("/plan", "先规划再执行"),
-        ("/boost", "深度推理分析"),
-        ("/browser", "浏览器操作与核验"),
-        ("/goal", "持久目标自动推进"),
-        ("/grill-me", "先追问对齐方案"),
-        ("/schedule", "定时/延迟任务"),
-        ("/teamwork", "多代理并行协作"),
-    ]
+    static var slashCommands: [(cmd: String, desc: String)] {
+        return [
+            ("/plan", L10n.tr("composer.slash.plan")),
+            ("/boost", L10n.tr("composer.slash.boost")),
+            ("/browser", L10n.tr("composer.slash.browser")),
+            ("/goal", L10n.tr("composer.slash.goal")),
+            ("/grill-me", L10n.tr("composer.slash.grillMe")),
+            ("/schedule", L10n.tr("composer.slash.schedule")),
+            ("/teamwork", L10n.tr("composer.slash.teamwork")),
+        ]
+    }
 
     private(set) var attachments: [ComposerAttachmentItem] = []
     var slashCommand: String? {
@@ -358,7 +363,7 @@ final class ComposerContextState {
             }
         }
 
-        let bodyText = trimmedText.isEmpty ? "请查看并处理以上附加内容。" : trimmedText
+        let bodyText = trimmedText.isEmpty ? L10n.tr("composer.inspectAttachmentsBody") : trimmedText
         let combinedBody: String
         if let cmd = slashCommand, !cmd.isEmpty {
             combinedBody = "\(cmd) \(bodyText)"
@@ -381,7 +386,7 @@ final class ComposerContextState {
         } else if let cmd = slashCommand {
             displayTitle = cmd
         } else {
-            displayTitle = "新对话"
+            displayTitle = L10n.tr("composer.newChatFallbackTitle")
         }
 
         let proj = selectedProjectId.isEmpty ? nil : selectedProjectId

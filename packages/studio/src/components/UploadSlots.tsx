@@ -1,20 +1,16 @@
 import { useRef, type DragEvent } from 'react';
-import type { ExpressionSlotId } from '@petpet/engine';
+import { translateExpressionSlot, type ExpressionSlotId, type PetLocale } from '@petpet/engine';
+import { STUDIO_MESSAGES } from '../i18n';
 
 export interface UploadSlotsProps {
   mode: '1-image' | '5-expression';
+  locale: PetLocale;
   slotUrls: Partial<Record<ExpressionSlotId, string>>;
   onUploadSlot: (slot: ExpressionSlotId, dataUrl: string) => void;
   onClearSlot: (slot: ExpressionSlotId) => void;
 }
 
-const SLOT_LABELS: { id: ExpressionSlotId; label: string; hint: string }[] = [
-  { id: 'default', label: '主图 / Idle', hint: '必填' },
-  { id: 'running', label: '干活 / Run', hint: '可选' },
-  { id: 'waiting', label: '等待 / Wait', hint: '可选' },
-  { id: 'done', label: '完成 / Done', hint: '可选' },
-  { id: 'failed', label: '报错 / Fail', hint: '可选' },
-];
+const SLOT_IDS: readonly ExpressionSlotId[] = ['default', 'running', 'waiting', 'done', 'failed'];
 
 function readFileAsDataUrl(file: File, cb: (url: string) => void): void {
   const reader = new FileReader();
@@ -26,9 +22,10 @@ function readFileAsDataUrl(file: File, cb: (url: string) => void): void {
   reader.readAsDataURL(file);
 }
 
-export function UploadSlots({ mode, slotUrls, onUploadSlot, onClearSlot }: UploadSlotsProps) {
+export function UploadSlots({ mode, locale, slotUrls, onUploadSlot, onClearSlot }: UploadSlotsProps) {
   const inputsRef = useRef<Partial<Record<ExpressionSlotId, HTMLInputElement | null>>>({});
-  const visibleSlots = mode === '1-image' ? SLOT_LABELS.slice(0, 1) : SLOT_LABELS;
+  const visibleSlots = mode === '1-image' ? SLOT_IDS.slice(0, 1) : SLOT_IDS;
+  const msg = STUDIO_MESSAGES[locale];
 
   const handleDrop = (slot: ExpressionSlotId, e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -40,52 +37,53 @@ export function UploadSlots({ mode, slotUrls, onUploadSlot, onClearSlot }: Uploa
 
   return (
     <div className="slot-grid">
-      {visibleSlots.map((item) => {
-        const url = slotUrls[item.id];
+      {visibleSlots.map((slotId) => {
+        const url = slotUrls[slotId];
+        const { label, hint } = translateExpressionSlot(slotId, locale);
         return (
           <div
-            key={item.id}
+            key={slotId}
             className="slot-card"
-            onClick={() => inputsRef.current[item.id]?.click()}
+            onClick={() => inputsRef.current[slotId]?.click()}
             onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => handleDrop(item.id, e)}
-            title="点击或拖拽上传 PNG / WebP / SVG / JPG"
+            onDrop={(e) => handleDrop(slotId, e)}
+            title={msg.slotUploadTitle}
           >
             <input
               ref={(el) => {
-                inputsRef.current[item.id] = el;
+                inputsRef.current[slotId] = el;
               }}
               type="file"
               accept="image/*"
               style={{ display: 'none' }}
               onChange={(e) => {
                 const file = e.target.files?.[0];
-                if (file) readFileAsDataUrl(file, (dataUrl) => onUploadSlot(item.id, dataUrl));
+                if (file) readFileAsDataUrl(file, (dataUrl) => onUploadSlot(slotId, dataUrl));
                 e.target.value = '';
               }}
             />
-            {url && item.id !== 'default' && (
+            {url && slotId !== 'default' && (
               <button
                 type="button"
                 className="slot-clear"
-                title="清除该表情槽位（回退使用主图）"
+                title={msg.slotClearTitle}
                 onClick={(e) => {
                   e.stopPropagation();
-                  onClearSlot(item.id);
+                  onClearSlot(slotId);
                 }}
               >
                 ×
               </button>
             )}
             {url ? (
-              <img className="slot-thumb" src={url} alt={item.label} />
+              <img className="slot-thumb" src={url} alt={label} />
             ) : (
               <div className="slot-thumb" style={{ display: 'grid', placeItems: 'center', fontSize: 18 }}>
                 +
               </div>
             )}
-            <div style={{ fontWeight: 600, fontSize: 11 }}>{item.label}</div>
-            <div style={{ fontSize: 10, color: 'var(--txt-3)' }}>{item.hint}</div>
+            <div style={{ fontWeight: 600, fontSize: 11 }}>{label}</div>
+            <div style={{ fontSize: 10, color: 'var(--txt-3)' }}>{hint}</div>
           </div>
         );
       })}
