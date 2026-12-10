@@ -227,10 +227,18 @@ export function postHookOverHttp(envelopeJson, hookUrl, timeoutMs = DEFAULT_TIME
 function delegateToDarwinBinary(binPath) {
   return new Promise((resolve) => {
     let settled = false;
-    const child = spawn(binPath, process.argv.slice(2), {
-      env: process.env,
-      stdio: ['inherit', 'inherit', 'inherit'],
-    });
+    // Node >= 18.20.2 refuses to spawn .cmd/.bat files without a shell on Windows.
+    const needsShell = process.platform === 'win32' && /\.(cmd|bat)$/i.test(binPath);
+    const child = needsShell
+      ? spawn(`"${binPath}"`, process.argv.slice(2), {
+          env: process.env,
+          stdio: ['inherit', 'inherit', 'inherit'],
+          shell: true,
+        })
+      : spawn(binPath, process.argv.slice(2), {
+          env: process.env,
+          stdio: ['inherit', 'inherit', 'inherit'],
+        });
     child.on('error', () => {
       if (settled) return;
       settled = true;
