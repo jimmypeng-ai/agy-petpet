@@ -662,8 +662,8 @@ function renderPetCardsHtml(locale, assetRoot, pets) {
                 </button>
                 <button type="button" class="ghostAction" data-card-action="copy">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="16 18 22 12 16 6"></polyline>
-                    <polyline points="8 6 2 12 8 18"></polyline>
+                    <path d="M7 17L17 7"></path>
+                    <polyline points="8 7 17 7 17 16"></polyline>
                   </svg>
                   <span>${ftCopy}</span>
                 </button>
@@ -985,13 +985,16 @@ function writeSeoDiscoveryFiles(catalogPets) {
     `- Install & Session Capsule Setup: ${SITE_BASE_URL}/#/install\n` +
     `- Source & Releases: https://github.com/jimmypeng-ai/agy-petpet\n\n` +
     `## Quick Install\n` +
+    `- Antigravity Chat Prompt: \`Install agy-petpet from https://github.com/jimmypeng-ai/agy-petpet on this computer and verify the PetPet desktop overlay is running.\`\n` +
     `- macOS 13+ (Universal arm64 + x86_64): \`bash <(curl -fsSL https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh)\`\n` +
     `- Windows 10/11 (x64 .NET 8 self-contained): \`irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex\`\n\n` +
+    `## Antigravity Integration\n` +
+    `- MCP Server (\`petpet-studio\`): \`list_skins\`, \`select_skin\`, \`open_studio\`, plus \`hatch-pet\` skill.\n` +
+    `- Local Studio & HTTP Bridge: \`http://127.0.0.1:19823/studio\` and \`POST http://127.0.0.1:19823/select-skin\`.\n\n` +
     `## Companion Asset Formats (${catalogPets.length} Built-In Pets across ${THEMES.length} Collections)\n` +
     `- OpenPets v2 Sprite Sheet: 1536x2288 RGBA PNG (8 columns x 11 rows, 192x208 px per cell, rows R0-R10).\n` +
     `- 1-Photo Procedural Pack: Single centered 512x512 RGBA PNG (~18% blank margin) + pet.json.\n` +
-    `- Native True-3D Rigs: 6 articulated soft-clay and voxel rigs + macOS SceneKit .usdz drop-in support.\n` +
-    `- Local CLI Skin Installer: \`node "$HOME/.gemini/config/plugins/petpet/bin/petpet-install-skin.mjs" --id <slug> --name <name> --render pixel --cutout auto --sticker --default <png>\`\n`;
+    `- Native True-3D Rigs: 6 articulated soft-clay and voxel rigs + macOS SceneKit .usdz drop-in support.\n`;
 
   fs.writeFileSync(path.join(DIST_DIR, 'llms.txt'), llmsTxt, 'utf8');
 }

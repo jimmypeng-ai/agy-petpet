@@ -37,6 +37,13 @@
     win: 'irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex',
   };
 
+  function getStripInstallText() {
+    if (state.os === 'prompt') {
+      return t('installBar.promptCmd');
+    }
+    return INSTALL_CMDS[state.os] || INSTALL_CMDS.mac;
+  }
+
   var reducedMotion = window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false;
@@ -235,23 +242,26 @@
     showToast(labelMsg || t('installBar.copied'));
   }
 
-  function buildPetCliSnippet(pet) {
+  function buildPetAgyPrompt(pet) {
     if (!pet) return '';
-    if (pet.is3D) {
-      return 'echo \'{"activeSkinId":"' + pet.id + '"}\' > ~/.petpet/select-skin.json';
+    var name = getPetName(pet).replace(/"/g, '');
+    if (state.locale === 'zh-CN') {
+      return '请使用 PetPet 的 select_skin 工具，把我的 Antigravity 桌面宠物切换为「' + name + '」（ID: ' + pet.id + '）。';
     }
-    var renderFlag = pet.renderMode === 'pixel' ? 'pixel --sticker' : 'smooth';
-    return (
-      'node "$HOME/.gemini/config/plugins/petpet/bin/petpet-install-skin.mjs" --id "' +
-      pet.id +
-      '" --name "' +
-      getPetName(pet).replace(/"/g, '') +
-      '" --render ' +
-      renderFlag +
-      ' --cutout auto --default "./skins/' +
-      pet.id +
-      '/default.png"'
-    );
+    if (state.locale === 'ja') {
+      return 'PetPet の select_skin を使って、Antigravity のデスクトップペットを「' + name + '」（' + pet.id + '）に切り替えてください。';
+    }
+    return 'Use PetPet (select_skin) to switch my Antigravity desktop pet to "' + name + '" (' + pet.id + ').';
+  }
+
+  function buildLocalStudioUrl(pet) {
+    if (!pet) return 'http://127.0.0.1:19823/studio';
+    return 'http://127.0.0.1:19823/studio?templateId=' + encodeURIComponent(pet.id) + '&lang=' + encodeURIComponent(state.locale);
+  }
+
+  function buildLocalBridgeCli(pet) {
+    if (!pet) return '';
+    return 'curl -sX POST http://127.0.0.1:19823/select-skin -H "Content-Type: application/json" -d \'{"skinId":"' + pet.id + '"}\'';
   }
 
   // -------------------- Hash Router (#/, #/creators, #/install) --------------------
@@ -343,7 +353,7 @@
       tabs[i].setAttribute('aria-selected', isSel ? 'true' : 'false');
     }
     var codeEl = document.getElementById('strip-install-code');
-    if (codeEl) codeEl.textContent = INSTALL_CMDS[state.os];
+    if (codeEl) codeEl.textContent = getStripInstallText();
   }
 
   function applyGalleryFilters() {
@@ -992,15 +1002,22 @@
     var kicker = document.getElementById('modal-pet-kicker');
     var title = document.getElementById('modal-pet-title');
     var desc = document.getElementById('modal-pet-desc');
+    var promptEl = document.getElementById('modal-agy-prompt');
+    var studioBtn = document.getElementById('btn-modal-studio');
+    var studioUrlEl = document.getElementById('modal-studio-url');
     var cli = document.getElementById('modal-cli-code');
     var hintCaption = document.getElementById('modal-hint-caption');
     var testerBtn = document.getElementById('btn-modal-tester');
     var stageBox = document.getElementById('modal-stage-box');
 
+    var studioUrl = buildLocalStudioUrl(pet);
     if (kicker) kicker.textContent = pet.is3D ? t('modal.kicker3d') : t('modal.kicker2d');
     if (title) title.textContent = getPetName(pet);
     if (desc) desc.textContent = getPetDesc(pet);
-    if (cli) cli.textContent = buildPetCliSnippet(pet);
+    if (promptEl) promptEl.textContent = buildPetAgyPrompt(pet);
+    if (studioBtn) studioBtn.setAttribute('href', studioUrl);
+    if (studioUrlEl) studioUrlEl.textContent = studioUrl;
+    if (cli) cli.textContent = buildLocalBridgeCli(pet);
     if (hintCaption) hintCaption.textContent = pet.is3D ? t('modal.dragHint3d') : t('modal.hint2d');
     if (testerBtn) testerBtn.hidden = Boolean(pet.is3D);
     if (stageBox) stageBox.style.cursor = pet.is3D ? 'grab' : 'default';
@@ -1743,7 +1760,7 @@
           openInspectorModal(pid);
         } else if (actType === 'copy') {
           var p = getPetById(pid);
-          copyText(buildPetCliSnippet(p), t('gallery.copiedToast') + ' ' + getPetName(p));
+          copyText(buildPetAgyPrompt(p), t('gallery.copiedToast') + ' ' + getPetName(p));
         }
         return;
       }
@@ -1850,7 +1867,7 @@
     var stripCopy = document.getElementById('btn-strip-copy');
     if (stripCopy) {
       stripCopy.addEventListener('click', function () {
-        copyText(INSTALL_CMDS[state.os]);
+        copyText(getStripInstallText());
       });
     }
 
@@ -2002,7 +2019,14 @@
     if (modalCopy) {
       modalCopy.addEventListener('click', function () {
         var pet = getPetById(state.modalPetId);
-        copyText(buildPetCliSnippet(pet), t('gallery.copiedToast') + ' ' + getPetName(pet));
+        copyText(buildPetAgyPrompt(pet), t('gallery.copiedToast') + ' ' + getPetName(pet));
+      });
+    }
+
+    var modalInstallLink = document.getElementById('btn-modal-install-link');
+    if (modalInstallLink) {
+      modalInstallLink.addEventListener('click', function () {
+        closeInspectorModal();
       });
     }
 
