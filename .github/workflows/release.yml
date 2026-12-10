@@ -1,4 +1,4 @@
-name: Release macOS Universal
+name: Release macOS & Windows
 
 on:
   push:
@@ -36,7 +36,7 @@ jobs:
             bash scripts/package-release.sh
           fi
       - run: pnpm test:emitter
-      - name: Upload GitHub Release assets
+      - name: Upload macOS GitHub Release assets
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
@@ -44,3 +44,47 @@ jobs:
           files: |
             dist-release/PetPet-*-macos-universal.zip
             dist-release/SHA256SUMS.txt
+
+  build-windows-release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:engine
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm validate:skins
+      - run: pnpm build
+      - run: node tools/test-windows-bridge.mjs
+      - name: Package Windows x64 release archive
+        shell: pwsh
+        run: |
+          $Tag = "${{ github.event.inputs.tag || github.ref_name }}"
+          if ($Tag -like "v*") {
+            pwsh -NoProfile -File scripts/package-release-windows.ps1 -Version $Tag
+          } else {
+            pwsh -NoProfile -File scripts/package-release-windows.ps1
+          }
+      - name: Dry-run verify packaged Windows release ZIP
+        shell: pwsh
+        run: |
+          $Zip = (Get-ChildItem dist-release/PetPet-*-windows-x64.zip | Select-Object -First 1).FullName
+          pwsh -NoProfile -File scripts/quick-install.ps1 -LocalZip $Zip -DryRun
+      - name: Upload Windows GitHub Release assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist-release/PetPet-*-windows-x64.zip
+            dist-release/SHA256SUMS-windows.txt

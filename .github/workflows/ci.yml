@@ -35,3 +35,20 @@ jobs:
       - run: pnpm build
       - run: pnpm build:overlay:universal
       - run: pnpm test:emitter
+
+  windows-native:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: dotnet build packages/windows-overlay/PetPetOverlay.csproj -c Release
+      - run: node tools/test-windows-bridge.mjs
