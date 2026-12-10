@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="440" viewBox="0 0 1200 440"
+     role="img" aria-labelledby="petpet-arch-title petpet-arch-desc">
+  <title id="petpet-arch-title">PetPet System Architecture and Loopback IPC Overview</title>
+  <desc id="petpet-arch-desc">Three-layer local architecture connecting the Antigravity IDE layer, native macOS SceneKit and Windows .NET 8 WPF desktop overlays, and the 60 built-in plus private local 3D and 2.5D skin ecosystem.</desc>
+
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B101E"/>
+      <stop offset="100%" stop-color="#111A2E"/>
+    </linearGradient>
+    <linearGradient id="col-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#111A30"/>
+      <stop offset="100%" stop-color="#0E1628"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="1.5" y="1.5" width="1197" height="437" rx="22" fill="url(#bg-grad)" stroke="#263654" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <g transform="translate(32, 24)">
+    <rect x="0" y="3" width="5" height="44" rx="2.5" fill="#38BDF8"/>
+    <text x="18" y="22" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">PetPet Local Architecture &amp; Security Boundary</text>
+    <text x="18" y="44" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="500">100% user-owned local IPC &amp; 127.0.0.1 loopback bridge — zero external cloud relay or telemetry</text>
+
+    <rect x="850" y="6" width="286" height="28" rx="14" fill="#132544" stroke="#3B82F6" stroke-opacity="0.5" stroke-width="1"/>
+    <text x="993" y="24" text-anchor="middle" fill="#BFDBFE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600">127.0.0.1 Loopback · Zero Cloud</text>
+  </g>
+
+  <!-- Layer 1: Antigravity IDE Layer -->
+  <g transform="translate(28, 92)">
+    <rect width="348" height="320" rx="18" fill="url(#col-grad)" stroke="#253B63" stroke-width="1.3"/>
+    <circle cx="22" cy="24" r="5" fill="#38BDF8"/>
+    <text x="36" y="29" fill="#93C5FD" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700">1. Antigravity IDE Layer</text>
+
+    <g transform="translate(16, 46)">
+      <rect width="316" height="78" rx="12" fill="#15223D" stroke="#2B426E" stroke-width="1"/>
+      <rect x="0" y="14" width="3.5" height="50" rx="1.75" fill="#38BDF8"/>
+      <text x="15" y="26" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">Local LanguageServer Connect RPC</text>
+      <text x="15" y="47" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="500">Auto-discovers local --csrf_token &amp; port</text>
+      <text x="15" y="65" fill="#8EA2C0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="400">Streams capsule prompts, stops &amp; results</text>
+    </g>
+
+    <g transform="translate(16, 136)">
+      <rect width="316" height="78" rx="12" fill="#15223D" stroke="#2B426E" stroke-width="1"/>
+      <rect x="0" y="14" width="3.5" height="50" rx="1.75" fill="#38BDF8"/>
+      <text x="15" y="26" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700">hooks.json -&gt; petpet-emit.mjs</text>
+      <text x="15" y="47" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="500">macOS Unix socket &amp; Win HTTP /hook-event</text>
+      <text x="15" y="65" fill="#8EA2C0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="400">Non-blocking 800ms cap on turn events</text>
+    </g>
+
+    <g transform="translate(16, 226)">
+      <rect width="316" height="78" rx="12" fill="#15223D" stroke="#2B426E" stroke-width="1"/>
+      <rect x="0" y="14" width="3.5" height="50" rx="1.75" fill="#818CF8"/>
+      <text x="15" y="26" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">MCP App: PetPet Studio &amp; hatch-pet</text>
+      <text x="15" y="47" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="500">Interactive Studio UI via open_studio tool</text>
+      <text x="15" y="65" fill="#8EA2C0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="400">1-photo pet rescue &amp; 8x11 sprite baking</text>
+    </g>
+  </g>
+
+  <!-- Connectors Layer 1 <-> Layer 2 -->
+  <g stroke="#38BDF8" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="380" y1="177" x2="422" y2="177"/>
+    <path d="M 386 172 L 380 177 L 386 182"/>
+    <path d="M 416 172 L 422 177 L 416 182"/>
+
+    <line x1="380" y1="267" x2="422" y2="267"/>
+    <path d="M 416 262 L 422 267 L 416 272"/>
+
+    <line x1="380" y1="357" x2="422" y2="357"/>
+    <path d="M 386 352 L 380 357 L 386 362"/>
+    <path d="M 416 352 L 422 357 L 416 362"/>
+  </g>
+  <text x="401" y="166" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600">RPC</text>
+  <text x="401" y="256" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600">IPC</text>
+  <text x="401" y="346" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600">HTTP</text>
+
+  <!-- Layer 2: Native Desktop Overlay -->
+  <g transform="translate(426, 92)">
+    <rect width="348" height="320" rx="18" fill="url(#col-grad)" stroke="#354B78" stroke-width="1.4"/>
+    <circle cx="22" cy="24" r="5" fill="#FBBF24"/>
+    <text x="36" y="29" fill="#FDE68A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700">2. Native Desktop Overlay</text>
+
+    <g transform="translate(16, 46)">
+      <rect width="316" height="78" rx="12" fill="#15223D" stroke="#2B426E" stroke-width="1"/>
+      <rect x="0" y="14" width="3.5" height="50" rx="1.75" fill="#FBBF24"/>
+      <text x="15" y="26" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14.2" font-weight="700">macOS: Swift + SceneKit + CATransform3D</text>
+      <text x="15" y="47" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="500">Universal arm64 + x86_64 PetPetOverlay.app</text>
+      <text x="15" y="65" fill="#8EA2C0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="400">Click-through topmost panel &amp; Speech API</text>
+    </g>
+
+    <g transform="translate(16, 136)">
+      <rect width="316" height="78" rx="12" fill="#15223D" stroke="#2B426E" stroke-width="1"/>
+      <rect x="0" y="14" width="3.5" height="50" rx="1.75" fill="#60A5FA"/>
+      <text x="15" y="26" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.8" font-weight="700">Windows 10/11: C# .NET 8 WPF + Viewport3D</text>
+      <text x="15" y="47" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="500">Self-contained x64 PetPetOverlay.exe</text>
+      <text x="15" y="65" fill="#8EA2C0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="400">Win32 hit-test pass-through &amp; tray menu</text>
+    </g>
+
+    <g transform="translate(16, 226)">
+      <rect width="316" height="78" rx="12" fill="#15223D" stroke="#2B426E" stroke-width="1"/>
+      <rect x="0" y="14" width="3.5" height="50" rx="1.75" fill="#F97316"/>
+      <text x="15" y="26" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.2" font-weight="700">127.0.0.1:19823 Origin &amp; Header Guard</text>
+      <text x="15" y="47" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="500">Strict localhost Origin allowlist validation</text>
+      <text x="15" y="65" fill="#8EA2C0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="400">Requires X-PetPet-Studio / X-PetPet-Hook</text>
+    </g>
+  </g>
+
+  <!-- Connectors Layer 2 <-> Layer 3 -->
+  <g stroke="#34D399" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="778" y1="177" x2="820" y2="177"/>
+    <path d="M 784 172 L 778 177 L 784 182"/>
+    <path d="M 814 172 L 820 177 L 814 182"/>
+
+    <line x1="778" y1="267" x2="820" y2="267"/>
+    <path d="M 784 262 L 778 267 L 784 272"/>
+    <path d="M 814 262 L 820 267 L 814 272"/>
+
+    <line x1="778" y1="357" x2="820" y2="357"/>
+    <path d="M 784 352 L 778 357 L 784 362"/>
+    <path d="M 814 352 L 820 357 L 814 362"/>
+  </g>
+  <text x="799" y="166" text-anchor="middle" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600">3D</text>
+  <text x="799" y="256" text-anchor="middle" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600">2.5D</text>
+  <text x="799" y="346" text-anchor="middle" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600">WATCH</text>
+
+  <!-- Layer 3: Skin & Model Ecosystem -->
+  <g transform="translate(824, 92)">
+    <rect width="348" height="320" rx="18" fill="url(#col-grad)" stroke="#244B48" stroke-width="1.3"/>
+    <circle cx="22" cy="24" r="5" fill="#34D399"/>
+    <text x="36" y="29" fill="#6EE7B7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700">3. Skin &amp; Model Ecosystem</text>
+
+    <g transform="translate(16, 46)">
+      <rect width="316" height="78" rx="12" fill="#15223D" stroke="#2B426E" stroke-width="1"/>
+      <rect x="0" y="14" width="3.5" height="50" rx="1.75" fill="#34D399"/>
+      <text x="15" y="26" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">6 Procedural True-3D Rigs</text>
+      <text x="15" y="47" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="500">Articulated Soft-Clay PBR &amp; Voxel meshes</text>
+      <text x="15" y="65" fill="#8EA2C0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="400">3-point studio lighting &amp; sub-joint motion</text>
+    </g>
+
+    <g transform="translate(16, 136)">
+      <rect width="316" height="78" rx="12" fill="#15223D" stroke="#2B426E" stroke-width="1"/>
+      <rect x="0" y="14" width="3.5" height="50" rx="1.75" fill="#10B981"/>
+      <text x="15" y="26" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">54 CC0-1.0 2.5D Skins</text>
+      <text x="15" y="47" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="500">9 art themes · 6 species motion profiles</text>
+      <text x="15" y="65" fill="#8EA2C0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="400">OpenPets v2 192x208 grid &amp; 1-5 state packs</text>
+    </g>
+
+    <g transform="translate(16, 226)">
+      <rect width="316" height="78" rx="12" fill="#15223D" stroke="#2B426E" stroke-width="1"/>
+      <rect x="0" y="14" width="3.5" height="50" rx="1.75" fill="#A78BFA"/>
+      <text x="15" y="26" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14.0" font-weight="700">Private Local .usdz / .png / .zip (~/.petpet)</text>
+      <text x="15" y="47" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="500">Drop-in .usdz / .scn / .obj 3D model files</text>
+      <text x="15" y="65" fill="#8EA2C0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="400">Live file watcher · Personal assets off Git</text>
+    </g>
+  </g>
+</svg>
