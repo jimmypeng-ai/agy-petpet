@@ -2,6 +2,18 @@
 
 All notable changes to PetPet are documented in this file.
 
+## [0.2.0] - 2026-12-10
+
+### Added
+- **Windows Desktop Companion (`PetPetOverlay.exe`)**: .NET 8 WPF overlay in `packages/windows-overlay/` with the same local HTTP/socket bridge as the macOS app, plus a self-contained `PetPet-v*-windows-x64.zip` release with `install.ps1` / `install.cmd`.
+- **Cross-platform `petpet-emit.mjs`**: Node.js event emitter used by plugin hooks on macOS and Windows; bundled in both release archives.
+- **Interactive Landing Site**: Static site under `site/` (pet gallery, theme toggle, trilingual copy) with a `site/verify.mjs` check and a GitHub Pages workflow (`.github/workflows/pages.yml`).
+- **Trilingual READMEs**: `README.md`, `README.en.md`, and `README.ja.md` with SVG banners and feature cards.
+- **i18n**: `zh-CN` / `en` / `ja` localization across `@petpet/engine`, `@petpet/studio`, `@petpet/mcp-server`, and the macOS overlay.
+
+### Changed
+- CI now runs `verify` (Ubuntu), `macos-native` (macOS), and `windows-native` (Windows `dotnet build`) jobs; the Release workflow publishes macOS universal and Windows x64 archives.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added
