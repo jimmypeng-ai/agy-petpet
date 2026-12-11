@@ -1,25 +1,28 @@
 $ErrorActionPreference = 'Stop'
 $Fixture = Join-Path ([IO.Path]::GetTempPath()) ('petpet-installer-test-' + [Guid]::NewGuid().ToString('N'))
 $Stage = Join-Path $Fixture 'PetPet-fixture'
-$script:FixtureZip = Join-Path $Fixture 'release.zip'
-$script:Requests = [Collections.Generic.List[string]]::new()
-$script:ResponseKind = 'modern'
-$script:ReleaseUri = 'https://github.com/fixture/petpet/releases/tag/v9.8.7'
+$MockState = [pscustomobject]@{
+    FixtureZip = Join-Path $Fixture 'release.zip'
+    Requests = [Collections.Generic.List[string]]::new()
+    ResponseKind = 'modern'
+    ReleaseUri = 'https://github.com/fixture/petpet/releases/tag/v9.8.7'
+}
 function Invoke-RestMethod { throw 'Installer must not depend on the rate-limited GitHub API' }
-function Invoke-WebRequest {
+$MockWebRequest = {
     param([string]$Uri, [string]$Method, [string]$OutFile, [switch]$UseBasicParsing)
-    $script:Requests.Add($Uri)
+    $MockState.Requests.Add($Uri)
     if ($Method -eq 'Head') {
-        if ($script:ResponseKind -eq 'legacy') {
-            return [pscustomobject]@{ BaseResponse = [pscustomobject]@{ ResponseUri = [uri]$script:ReleaseUri } }
+        if ($MockState.ResponseKind -eq 'legacy') {
+            return [pscustomobject]@{ BaseResponse = [pscustomobject]@{ ResponseUri = [uri]$MockState.ReleaseUri } }
         }
-        return [pscustomobject]@{ BaseResponse = [pscustomobject]@{ RequestMessage = [pscustomobject]@{ RequestUri = [uri]$script:ReleaseUri } } }
+        return [pscustomobject]@{ BaseResponse = [pscustomobject]@{ RequestMessage = [pscustomobject]@{ RequestUri = [uri]$MockState.ReleaseUri } } }
     }
     if ($Uri -ne 'https://github.com/fixture/petpet/releases/download/v9.8.7/PetPet-v9.8.7-windows-x64.zip') {
         throw "Unexpected download URL: $Uri"
     }
-    Copy-Item $script:FixtureZip $OutFile
-}
+    Copy-Item $MockState.FixtureZip $OutFile
+}.GetNewClosure()
+Set-Item Function:Invoke-WebRequest -Value $MockWebRequest
 try {
     foreach ($directory in @('PetPetOverlay', 'skins', 'plugin')) {
         $dir = Join-Path $Stage $directory
@@ -29,18 +32,18 @@ try {
     foreach ($file in @('install.ps1', 'install.cmd', 'studio.html')) {
         Set-Content (Join-Path $Stage $file) 'throw "Dry run must not execute the installer"'
     }
-    Compress-Archive -Path $Stage -DestinationPath $script:FixtureZip
+    Compress-Archive -Path $Stage -DestinationPath $MockState.FixtureZip
     $Installer = Join-Path $PSScriptRoot '../scripts/quick-install.ps1'
     foreach ($kind in @('modern', 'legacy')) {
-        $script:ResponseKind = $kind
-        $script:Requests.Clear()
+        $MockState.ResponseKind = $kind
+        $MockState.Requests.Clear()
         & $Installer -Repo fixture/petpet -DryRun
-        if ($script:Requests.Count -ne 2) { throw "Expected latest redirect and archive download for $kind" }
+        if ($MockState.Requests.Count -ne 2) { throw "Expected latest redirect and archive download for $kind" }
     }
-    $script:Requests.Clear()
+    $MockState.Requests.Clear()
     & $Installer -Repo fixture/petpet -Version 9.8.7 -DryRun
-    if ($script:Requests.Count -ne 1) { throw 'Explicit versions must not request release metadata' }
-    $script:ReleaseUri = 'https://github.com/fixture/petpet/releases'
+    if ($MockState.Requests.Count -ne 1) { throw 'Explicit versions must not request release metadata' }
+    $MockState.ReleaseUri = 'https://github.com/fixture/petpet/releases'
     $rejected = $false
     try { & $Installer -Repo fixture/petpet -DryRun } catch { $rejected = $true }
     if (-not $rejected) { throw 'Invalid latest-release redirect must fail' }
