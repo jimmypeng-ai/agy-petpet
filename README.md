@@ -13,7 +13,7 @@
 [Browse 60 pets](https://jimmypeng-ai.github.io/agy-petpet/) · [Install in AGY](#quick-start) · [What gets installed](#what-gets-installed) · [Contribute](CONTRIBUTING.md)
 
 <p align="center">
-  <img src="./docs/assets/readme/studio.png" width="100%" alt="Real PetPet Studio interface: 60-pet gallery, articulated Shiba preview, task-state controls, and an explicit Apply action">
+  <img src="./docs/assets/readme/studio-en.png" width="100%" alt="Real PetPet Studio interface: 60-pet gallery, articulated Shiba preview, task-state controls, and an explicit Apply action">
 </p>
 
 *Actual Studio interface. The same workshop is available through AGY's MCP interface; the screenshot shows the standalone workshop view.*
