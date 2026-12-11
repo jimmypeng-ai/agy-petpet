@@ -96,30 +96,23 @@ else
     exit 1
   fi
 
-  API_URL="https://api.github.com/repos/${REPO}/releases"
   if [[ -n "${VERSION}" ]]; then
-    API_URL="${API_URL}/tags/${VERSION}"
+    RELEASE_TAG="${VERSION}"
+    [[ "${RELEASE_TAG}" == v* ]] || RELEASE_TAG="v${RELEASE_TAG}"
   else
-    API_URL="${API_URL}/latest"
+    echo "Resolving the latest release from GitHub..."
+    RELEASE_URL="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/${REPO}/releases/latest")"
+    RELEASE_PREFIX="https://github.com/${REPO}/releases/tag/"
+    case "${RELEASE_URL}" in
+      "${RELEASE_PREFIX}"*) RELEASE_TAG="${RELEASE_URL#"${RELEASE_PREFIX}"}" ;;
+      *) echo "Error: could not resolve the latest release for ${REPO}." >&2; exit 1 ;;
+    esac
   fi
-
-  echo "Fetching release metadata from ${API_URL}..."
-  DOWNLOAD_URL="$(
-    curl -fsSL -H "Accept: application/vnd.github+json" "${API_URL}" | python3 -c '
-import json, sys
-data = json.load(sys.stdin)
-for asset in data.get("assets", []):
-    name = asset.get("name", "")
-    if name.endswith("-macos-universal.zip"):
-        print(asset["browser_download_url"])
-        break
-'
-  )"
-
-  if [[ -z "${DOWNLOAD_URL}" ]]; then
-    echo "Error: could not find *-macos-universal.zip asset in ${REPO} release." >&2
+  if [[ -z "${RELEASE_TAG}" || "${RELEASE_TAG}" == *"/"* || "${RELEASE_TAG}" == *"?"* || "${RELEASE_TAG}" == *"#"* ]]; then
+    echo "Error: invalid release tag." >&2
     exit 1
   fi
+  DOWNLOAD_URL="https://github.com/${REPO}/releases/download/${RELEASE_TAG}/PetPet-${RELEASE_TAG}-macos-universal.zip"
 
   ZIP_FILE="${TMP_DIR}/petpet-release.zip"
   echo "Downloading ${DOWNLOAD_URL}..."

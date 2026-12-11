@@ -34,28 +34,31 @@ try {
         }
         $ZipFile = (Resolve-Path $LocalZip).Path
     } else {
-        $ApiUrl = "https://api.github.com/repos/$Repo/releases"
         if (-not [string]::IsNullOrWhiteSpace($Version)) {
             $Tag = if ($Version.StartsWith("v")) { $Version } else { "v$Version" }
-            $ApiUrl = "$ApiUrl/tags/$Tag"
         } else {
-            $ApiUrl = "$ApiUrl/latest"
+            Write-Host "Resolving the latest release from GitHub..."
+            $Response = Invoke-WebRequest -Uri "https://github.com/$Repo/releases/latest" -Method Head -UseBasicParsing
+            # Windows PowerShell 5.1 uses ResponseUri; PowerShell 7 uses RequestMessage.RequestUri.
+            $ResolvedUri = if ($Response.BaseResponse.ResponseUri) {
+                $Response.BaseResponse.ResponseUri.AbsoluteUri
+            } else {
+                $Response.BaseResponse.RequestMessage.RequestUri.AbsoluteUri
+            }
+            $ReleasePrefix = "https://github.com/$Repo/releases/tag/"
+            if (-not $ResolvedUri -or -not $ResolvedUri.StartsWith($ReleasePrefix, [StringComparison]::Ordinal)) {
+                throw "Could not resolve the latest release for $Repo."
+            }
+            $Tag = $ResolvedUri.Substring($ReleasePrefix.Length)
         }
-
-        Write-Host "Fetching release metadata from $ApiUrl..."
-        $Headers = @{
-            "Accept"     = "application/vnd.github+json"
-            "User-Agent" = "PetPet-QuickInstall-Windows"
+        if ([string]::IsNullOrWhiteSpace($Tag) -or $Tag -match '[/?#]') {
+            throw "Invalid release tag."
         }
-        $ReleaseData = Invoke-RestMethod -Uri $ApiUrl -Headers $Headers -Method Get
-        $Asset = $ReleaseData.assets | Where-Object { $_.name -like "*-windows-x64.zip" } | Select-Object -First 1
-        if (-not $Asset -or [string]::IsNullOrWhiteSpace($Asset.browser_download_url)) {
-            throw "Could not find *-windows-x64.zip asset in $Repo release."
-        }
+        $DownloadUrl = "https://github.com/$Repo/releases/download/$Tag/PetPet-$Tag-windows-x64.zip"
 
         $ZipFile = Join-Path $TmpDir "petpet-windows-x64.zip"
-        Write-Host "Downloading $($Asset.browser_download_url)..."
-        Invoke-WebRequest -Uri $Asset.browser_download_url -OutFile $ZipFile -UseBasicParsing
+        Write-Host "Downloading $DownloadUrl..."
+        Invoke-WebRequest -Uri $DownloadUrl -OutFile $ZipFile -UseBasicParsing
     }
 
     $ExtractDir = Join-Path $TmpDir "extracted"
