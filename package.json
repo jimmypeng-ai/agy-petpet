@@ -2,7 +2,7 @@
   "name": "agy-petpet",
   "version": "0.2.2",
   "private": true,
-  "description": "Open-source native 3D & 2.5D macOS desktop pet companion for Antigravity + OpenPets/Codex Pet skin studio.",
+  "description": "Antigravity pet companion plugin with an embedded MCP Studio, 60 companions, and native floating renderers for macOS and Windows.",
   "license": "MIT",
   "homepage": "https://github.com/jimmypeng-ai/agy-petpet#readme",
   "repository": {

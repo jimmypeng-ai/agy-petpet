@@ -1,7 +1,7 @@
 {
   "name": "petpet",
   "displayName": "PetPet Studio",
-  "description": "Open-source 3D & 2.5D macOS desktop pet companion and skin studio for Antigravity with 54+ CC0 skins.",
+  "description": "Antigravity pet companion plugin with an embedded MCP Studio, 60 companions, and native floating renderers for macOS and Windows.",
   "version": "0.2.2",
   "logo": "assets/logo.png",
   "homepage": "https://github.com/jimmypeng-ai/agy-petpet",
