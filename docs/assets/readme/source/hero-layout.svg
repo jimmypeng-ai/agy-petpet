@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
+  <title id="title">PetPet — your companion for Antigravity</title>
+  <desc id="desc">A bright cream and apricot title beside a welcoming kitten, Shiba and mint slime. Mascot illustration, not a product screenshot.</desc>
+  <rect width="1200" height="440" rx="28" fill="#fff8ee"/>
+  <circle cx="998" cy="180" r="198" fill="#ffecd7"/>
+  <circle cx="1106" cy="341" r="101" fill="#e4f1e6"/>
+  <g id="title-block" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif">
+    <text x="58" y="64" fill="#9b4f23" font-size="17" font-weight="650" letter-spacing="2">MADE FOR ANTIGRAVITY</text>
+    <text x="52" y="174" fill="#342d27" font-size="104" font-weight="800" letter-spacing="-5">PetPet<tspan fill="#f47b36">.</tspan></text>
+    <text x="58" y="238" fill="#4c4238" font-size="34" font-weight="550">A little company</text>
+    <text x="58" y="283" fill="#4c4238" font-size="34" font-weight="550">for your AGY workflow.</text>
+    <rect x="58" y="332" width="160" height="38" rx="19" fill="#ffe6cc"/>
+    <text x="138" y="357" text-anchor="middle" fill="#8b461f" font-size="17" font-weight="600">60 companions</text>
+    <rect x="230" y="332" width="167" height="38" rx="19" fill="#e6f0e5"/>
+    <text x="313" y="357" text-anchor="middle" fill="#44674d" font-size="17" font-weight="600">Plugin + MCP</text>
+  </g>
+  <g id="mascot-artwork"><image x="550" y="18" width="645" height="430" preserveAspectRatio="xMidYMid meet" xlink:href="mascots.png"/></g>
+</svg>
