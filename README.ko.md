@@ -13,7 +13,7 @@
 [반려동물 60종 둘러보기](https://jimmypeng-ai.github.io/agy-petpet/) · [AGY에 설치하기](#quick-start) · [설치되는 구성 요소](#what-gets-installed) · [기여하기](CONTRIBUTING.md)
 
 <p align="center">
-  <img src="./docs/assets/readme/studio.png" width="100%" alt="실제 PetPet Studio 화면: 반려동물 60종 갤러리, 관절이 움직이는 시바견 미리보기, 작업 상태 컨트롤과 Apply 버튼">
+  <img src="./docs/assets/readme/studio-en.png" width="100%" alt="실제 PetPet Studio 화면: 반려동물 60종 갤러리, 관절이 움직이는 시바견 미리보기, 작업 상태 컨트롤과 Apply 버튼">
 </p>
 
 *실제 Studio 화면입니다. 같은 제작 도구를 AGY의 MCP 인터페이스에서도 사용할 수 있으며, 스크린샷은 별도로 연 제작 도구 화면입니다.*

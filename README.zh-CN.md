@@ -13,7 +13,7 @@
 [逛逛 60 款宠物](https://jimmypeng-ai.github.io/agy-petpet/zh/) · [通过 AGY 安装](#quick-start) · [装好后是什么样](#what-gets-installed) · [参与贡献](CONTRIBUTING.md)
 
 <p align="center">
-  <img src="./docs/assets/readme/studio.png" width="100%" alt="真实 PetPet Studio 界面：60 款宠物目录、可旋转的柴犬预览、任务状态和确认应用按钮">
+  <img src="./docs/assets/readme/studio-en.png" width="100%" alt="真实 PetPet Studio 界面：60 款宠物目录、可旋转的柴犬预览、任务状态和确认应用按钮">
 </p>
 
 *上图为真实 Studio 的独立预览界面；通过 AGY 的 MCP 界面可以打开同一套宠物工坊。*

@@ -13,7 +13,7 @@
 [60 種のペットを見る](https://jimmypeng-ai.github.io/agy-petpet/ja/) · [AGY から導入](#quick-start) · [導入されるもの](#what-gets-installed) · [貢献する](CONTRIBUTING.md)
 
 <p align="center">
-  <img src="./docs/assets/readme/studio.png" width="100%" alt="実際の PetPet Studio：60 種のギャラリー、柴犬の 3D プレビュー、タスク状態の切り替え、適用ボタン">
+  <img src="./docs/assets/readme/studio-en.png" width="100%" alt="実際の PetPet Studio：60 種のギャラリー、柴犬の 3D プレビュー、タスク状態の切り替え、適用ボタン">
 </p>
 
 *実際の Studio の単独プレビュー画面です。同じ工房を AGY の MCP インターフェースからも開けます。*

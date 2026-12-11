@@ -13,7 +13,7 @@
 [Explora las 60 mascotas](https://jimmypeng-ai.github.io/agy-petpet/) · [Instalar en AGY](#quick-start) · [Qué se instala](#what-gets-installed) · [Contribuir](CONTRIBUTING.md)
 
 <p align="center">
-  <img src="./docs/assets/readme/studio.png" width="100%" alt="Interfaz real de PetPet Studio: galería de 60 mascotas, vista previa de un shiba articulado, controles de estado de las tareas y botón Apply">
+  <img src="./docs/assets/readme/studio-en.png" width="100%" alt="Interfaz real de PetPet Studio: galería de 60 mascotas, vista previa de un shiba articulado, controles de estado de las tareas y botón Apply">
 </p>
 
 *Interfaz real de Studio. El mismo taller está disponible a través de la interfaz MCP de AGY; la captura muestra el taller abierto por separado.*

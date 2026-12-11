@@ -13,7 +13,7 @@
 [60 Begleiter entdecken](https://jimmypeng-ai.github.io/agy-petpet/) · [In AGY installieren](#quick-start) · [Was wird installiert?](#what-gets-installed) · [Mitwirken](CONTRIBUTING.md)
 
 <p align="center">
-  <img src="./docs/assets/readme/studio.png" width="100%" alt="Die echte Oberfläche von PetPet Studio: Galerie mit 60 Begleitern, Vorschau eines Shibas mit beweglichen Gelenken, Steuerelemente für Aufgabenstatus und die Schaltfläche Apply">
+  <img src="./docs/assets/readme/studio-en.png" width="100%" alt="Die echte Oberfläche von PetPet Studio: Galerie mit 60 Begleitern, Vorschau eines Shibas mit beweglichen Gelenken, Steuerelemente für Aufgabenstatus und die Schaltfläche Apply">
 </p>
 
 *Die tatsächliche Studio-Oberfläche. Dieselbe Werkstatt ist über die MCP-Oberfläche von AGY verfügbar; der Screenshot zeigt die separat geöffnete Werkstatt.*
