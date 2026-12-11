@@ -35,6 +35,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - run: bash tools/test-quick-install.sh
       - name: Verify pet pointer regions
         run: |
           swiftc packages/macos-overlay/Sources/PetPointerRegion.swift tools/test-pet-pointer.swift -o "$RUNNER_TEMP/petpet-pointer-tests"
@@ -58,3 +59,5 @@ jobs:
       - run: pnpm build
       - run: dotnet build packages/windows-overlay/PetPetOverlay.csproj -c Release
       - run: node tools/test-windows-bridge.mjs
+      - run: pwsh -NoProfile -File tools/test-quick-install.ps1
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/test-quick-install.ps1
