@@ -29,11 +29,11 @@ export PETPET_TEST_REQUESTS="$FIXTURE/requests"
 export PETPET_TEST_RELEASE_URL="https://github.com/fixture/petpet/releases/tag/v9.8.7"
 export PATH="$FIXTURE/bin:$PATH"
 bash "$REPO_ROOT/scripts/quick-install.sh" --repo fixture/petpet --dry-run > /dev/null
-rg -q 'https://github.com/fixture/petpet/releases/download/v9.8.7/PetPet-v9.8.7-macos-universal.zip' "$PETPET_TEST_REQUESTS"
+grep -Fq 'https://github.com/fixture/petpet/releases/download/v9.8.7/PetPet-v9.8.7-macos-universal.zip' "$PETPET_TEST_REQUESTS"
 : > "$PETPET_TEST_REQUESTS"
 bash "$REPO_ROOT/scripts/quick-install.sh" --repo fixture/petpet --version 9.8.7 --dry-run > /dev/null
-if rg -q 'releases/latest|api.github.com' "$PETPET_TEST_REQUESTS"; then exit 1; fi
-rg -q 'https://github.com/fixture/petpet/releases/download/v9.8.7/PetPet-v9.8.7-macos-universal.zip' "$PETPET_TEST_REQUESTS"
+if grep -Eq 'releases/latest|api.github.com' "$PETPET_TEST_REQUESTS"; then exit 1; fi
+grep -Fq 'https://github.com/fixture/petpet/releases/download/v9.8.7/PetPet-v9.8.7-macos-universal.zip' "$PETPET_TEST_REQUESTS"
 export PETPET_TEST_RELEASE_URL="https://github.com/fixture/petpet/releases"
 if bash "$REPO_ROOT/scripts/quick-install.sh" --repo fixture/petpet --dry-run > /dev/null 2>&1; then
   echo 'Invalid latest-release redirect must fail' >&2

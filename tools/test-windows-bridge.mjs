@@ -557,7 +557,7 @@ function testPowerShellInstallersAndXamlNames() {
 
   // Verify PowerShell scripts structure & parameters
   const quickPs1 = fs.readFileSync(path.join(REPO_ROOT, 'scripts', 'quick-install.ps1'), 'utf8');
-  for (const token of ['$LocalZip', '$DryRun', 'jimmypeng-ai/agy-petpet', '*-windows-x64.zip', 'Expand-Archive']) {
+  for (const token of ['$LocalZip', '$DryRun', 'jimmypeng-ai/agy-petpet', 'PetPet-$Tag-windows-x64.zip', 'releases/latest', '-Method Head', 'Expand-Archive']) {
     assert.ok(quickPs1.includes(token), `scripts/quick-install.ps1 missing ${token}`);
   }
 
