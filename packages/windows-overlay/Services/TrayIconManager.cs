@@ -24,7 +24,6 @@ namespace PetPetOverlay.Services
         public Action? OnOpenWebStudio { get; set; }
         public Action<string>? OnSelectSkin { get; set; }
         public Action? OnReloadSkins { get; set; }
-        public Action<bool>? OnToggleClickThrough { get; set; }
         public Action? OnSnapSettingChanged { get; set; }
         public Action? OnQuitRequested { get; set; }
 
@@ -143,20 +142,6 @@ namespace PetPetOverlay.Services
                 snapMenu.DropDownItems.Add(cItem);
             }
             menu.Items.Add(snapMenu);
-
-            // Click-through toggle
-            var clickThroughItem = new WinForms.ToolStripMenuItem(
-                Localization.Tr("鼠标穿透模式", "Click-Through Mode", "クリックスルーモード"))
-            {
-                Checked = _stateStore.Config.ClickThrough
-            };
-            clickThroughItem.Click += (_, _) =>
-            {
-                bool next = !_stateStore.Config.ClickThrough;
-                OnToggleClickThrough?.Invoke(next);
-                RebuildMenu();
-            };
-            menu.Items.Add(clickThroughItem);
 
             // Language / 语言 submenu
             var langMenu = new WinForms.ToolStripMenuItem(

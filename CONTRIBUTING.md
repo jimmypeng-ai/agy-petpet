@@ -13,6 +13,8 @@ pnpm test
 pnpm typecheck
 pnpm validate:skins
 pnpm build
+node site/build.mjs
+node site/verify.mjs
 ```
 
 如果改动涉及 `packages/macos-overlay`，在 macOS 上额外执行（无需 Go 环境，仅需 Xcode Command Line Tools）：
@@ -20,6 +22,10 @@ pnpm build
 ```bash
 pnpm build:overlay
 pnpm test:emitter
+pointer_test="$(mktemp -d)/petpet-pointer-tests"
+swiftc packages/macos-overlay/Sources/PetPointerRegion.swift tools/test-pet-pointer.swift -o "$pointer_test"
+"$pointer_test"
+rm -rf "$(dirname "$pointer_test")"
 ```
 
 ## 5 分钟提交一个开源皮肤 PR

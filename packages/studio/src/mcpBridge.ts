@@ -98,23 +98,24 @@ export class StudioBridge {
   }
 
   async probeLocalDaemon(): Promise<{ overlayConnected: boolean; agyConnected: boolean }> {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 1400);
     try {
-      const controller = new AbortController();
-      const timer = window.setTimeout(() => controller.abort(), 1400);
       const res = await fetch(`${LOCAL_DAEMON_BASE}/health`, {
         method: 'GET',
         headers: { 'X-PetPet-Studio': '1' },
         signal: controller.signal,
       });
-      window.clearTimeout(timer);
       if (res.ok) {
         const json = (await res.json()) as { ok?: boolean; agyConnected?: boolean };
-        this.localDaemonReady = Boolean(json.ok);
+        this.localDaemonReady = json.ok === true;
         this.agyConnected = Boolean(json.agyConnected);
         return { overlayConnected: this.localDaemonReady, agyConnected: this.agyConnected };
       }
     } catch {
       // Overlay HTTP bridge unavailable
+    } finally {
+      window.clearTimeout(timer);
     }
     this.localDaemonReady = false;
     this.agyConnected = false;
@@ -251,24 +252,31 @@ export class StudioBridge {
 
   async applyLocalSkin(params: ApplyLocalSkinParams): Promise<ApplyLocalSkinResponse | null> {
     if (this.canSaveToDisk() && this.app && this.connected) {
+      let result;
       try {
-        const result = await this.app.callServerTool({
+        result = await this.app.callServerTool({
           name: 'apply_local_skin',
           arguments: params as unknown as Record<string, unknown>,
         });
-        return (result.structuredContent as ApplyLocalSkinResponse | undefined) ?? null;
       } catch {
-        // Fall back to loopback overlay HTTP bridge
+        // A missing MCP transport can still use the local HTTP bridge.
+      }
+      if (result) {
+        const data = result.structuredContent as (ApplyLocalSkinResponse & { ok?: boolean; error?: string }) | undefined;
+        if (result.isError || data?.ok === false || !data?.skinId) {
+          throw new Error(data?.error || 'Desktop did not confirm applying the skin.');
+        }
+        return data;
       }
     }
 
-    if (!this.localDaemonReady) {
-      await this.probeLocalDaemon();
+    if (!this.localDaemonReady) await this.probeLocalDaemon();
+    if (!this.localDaemonReady) return null;
+    const data = await this.postLocalDaemon<ApplyLocalSkinResponse & { ok?: boolean; error?: string }>('/apply-local-skin', params);
+    if (data.ok === false || !data.skinId) {
+      throw new Error(data.error || 'Desktop did not confirm applying the skin.');
     }
-    if (!this.localDaemonReady) {
-      return null;
-    }
-    return this.postLocalDaemon<ApplyLocalSkinResponse>('/apply-local-skin', params);
+    return data;
   }
 
   async selectBuiltInSkin(skinId: string, lang?: string): Promise<SelectSkinResponse> {
@@ -281,7 +289,10 @@ export class StudioBridge {
         const sc = result.structuredContent as
           | { ok?: boolean; activeSkinId?: string; overlayConnected?: boolean; error?: string }
           | undefined;
-        if (sc?.ok) {
+        if (sc?.ok === true) {
+          if (result.isError || (sc.activeSkinId && sc.activeSkinId !== skinId)) {
+            return { ok: false, error: sc.error || 'Desktop did not confirm the requested pet.' };
+          }
           return {
             ok: true,
             activeSkinId: sc.activeSkinId ?? skinId,
@@ -290,6 +301,9 @@ export class StudioBridge {
         }
         if (sc?.overlayConnected === false) {
           return { ok: false, offline: true, error: sc.error };
+        }
+        if (sc?.ok === false) {
+          return { ok: false, error: sc.error || 'Desktop could not switch the requested pet.' };
         }
       } catch {
         // Fall back to loopback overlay HTTP bridge
@@ -303,9 +317,9 @@ export class StudioBridge {
       return { ok: false, offline: true };
     }
 
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 1400);
     try {
-      const controller = new AbortController();
-      const timer = window.setTimeout(() => controller.abort(), 1400);
       const res = await fetch(`${LOCAL_DAEMON_BASE}/select-skin`, {
         method: 'POST',
         headers: {
@@ -315,13 +329,12 @@ export class StudioBridge {
         body: JSON.stringify({ skinId }),
         signal: controller.signal,
       });
-      window.clearTimeout(timer);
       const json = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         activeSkinId?: string;
         error?: string;
       };
-      if (res.ok) {
+      if (res.ok && json.ok === true && (!json.activeSkinId || json.activeSkinId === skinId)) {
         return {
           ok: true,
           activeSkinId: json.activeSkinId ?? skinId,
@@ -331,13 +344,16 @@ export class StudioBridge {
       if (res.status === 404) {
         return { ok: false, notFound: true, error: json.error || `Skin not found: ${skinId}` };
       }
-      return { ok: false, error: json.error || `HTTP ${res.status}` };
+      return { ok: false, error: json.error || (res.ok ? 'Desktop did not confirm the requested pet.' : `HTTP ${res.status}`) };
     } catch (err) {
+      this.localDaemonReady = false;
       return {
         ok: false,
         offline: true,
         error: err instanceof Error ? err.message : String(err),
       };
+    } finally {
+      window.clearTimeout(timer);
     }
   }
 

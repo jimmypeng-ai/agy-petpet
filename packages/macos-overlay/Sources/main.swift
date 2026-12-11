@@ -56,14 +56,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if !on { self.stateStore.recordUserInteraction() }
             self.refreshMenu()
         }
-        cc.onToggleClickThrough = { [weak self] on in
-            guard let self = self else { return }
-            self.clickThrough = on
-            self.defaults.set(on, forKey: "clickThrough")
-            self.panel.ignoresMouseEvents = on
-            if on { self.closeNotificationCard() }
-            self.refreshMenu()
-        }
         cc.onToggleSnap = { [weak self] on in
             guard let self = self else { return }
             self.windowSnapper.isSnapEnabled = on
@@ -191,7 +183,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let defaults = UserDefaults.standard
     private var petSize: CGFloat = 104
     private var petOpacity: CGFloat = 1.0
-    private var clickThrough = false
     private var isHidden = false
     private var activeSubmittedTitle: String?
     private var activeSubmittedConvId: String?
@@ -203,7 +194,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if savedSize >= 80 && savedSize <= 260 { petSize = CGFloat(savedSize) }
         let savedAlpha = defaults.double(forKey: "petOpacity")
         if savedAlpha >= 0.3 && savedAlpha <= 1.0 { petOpacity = CGFloat(savedAlpha) }
-        clickThrough = defaults.bool(forKey: "clickThrough")
+        // Retire the old full-window passthrough preference so existing pets remain reachable.
+        if defaults.bool(forKey: "clickThrough") { defaults.set(false, forKey: "clickThrough") }
         stateStore.ambientEnabled = defaults.object(forKey: "ambientEnabled") as? Bool ?? true
         stateStore.sleepEnabled = defaults.object(forKey: "sleepEnabled") as? Bool ?? true
 
@@ -220,7 +212,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         snapYSpring.snap(to: origin.y)
         panel = PetPanel(contentRect: frame)
         panel.alphaValue = petOpacity
-        panel.ignoresMouseEvents = clickThrough
+        panel.ignoresMouseEvents = false
 
         petView = PetView(frame: NSRect(origin: .zero, size: frame.size))
         petView.autoresizingMask = [.width, .height]
@@ -907,6 +899,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func stepAnimation() {
+        let keepGesture = NSEvent.pressedMouseButtons != 0 && !panel.ignoresMouseEvents
+        let capturesPointer = keepGesture || petView.capturesPointer(atScreenPoint: NSEvent.mouseLocation)
+        if panel.ignoresMouseEvents == capturesPointer {
+            panel.ignoresMouseEvents = !capturesPointer
+        }
         let now = Date()
         let dt = max(0, min(0.12, now.timeIntervalSince(lastAnimTickAt)))
         lastAnimTickAt = now
@@ -1204,7 +1201,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             showBubble: petView.showBubble,
             ambientEnabled: stateStore.ambientEnabled,
             sleepEnabled: stateStore.sleepEnabled,
-            clickThrough: clickThrough,
             isSnapEnabled: windowSnapper.isSnapEnabled,
             snapCorner: windowSnapper.corner,
             activeArchetype: petView.choreographer.activeArchetype,
@@ -1274,11 +1270,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(studioItem)
 
         menu.addItem(NSMenuItem.separator())
-
-        let passthroughToggle = NSMenuItem(title: L10n.tr("menu.clickThrough"), action: #selector(toggleClickThrough), keyEquivalent: "")
-        passthroughToggle.target = self
-        passthroughToggle.state = clickThrough ? .on : .off
-        menu.addItem(passthroughToggle)
 
         let hideItem = NSMenuItem(
             title: isHidden ? L10n.tr("menu.showPet") : L10n.tr("menu.hidePet"),
@@ -1602,14 +1593,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func toggleGaze() {
         petView.gazeFollowEnabled.toggle()
         defaults.set(petView.gazeFollowEnabled, forKey: "gazeFollowV2")
-        refreshMenu()
-    }
-
-    @objc private func toggleClickThrough() {
-        clickThrough.toggle()
-        defaults.set(clickThrough, forKey: "clickThrough")
-        panel.ignoresMouseEvents = clickThrough
-        if clickThrough { closeNotificationCard() }
         refreshMenu()
     }
 

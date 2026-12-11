@@ -21,6 +21,8 @@ jobs:
       - run: pnpm test
       - run: pnpm validate:skins
       - run: pnpm build
+      - run: node site/build.mjs
+      - run: node site/verify.mjs
 
   macos-native:
     runs-on: macos-latest
@@ -33,6 +35,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - name: Verify pet pointer regions
+        run: |
+          swiftc packages/macos-overlay/Sources/PetPointerRegion.swift tools/test-pet-pointer.swift -o "$RUNNER_TEMP/petpet-pointer-tests"
+          "$RUNNER_TEMP/petpet-pointer-tests"
       - run: pnpm build:overlay:universal
       - run: pnpm test:emitter
 

@@ -288,6 +288,9 @@ export function App() {
   const [galleryItems, setGalleryItems] = useState<GallerySkinItem[]>(INITIAL_GALLERY_ITEMS);
   const [selectedThemeFilter, setSelectedThemeFilter] = useState<string>(ALL_THEME_FILTER);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(initialBootItem.id);
+  const contentVersionRef = useRef(0);
+  const selectionVersionRef = useRef(0);
+  const imageReadVersionsRef = useRef<Partial<Record<ExpressionSlotId, number>>>({});
   const selectedTemplateIdRef = useRef<string>(selectedTemplateId);
   selectedTemplateIdRef.current = selectedTemplateId;
   const [builtInModified, setBuiltInModified] = useState<boolean>(false);
@@ -406,82 +409,28 @@ export function App() {
     return lowQualityState.rawReason ?? msg.lowQualityFallbackReason;
   }, [lowQualityState, locale, msg.lowQualityFallbackReason]);
 
-  const applyTemplate = async (
-    tplId: string,
-    targetLocale: PetLocale = localeRef.current,
-    notifyDesktopIf3D = false,
-  ) => {
-    const found =
-      galleryItems.find((t) => t.id === tplId) ??
-      INITIAL_GALLERY_ITEMS.find((t) => t.id === tplId);
+  const applyTemplate = async (tplId: string, targetLocale: PetLocale = localeRef.current) => {
+    const found = galleryItems.find((t) => t.id === tplId) ?? INITIAL_GALLERY_ITEMS.find((t) => t.id === tplId);
     if (!found) return;
-
-    const curMsg = STUDIO_MESSAGES[targetLocale];
-    const localizedName = translateSkinName(found.id, targetLocale, found.displayName);
-
-    if (found.is3D && isTrue3DPetId(found.id)) {
-      setSelectedTemplateId(found.id);
-      setBuiltInModified(false);
-      setSlotUrls({});
-      setRawSlotUrls({});
-      setBitmaps({});
-      setUploadMode('1-image');
-      setId(found.id);
-      setDisplayName(localizedName);
-      setDescription(found.description);
-      setAuthor(found.author);
-      setLicense(found.license);
-      setRenderMode('smooth');
-      setIntensity('normal');
-      setShowBadges(true);
-      setCutoutMode('none');
-      setCustomKeyHex(null);
-      setStyleEffect('none');
-      setEnhancePhoto(false);
-      setLowQualityState(null);
-      setShowGrid(false);
-      setExportStatus('');
-
-      if (notifyDesktopIf3D && bridgeRef.current) {
-        setExportStatus(formatStudioTemplate(curMsg.statusSelectingBuiltIn, { name: localizedName }));
-        const res = await bridgeRef.current.selectBuiltInSkin(found.id, targetLocale);
-        if (res.ok) {
-          setOverlayBridgeReady(true);
-          setExportStatus(formatStudioTemplate(curMsg.statusSelectedBuiltIn, { name: localizedName }));
-        } else if (res.offline) {
-          setOverlayBridgeReady(false);
-          setExportStatus(formatStudioTemplate(curMsg.statusTrue3DOfflinePrompt, { name: localizedName }));
-        } else if (res.error) {
-          setExportStatus(formatStudioTemplate(curMsg.statusApplyFailed, { error: res.error }));
-        }
-      }
-      return;
-    }
-
-    const resolvedSlots: Partial<Record<ExpressionSlotId, string>> = {};
-    for (const [slot, url] of Object.entries(found.slotUrls) as Array<[ExpressionSlotId, string | undefined]>) {
-      if (!url) continue;
-      if (url.startsWith('data:')) {
-        resolvedSlots[slot] = url;
-      } else {
-        try {
-          const resp = await fetch(url);
-          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-          const blob = await resp.blob();
-          resolvedSlots[slot] = await fileToDataUrl(blob);
-        } catch {
-          resolvedSlots[slot] = slot === 'default' && found.previewUrl ? found.previewUrl : url;
-        }
+    selectionVersionRef.current += 1;
+    const requestId = ++contentVersionRef.current;
+    const is3D = Boolean(found.is3D && isTrue3DPetId(found.id));
+    const initialSlots: Partial<Record<ExpressionSlotId, string>> = {};
+    if (!is3D) {
+      for (const [slot, url] of Object.entries(found.slotUrls) as Array<[ExpressionSlotId, string | undefined]>) {
+        if (url) initialSlots[slot] = url.startsWith('data:') ? url : slot === 'default' ? found.previewUrl : url;
       }
     }
 
+    // Commit the selected object immediately. Remote artwork may only improve this selection.
     setSelectedTemplateId(found.id);
     setBuiltInModified(false);
-    setSlotUrls(resolvedSlots);
+    setSlotUrls(initialSlots);
     setRawSlotUrls({});
-    setUploadMode(Object.keys(resolvedSlots).length > 1 ? '5-expression' : '1-image');
+    setBitmaps({});
+    setUploadMode(Object.keys(initialSlots).length > 1 ? '5-expression' : '1-image');
     setId(found.id);
-    setDisplayName(localizedName);
+    setDisplayName(translateSkinName(found.id, targetLocale, found.displayName));
     setDescription(found.description);
     setAuthor(found.author);
     setLicense(found.license);
@@ -495,7 +444,24 @@ export function App() {
     setStyleEffect('none');
     setEnhancePhoto(false);
     setLowQualityState(null);
+    setShowGrid(false);
     setExportStatus('');
+    if (is3D) return;
+
+    const resolvedSlots = { ...initialSlots };
+    for (const [slot, url] of Object.entries(found.slotUrls) as Array<[ExpressionSlotId, string | undefined]>) {
+      if (!url || url.startsWith('data:')) continue;
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        resolvedSlots[slot] = await fileToDataUrl(await resp.blob());
+      } catch {
+        // The embedded artwork remains available when the overlay disconnects.
+      }
+    }
+    if (contentVersionRef.current === requestId && !builtInModifiedRef.current) {
+      setSlotUrls(resolvedSlots);
+    }
   };
 
   useEffect(() => {
@@ -579,9 +545,11 @@ export function App() {
         }
         if (payload.templateId && !payload.preloadedImage) {
           setLeftTab('gallery');
-          void applyTemplate(payload.templateId, activeLoc, false);
+          void applyTemplate(payload.templateId, activeLoc);
         }
         if (payload.preloadedImage) {
+          selectionVersionRef.current += 1;
+          contentVersionRef.current += 1;
           setSelectedTemplateId('custom');
           setBuiltInModified(true);
           setLeftTab('custom');
@@ -728,7 +696,9 @@ export function App() {
 
   const applyUploadedDataUrl = (slot: ExpressionSlotId, dataUrl: string, suggestedName?: string) => {
     const curMsg = STUDIO_MESSAGES[localeRef.current];
-    const wasStarter = selectedTemplateId !== 'custom';
+    const wasStarter = selectedTemplateIdRef.current !== 'custom';
+    contentVersionRef.current += 1;
+    selectedTemplateIdRef.current = 'custom';
     setSelectedTemplateId('custom');
     setBuiltInModified(true);
     setLeftTab('custom');
@@ -752,20 +722,44 @@ export function App() {
     }
   };
 
+  const readAndApplyImage = async (slot: ExpressionSlotId, image: Blob, suggestedName?: string) => {
+    contentVersionRef.current += 1;
+    const selectionVersion = selectionVersionRef.current;
+    const readVersion = (imageReadVersionsRef.current[slot] ?? 0) + 1;
+    imageReadVersionsRef.current[slot] = readVersion;
+    const isCurrent = () => selectionVersionRef.current === selectionVersion && imageReadVersionsRef.current[slot] === readVersion;
+    try {
+      const url = await fileToDataUrl(image);
+      if (!isCurrent()) return false;
+      applyUploadedDataUrl(slot, url, suggestedName);
+      return true;
+    } catch (error) {
+      if (isCurrent()) {
+        setExportStatus(formatStudioTemplate(STUDIO_MESSAGES[localeRef.current].statusImageLoadFailed, {
+          error: error instanceof Error ? error.message : String(error),
+        }));
+      }
+      return false;
+    }
+  };
+
+  const handleSlotFile = async (slot: ExpressionSlotId, file: File) => {
+    if (!file.type.startsWith('image/')) {
+      setExportStatus(formatStudioTemplate(msg.statusUnsupportedFile, { file: file.name }));
+      return;
+    }
+    return readAndApplyImage(slot, file, slot === 'default' ? file.name.replace(/\.[^.]+$/, '') : undefined);
+  };
+
   const handleHeroFile = async (file: File) => {
     if (file.name.toLowerCase().endsWith('.zip')) {
       await handleImportZipFile(file);
       return;
     }
-    if (!file.type.startsWith('image/')) {
-      setExportStatus(formatStudioTemplate(msg.statusUnsupportedFile, { file: file.name }));
-      return;
+    if (await handleSlotFile('default', file)) {
+      setUploadMode('1-image');
+      setExportStatus(formatStudioTemplate(msg.statusImageLoaded, { file: file.name }));
     }
-    const url = await fileToDataUrl(file);
-    const baseName = file.name.replace(/\.[^.]+$/, '');
-    applyUploadedDataUrl('default', url, baseName);
-    setUploadMode('1-image');
-    setExportStatus(formatStudioTemplate(msg.statusImageLoaded, { file: file.name }));
   };
 
   const handleHeroDrop = (e: DragEvent<HTMLDivElement>) => {
@@ -787,8 +781,8 @@ export function App() {
           const blob = item.getAsFile();
           if (!blob) continue;
           e.preventDefault();
-          void fileToDataUrl(blob).then((url) => {
-            applyUploadedDataUrl('default', url, curMsg.clipboardPetName);
+          void readAndApplyImage('default', blob, curMsg.clipboardPetName).then((applied) => {
+            if (!applied) return;
             setUploadMode('1-image');
             setExportStatus(curMsg.statusPastedImage);
           });
@@ -801,15 +795,17 @@ export function App() {
   }, [selectedTemplateId]);
 
   const handlePasteButtonClick = async () => {
+    const version = ++contentVersionRef.current;
     try {
       if (navigator.clipboard && 'read' in navigator.clipboard) {
         const items = await navigator.clipboard.read();
+        if (contentVersionRef.current !== version) return;
         for (const item of items) {
           const imgType = item.types.find((t) => t.startsWith('image/'));
           if (imgType) {
             const blob = await item.getType(imgType);
-            const url = await fileToDataUrl(blob);
-            applyUploadedDataUrl('default', url, msg.clipboardPetName);
+            if (contentVersionRef.current !== version) return;
+            if (!await readAndApplyImage('default', blob, msg.clipboardPetName)) return;
             setUploadMode('1-image');
             setExportStatus(msg.statusClipboardRead);
             return;
@@ -820,11 +816,13 @@ export function App() {
         setExportStatus(msg.statusPressPasteShortcut);
       }
     } catch {
-      setExportStatus(msg.statusPressPasteShortcut);
+      if (contentVersionRef.current === version) setExportStatus(msg.statusPressPasteShortcut);
     }
   };
 
   const handleCutoutModeChange = async (mode: CutoutMode) => {
+    if (mode === cutoutMode) return;
+    const version = ++contentVersionRef.current;
     setBuiltInModified(true);
     if (mode === 'none') {
       setCutoutMode('none');
@@ -850,6 +848,7 @@ export function App() {
     }
 
     const probe = await bridgeRef.current?.probeLocalDaemon();
+    if (contentVersionRef.current !== version) return;
     if (probe) setOverlayBridgeReady(probe.overlayConnected);
     const canRunAi = Boolean(bridgeRef.current?.canSaveToDisk() || bridgeRef.current?.canUseOverlayBridge());
 
@@ -868,6 +867,7 @@ export function App() {
         const raw = sourceUrls[slot];
         if (!raw) continue;
         const cutout = await bridgeRef.current?.aiCutoutImage(raw);
+        if (contentVersionRef.current !== version) return;
         if (cutout) {
           updated[slot] = cutout;
         }
@@ -880,6 +880,7 @@ export function App() {
         setExportStatus(msg.statusAiNoForeground);
       }
     } catch (err) {
+      if (contentVersionRef.current !== version) return;
       setCutoutMode('chroma');
       setExportStatus(
         formatStudioTemplate(msg.statusAiCutoutFallback, {
@@ -917,8 +918,11 @@ export function App() {
   };
 
   const handleImportZipFile = async (file: File) => {
+    selectionVersionRef.current += 1;
+    const version = ++contentVersionRef.current;
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
+      if (contentVersionRef.current !== version) return;
       const entries = unzipPackEntries(bytes);
       const manifestKey = Object.keys(entries).find((k) => k === 'pet.json' || k.endsWith('/pet.json'));
       if (!manifestKey) {
@@ -928,12 +932,14 @@ export function App() {
       const prefix = manifestKey.slice(0, manifestKey.length - 'pet.json'.length);
       const manifest = JSON.parse(new TextDecoder().decode(entries[manifestKey])) as Record<string, unknown>;
 
-      if (typeof manifest.id === 'string') setId(manifest.id.toLowerCase());
-      if (typeof manifest.displayName === 'string') setDisplayName(manifest.displayName);
-      if (typeof manifest.description === 'string') setDescription(manifest.description);
-      if (manifest.renderMode === 'pixel' || manifest.renderMode === 'smooth') {
-        setRenderMode(manifest.renderMode);
-      }
+      const applyMetadata = () => {
+        if (typeof manifest.id === 'string') setId(manifest.id.toLowerCase());
+        if (typeof manifest.displayName === 'string') setDisplayName(manifest.displayName);
+        if (typeof manifest.description === 'string') setDescription(manifest.description);
+        if (manifest.renderMode === 'pixel' || manifest.renderMode === 'smooth') {
+          setRenderMode(manifest.renderMode);
+        }
+      };
 
       const states = manifest.states as Record<string, string> | undefined;
       if (states && typeof states.default === 'string') {
@@ -945,6 +951,11 @@ export function App() {
           const raw = entries[fullKey];
           if (raw) nextSlots[slot] = bytesToDataUrl(raw, rel);
         }
+        if (contentVersionRef.current !== version) return;
+        applyMetadata();
+        selectionVersionRef.current += 1;
+        contentVersionRef.current += 1;
+        setBuiltInModified(true);
         setSelectedTemplateId('custom');
         setLeftTab('custom');
         setUploadMode(Object.keys(nextSlots).length > 1 ? '5-expression' : '1-image');
@@ -976,6 +987,11 @@ export function App() {
           done: await extractCellDataUrl(sheetUrl, 4),
           failed: await extractCellDataUrl(sheetUrl, 5),
         };
+        if (contentVersionRef.current !== version) return;
+        applyMetadata();
+        selectionVersionRef.current += 1;
+        contentVersionRef.current += 1;
+        setBuiltInModified(true);
         setSelectedTemplateId('custom');
         setLeftTab('custom');
         setUploadMode('5-expression');
@@ -991,6 +1007,7 @@ export function App() {
         );
       }
     } catch (err) {
+      if (contentVersionRef.current !== version) return;
       setExportStatus(
         formatStudioTemplate(msg.statusZipImportFailed, {
           error: err instanceof Error ? err.message : String(err),
@@ -1000,6 +1017,8 @@ export function App() {
   };
 
   const handleClearSlot = (slot: ExpressionSlotId) => {
+    contentVersionRef.current += 1;
+    imageReadVersionsRef.current[slot] = (imageReadVersionsRef.current[slot] ?? 0) + 1;
     setBuiltInModified(true);
     setSlotUrls((prev) => {
       const copy = { ...prev };
@@ -1017,6 +1036,18 @@ export function App() {
     ? selectedTemplateId
     : null;
 
+  const canSelectExistingSkin = Boolean(activeTrue3DId) || (selectedTemplateId !== 'custom' && !builtInModified);
+
+  const handleCopyAgyPrompt = async () => {
+    const prompt = formatStudioTemplate(msg.agySwitchPrompt, { name: displayName, id: selectedTemplateId });
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setExportStatus(msg.statusAgyPromptCopied);
+    } catch {
+      setExportStatus(formatStudioTemplate(msg.statusCopyPromptFailed, { prompt }));
+    }
+  };
+
   const handleCopyInstallCommand = async (osLabel: 'macOS' | 'Windows', cmd: string) => {
     try {
       await navigator.clipboard.writeText(cmd);
@@ -1027,11 +1058,10 @@ export function App() {
   };
 
   const handleApplyToDesktopPet = async () => {
-    const is3D = isTrue3DPetId(selectedTemplateId);
-    if (!is3D && !bitmaps.default) return;
+    if (!canSelectExistingSkin && !bitmaps.default) return;
     setBusy(true);
     const finalName = displayName || msg.fallbackCustomPetName;
-    const isUnmodifiedBuiltIn = is3D || (selectedTemplateId !== 'custom' && !builtInModified);
+    const isUnmodifiedBuiltIn = canSelectExistingSkin;
 
     try {
       if (isUnmodifiedBuiltIn && bridgeRef.current) {
@@ -1044,24 +1074,12 @@ export function App() {
         }
         if (selRes.offline) {
           setOverlayBridgeReady(false);
-          if (is3D) {
-            setExportStatus(formatStudioTemplate(msg.statusTrue3DOfflinePrompt, { name: finalName }));
-            return;
-          }
-          if (bitmaps.default) {
-            const res = await bakeSimpleSourcePackage(bitmaps, bakeConfig);
-            const filename = `${id}-local-skin.zip`;
-            downloadBlob(res.zipBytes, filename);
-            setExportStatus(formatStudioTemplate(msg.statusOverlayOfflineDownloaded, { file: filename }));
-            return;
-          }
-        }
-        if (!selRes.notFound || is3D) {
-          setExportStatus(
-            formatStudioTemplate(msg.statusApplyFailed, { error: selRes.error || 'Unknown error' }),
-          );
+          setExportStatus(formatStudioTemplate(msg.statusBuiltInOfflinePrompt, { name: finalName }));
           return;
         }
+        setExportStatus(selRes.notFound ? msg.statusBuiltInNotAvailable
+          : formatStudioTemplate(msg.statusApplyFailed, { error: selRes.error || msg.statusApplyUnconfirmed }));
+        return;
       }
 
       if (!bitmaps.default) return;
@@ -1084,8 +1102,10 @@ export function App() {
           renderMode: bakeConfig.renderMode,
           slots: slotsPayload,
         });
-        void res;
+        if (!res?.skinId) throw new Error(msg.statusApplyUnconfirmed);
         setExportStatus(formatStudioTemplate(msg.statusAppliedToDesktop, { name: finalName }));
+      } else if (selectedTemplateId !== 'custom') {
+        setExportStatus(msg.statusOfflineEdits);
       } else {
         const res = await bakeSimpleSourcePackage(bitmaps, bakeConfig);
         const filename = `${id}-local-skin.zip`;
@@ -1527,10 +1547,14 @@ export function App() {
                   const isPixel = tpl.renderMode === 'pixel';
                   const localizedName = translateSkinName(tpl.id, locale, tpl.displayName);
                   return (
-                    <div
+                    <button
                       key={tpl.id}
+                      type="button"
+                      data-skin-id={tpl.id}
+                      aria-label={localizedName}
+                      aria-pressed={selectedTemplateId === tpl.id}
                       className={`skin-card ${selectedTemplateId === tpl.id ? 'active' : ''}`}
-                      onClick={() => void applyTemplate(tpl.id, locale, true)}
+                      onClick={() => void applyTemplate(tpl.id, locale)}
                       title={tpl.description}
                     >
                       {tpl.is3D ? (
@@ -1539,8 +1563,8 @@ export function App() {
                         isPixel && <span className="pixel-tag">{msg.pixelTag}</span>
                       )}
                       <img src={templateThumbMap[tpl.id]} alt={localizedName} crossOrigin="anonymous" />
-                      <div className="skin-card-name">{localizedName}</div>
-                    </div>
+                      <span className="skin-card-name">{localizedName}</span>
+                    </button>
                   );
                 })}
               </div>
@@ -1590,7 +1614,7 @@ export function App() {
                 mode={uploadMode}
                 locale={locale}
                 slotUrls={slotUrls}
-                onUploadSlot={(slot, url) => applyUploadedDataUrl(slot, url)}
+                onUploadSlot={(slot, file) => void handleSlotFile(slot, file)}
                 onClearSlot={handleClearSlot}
               />
 
@@ -1923,10 +1947,15 @@ export function App() {
           )}
 
           <div className="cta-row">
+            {canSelectExistingSkin && (
+              <button type="button" className="btn" onClick={() => void handleCopyAgyPrompt()}>
+                {msg.copyAgyPromptBtn}
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-success primary-apply-btn"
-              disabled={busy || (!activeTrue3DId && !bitmaps.default)}
+              disabled={busy || (!canSelectExistingSkin && !bitmaps.default)}
               onClick={() => void handleApplyToDesktopPet()}
             >
               <IconSparkleSendSvg />

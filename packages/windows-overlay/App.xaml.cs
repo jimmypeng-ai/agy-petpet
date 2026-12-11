@@ -64,11 +64,6 @@ namespace PetPetOverlay
                 OnOpenWebStudio = OpenWebStudioInBrowser,
                 OnSelectSkin = sid => Dispatcher.BeginInvoke(() => SelectSkinById(sid)),
                 OnReloadSkins = () => Dispatcher.BeginInvoke(() => ReloadSkins(null)),
-                OnToggleClickThrough = enabled => Dispatcher.BeginInvoke(() =>
-                {
-                    _overlayWindow.SetClickThrough(enabled);
-                    _controlCenterWindow.RefreshAllUI();
-                }),
                 OnSnapSettingChanged = () => Dispatcher.BeginInvoke(() =>
                 {
                     _overlayWindow.SnapNowIfEnabled(requireForeground: false);
@@ -85,15 +80,7 @@ namespace PetPetOverlay
             {
                 SkinsProvider = () => _skins,
                 ActiveSkinIdProvider = () => _stateStore.Config.ActiveSkinId,
-                OnSelectSkin = sid =>
-                {
-                    bool exists = _skins.Any(s => string.Equals(s.Id, sid, StringComparison.OrdinalIgnoreCase));
-                    if (exists)
-                    {
-                        Dispatcher.BeginInvoke(() => SelectSkinById(sid));
-                    }
-                    return exists;
-                },
+                OnSelectSkin = sid => Dispatcher.Invoke(() => SelectSkinByIdAndConfirm(sid)),
                 OnReloadSkins = targetId =>
                 {
                     int count = 0;
@@ -133,6 +120,22 @@ namespace PetPetOverlay
             _stateStore.SaveConfig();
             _overlayWindow.SetActiveSkin(chosen);
             _trayManager?.RebuildMenu();
+        }
+
+        private bool SelectSkinByIdAndConfirm(string skinId)
+        {
+            if (_stateStore == null || _overlayWindow == null)
+            {
+                return false;
+            }
+            LoadedSkin? chosen = _skins.FirstOrDefault(s => string.Equals(s.Id, skinId, StringComparison.OrdinalIgnoreCase));
+            if (chosen == null)
+            {
+                return false;
+            }
+
+            SelectSkinById(chosen.Id);
+            return string.Equals(_stateStore.Config.ActiveSkinId, chosen.Id, StringComparison.OrdinalIgnoreCase);
         }
 
         private int ReloadSkins(string? selectSkinId)

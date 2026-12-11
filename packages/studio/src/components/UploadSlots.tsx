@@ -6,21 +6,11 @@ export interface UploadSlotsProps {
   mode: '1-image' | '5-expression';
   locale: PetLocale;
   slotUrls: Partial<Record<ExpressionSlotId, string>>;
-  onUploadSlot: (slot: ExpressionSlotId, dataUrl: string) => void;
+  onUploadSlot: (slot: ExpressionSlotId, file: File) => void;
   onClearSlot: (slot: ExpressionSlotId) => void;
 }
 
 const SLOT_IDS: readonly ExpressionSlotId[] = ['default', 'running', 'waiting', 'done', 'failed'];
-
-function readFileAsDataUrl(file: File, cb: (url: string) => void): void {
-  const reader = new FileReader();
-  reader.onload = () => {
-    if (typeof reader.result === 'string') {
-      cb(reader.result);
-    }
-  };
-  reader.readAsDataURL(file);
-}
 
 export function UploadSlots({ mode, locale, slotUrls, onUploadSlot, onClearSlot }: UploadSlotsProps) {
   const inputsRef = useRef<Partial<Record<ExpressionSlotId, HTMLInputElement | null>>>({});
@@ -31,7 +21,7 @@ export function UploadSlots({ mode, locale, slotUrls, onUploadSlot, onClearSlot 
     e.preventDefault();
     const file = e.dataTransfer.files?.[0];
     if (file && file.type.startsWith('image/')) {
-      readFileAsDataUrl(file, (url) => onUploadSlot(slot, url));
+      onUploadSlot(slot, file);
     }
   };
 
@@ -58,7 +48,7 @@ export function UploadSlots({ mode, locale, slotUrls, onUploadSlot, onClearSlot 
               style={{ display: 'none' }}
               onChange={(e) => {
                 const file = e.target.files?.[0];
-                if (file) readFileAsDataUrl(file, (dataUrl) => onUploadSlot(slotId, dataUrl));
+                if (file) onUploadSlot(slotId, file);
                 e.target.value = '';
               }}
             />

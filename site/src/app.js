@@ -52,7 +52,7 @@
     locale: resolveInitialLocale(),
     theme: document.documentElement.getAttribute('data-theme') || 'light',
     route: 'pets', // 'pets' | 'creators' | 'install'
-    os: detectInitialOs(),
+    os: 'prompt',
     galleryTheme: 'all',
     galleryQuery: '',
     globalMotion: 'idle', // 'idle' | 'working' | 'celebrate' | 'sleep'
@@ -142,11 +142,6 @@
     return 'en';
   }
 
-  function detectInitialOs() {
-    var ua = (navigator.userAgent || '').toLowerCase();
-    return ua.indexOf('win') !== -1 ? 'win' : 'mac';
-  }
-
   function getNested(obj, keyPath) {
     var parts = keyPath.split('.');
     var cur = obj;
@@ -210,36 +205,56 @@
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       el.hidden = true;
-    }, 2200);
+    }, 4500);
   }
 
-  function copyText(text, labelMsg) {
+  function resetCopyFeedback(button) {
+    if (!button || !button._copyTimer) return;
+    clearTimeout(button._copyTimer);
+    (button.querySelector('[data-copy-label]') || button).textContent = button._copyLabel;
+    button._copyTimer = null;
+  }
+
+  function copyText(text, labelMsg, button) {
+    function report(success) {
+      showToast(success ? (labelMsg || t('installBar.copied')) : t('installBar.copyFailed'));
+      resetCopyFeedback(button);
+      if (success && button) {
+        var label = button.querySelector('[data-copy-label]') || button;
+        if (!button._copyLabel) button._copyLabel = label.textContent;
+        label.textContent = t('installBar.copied');
+        button._copyTimer = setTimeout(function () {
+          resetCopyFeedback(button);
+        }, 3000);
+      }
+      return success;
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(
+      return navigator.clipboard.writeText(text).then(
         function () {
-          showToast(labelMsg || t('installBar.copied'));
+          return report(true);
         },
         function () {
-          fallbackCopy(text, labelMsg);
+          return report(fallbackCopy(text));
         }
       );
-    } else {
-      fallbackCopy(text, labelMsg);
     }
+    return Promise.resolve(report(fallbackCopy(text)));
   }
 
-  function fallbackCopy(text, labelMsg) {
+  function fallbackCopy(text) {
+    var previousFocus = document.activeElement;
     var ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try {
-      document.execCommand('copy');
-    } catch (e) {}
+    var copied = false;
+    try { copied = document.execCommand('copy'); } catch (e) {}
     document.body.removeChild(ta);
-    showToast(labelMsg || t('installBar.copied'));
+    if (previousFocus && previousFocus.focus) previousFocus.focus({ preventScroll: true });
+    return copied;
   }
 
   function buildPetAgyPrompt(pet) {
@@ -347,13 +362,17 @@
   // -------------------- Gallery Filtering, Install Bar & Cursor Companion --------------------
 
   function updateInstallStripUI() {
+    resetCopyFeedback(document.getElementById('btn-strip-copy'));
     var tabs = document.querySelectorAll('[data-os-tab]');
     for (var i = 0; i < tabs.length; i++) {
       var isSel = tabs[i].getAttribute('data-os-tab') === state.os;
       tabs[i].setAttribute('aria-selected', isSel ? 'true' : 'false');
+      tabs[i].tabIndex = isSel ? 0 : -1;
     }
     var codeEl = document.getElementById('strip-install-code');
     if (codeEl) codeEl.textContent = getStripInstallText();
+    var panel = document.getElementById('install-strip-panel');
+    if (panel) panel.setAttribute('aria-labelledby', 'install-tab-' + state.os);
   }
 
   function applyGalleryFilters() {
@@ -1720,7 +1739,11 @@
       var copyTargetBtn = e.target.closest('[data-copy-target]');
       if (copyTargetBtn) {
         var targetEl = document.getElementById(copyTargetBtn.getAttribute('data-copy-target'));
-        if (targetEl) copyText(targetEl.textContent.trim());
+        if (targetEl) {
+          var copyHint = targetEl.id === 'cmd-agy-prompt' ? t('installBar.setupCopied')
+            : /cmd-(macos|windows)-full/.test(targetEl.id) ? t('installBar.commandCopied') : '';
+          copyText(targetEl.textContent.trim(), copyHint, copyTargetBtn);
+        }
         return;
       }
 
@@ -1867,9 +1890,22 @@
     var stripCopy = document.getElementById('btn-strip-copy');
     if (stripCopy) {
       stripCopy.addEventListener('click', function () {
-        copyText(getStripInstallText());
+        copyText(getStripInstallText(), t(state.os === 'prompt' ? 'installBar.setupCopied' : 'installBar.commandCopied'), stripCopy);
       });
     }
+
+    document.addEventListener('keydown', function (e) {
+      var tab = e.target.closest('[data-os-tab]');
+      if (!tab || ['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(e.key) === -1) return;
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-os-tab]'));
+      var index = tabs.indexOf(tab);
+      var next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1
+        : (index + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      e.preventDefault();
+      state.os = tabs[next].getAttribute('data-os-tab');
+      updateInstallStripUI();
+      tabs[next].focus();
+    });
 
     var detachBtn = document.getElementById('btn-cursor-detach');
     if (detachBtn) {

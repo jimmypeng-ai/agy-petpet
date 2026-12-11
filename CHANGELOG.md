@@ -2,6 +2,23 @@
 
 All notable changes to PetPet are documented in this file.
 
+## [0.2.2] - 2026-12-11
+
+### Changed
+- Landing page now leads with a copyable Antigravity installation prompt, with terminal commands and ZIP downloads available as manual alternatives in English, Chinese, and Japanese.
+- Studio gallery selections preview a pet; switching the desktop companion requires an explicit Apply action. Built-in pets also provide a copyable AGY switch prompt.
+- Transparent space around the pet passes clicks through while the pet and dock remain interactive. The global click-through toggle was removed, and legacy enabled settings are migrated automatically on macOS and Windows.
+
+### Fixed
+- Bundled MCP skin metadata preserves all 60 built-in companions when an external registry is missing or incomplete.
+- Desktop switching and custom skin application report success only after a positive bridge response; failed or unconfirmed operations no longer appear successful.
+- Delayed image loads, imports, and cutouts cannot overwrite a newer Studio selection. Independent expression uploads are retained regardless of completion order.
+- Applying an edited built-in pet while disconnected no longer downloads an unrelated skin archive.
+
+### Validation
+- Added isolated Studio bridge and MCP regression tests, plus macOS pointer-region geometry checks.
+- Landing-page verification and pointer-region checks run in developer CI. Release workflows verify the packaged macOS and Windows archives before uploading them.
+
 ## [0.2.1] - 2026-12-10
 
 ### Added

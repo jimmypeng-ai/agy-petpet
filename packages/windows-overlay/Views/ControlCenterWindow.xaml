@@ -435,7 +435,6 @@
               <CheckBox x:Name="ShowBubbleCheck" Content="Show Status Speech Bubble" Foreground="#E2E8F0" Margin="0,4" Click="OnSettingCheckboxClicked" />
               <CheckBox x:Name="AmbientCheck" Content="Ambient Idle Strolling &amp; Waves" Foreground="#E2E8F0" Margin="0,4" Click="OnSettingCheckboxClicked" />
               <CheckBox x:Name="SleepCheck" Content="Auto Sleep (Zzz) When Idle" Foreground="#E2E8F0" Margin="0,4" Click="OnSettingCheckboxClicked" />
-              <CheckBox x:Name="ClickThroughCheck" Content="Full Mouse Click-Through" Foreground="#E2E8F0" Margin="0,4" Click="OnSettingCheckboxClicked" />
               <CheckBox x:Name="AutoFocusAgyCheck" Content="Focus Antigravity After Send" Foreground="#E2E8F0" Margin="0,4" Click="OnSettingCheckboxClicked" />
             </UniformGrid>
 

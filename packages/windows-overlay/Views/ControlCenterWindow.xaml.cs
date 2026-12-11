@@ -166,7 +166,6 @@ namespace PetPetOverlay.Views
                 ShowBubbleCheck.Content = Localization.Tr("显示状态气泡提示", "Show Status Speech Bubble", "ステータスの吹き出しを表示");
                 AmbientCheck.Content = Localization.Tr("待机时随机散步与挥手", "Ambient Idle Strolling & Waves", "待機中のランダム散歩・挨拶");
                 SleepCheck.Content = Localization.Tr("久置自动打盹休眠 (Zzz)", "Auto Sleep (Zzz) When Idle", "長時間待機で自動スリープ (Zzz)");
-                ClickThroughCheck.Content = Localization.Tr("全局鼠标点击穿透", "Full Mouse Click-Through", "マウスクリックスルー");
                 AutoFocusAgyCheck.Content = Localization.Tr("发送对话后自动切回 Antigravity", "Focus Antigravity After Sending", "送信後に Antigravity を前面表示");
                 SnapCornerLabel.Text = Localization.Tr("吸附角落", "Snap Corner", "吸着位置");
 
@@ -709,7 +708,6 @@ namespace PetPetOverlay.Views
             ShowBubbleCheck.IsChecked = _stateStore.Config.ShowBubble;
             AmbientCheck.IsChecked = _stateStore.Config.AmbientEnabled;
             SleepCheck.IsChecked = _stateStore.Config.SleepEnabled;
-            ClickThroughCheck.IsChecked = _stateStore.Config.ClickThrough;
             AutoFocusAgyCheck.IsChecked = _stateStore.Config.AutoOpenAgyAfterSend;
 
             SnapCorner[] corners = { SnapCorner.BottomRight, SnapCorner.BottomLeft, SnapCorner.TopRight, SnapCorner.TopLeft };
@@ -773,8 +771,6 @@ namespace PetPetOverlay.Views
             _stateStore.Config.SleepEnabled = SleepCheck.IsChecked == true;
             _stateStore.Config.AutoOpenAgyAfterSend = AutoFocusAgyCheck.IsChecked == true;
 
-            bool clickThrough = ClickThroughCheck.IsChecked == true;
-            _overlayWindow.SetClickThrough(clickThrough);
             _overlayWindow.ApplyVisualPreferences();
             if (_windowSnapper.IsSnapEnabled)
             {
