@@ -205,6 +205,8 @@ export interface StudioMessages {
   backdropLightDesk: string;
 
   statusUnsupportedFile: string;
+  statusImageLoadFailed: string;
+  statusOfflineEdits: string;
   statusImageLoaded: string;
   statusPastedImage: string;
   statusClipboardRead: string;
@@ -224,7 +226,13 @@ export interface StudioMessages {
   statusAppliedToDesktop: string;
   statusSelectingBuiltIn: string;
   statusSelectedBuiltIn: string;
-  statusTrue3DOfflinePrompt: string;
+  statusBuiltInOfflinePrompt: string;
+  copyAgyPromptBtn: string;
+  agySwitchPrompt: string;
+  statusAgyPromptCopied: string;
+  statusCopyPromptFailed: string;
+  statusApplyUnconfirmed: string;
+  statusBuiltInNotAvailable: string;
   statusOverlayOfflineDownloaded: string;
   statusApplyFailed: string;
   offlineInstallBannerTitle: string;
@@ -392,6 +400,8 @@ export const STUDIO_MESSAGES: Record<PetLocale, StudioMessages> = {
     backdropDarkDesk: '深色桌面',
     backdropLightDesk: '浅色桌面',
 
+    statusImageLoadFailed: "图片读取失败：{error}",
+    statusOfflineEdits: "桌面端尚未连接，请先启动 PetPet 后再应用当前修改。",
     statusUnsupportedFile: '不支持的文件类型：{file}',
     statusImageLoaded: '已载入「{file}」，可选择 AI 抠主体 / 纯色去底 / 贴纸 / 像素化后一键换装',
     statusPastedImage: '已从剪贴板粘贴图片，可选择 AI 抠图或贴纸效果',
@@ -412,11 +422,17 @@ export const STUDIO_MESSAGES: Record<PetLocale, StudioMessages> = {
     statusAppliedToDesktop: '已为桌面换上「{name}」，可随时在桌面控制中心切换',
     statusSelectingBuiltIn: '正在切换桌面宠物为「{name}」…',
     statusSelectedBuiltIn: '已将桌面宠物切换为「{name}」（原生直切）',
-    statusTrue3DOfflinePrompt: '未检测到本地桌面端：请先打开或安装 PetPetOverlay，即可一键切换「{name}」',
+    statusBuiltInOfflinePrompt: "桌面端尚未连接。请启动 PetPet 后再切换「{name}」，或复制 AGY 换宠指令到对话中发送。",
     statusOverlayOfflineDownloaded: '未检测到桌面端运行，已下载 {file}；也可先打开 PetPetOverlay 后再一键换装',
+    copyAgyPromptBtn: "复制 AGY 换宠指令",
+    agySwitchPrompt: "请使用 PetPet 的 select_skin 工具，将我的桌面宠物切换为「{name}」（ID: {id}）。如果尚未安装 PetPet，请先从 https://github.com/jimmypeng-ai/agy-petpet 安装并确认桌面宠物正常运行，再切换为这个角色。",
+    statusAgyPromptCopied: "已复制换宠指令，请粘贴到 Antigravity 对话中发送。",
+    statusCopyPromptFailed: "未能复制，请手动复制以下指令：{prompt}",
+    statusApplyUnconfirmed: "桌面端未确认应用结果，请检查 PetPet 是否正在运行。",
+    statusBuiltInNotAvailable: "桌面端未找到这个角色，请更新 PetPet 后重试，或复制 AGY 换宠指令。",
     statusApplyFailed: '应用失败: {error}',
     offlineInstallBannerTitle: '桌面端尚未连接（独立预览模式）',
-    offlineInstallBannerBody: '可离线预览全套 60 款伴侣并导出 .zip；安装或启动 PetPetOverlay 即可一键换上桌面：',
+    offlineInstallBannerBody: "可离线预览全部 60 款角色。启动桌面端即可直接换宠，也可以复制换宠指令发给 AGY 安装并切换：",
     offlineInstallCopyMac: '复制 macOS 安装命令',
     offlineInstallCopyWin: '复制 Windows 安装命令',
     statusInstallCmdCopied: '已复制 {os} 安装命令到剪贴板，在终端运行即可安装桌面端',
@@ -579,6 +595,8 @@ export const STUDIO_MESSAGES: Record<PetLocale, StudioMessages> = {
     backdropDarkDesk: 'Dark Desk',
     backdropLightDesk: 'Light Desk',
 
+    statusImageLoadFailed: "Could not read the image: {error}",
+    statusOfflineEdits: "The desktop is offline. Start PetPet before applying these edits.",
     statusUnsupportedFile: 'Unsupported file type: {file}',
     statusImageLoaded: 'Loaded "{file}". Pick AI Subject, Color Key, Sticker, or Pixelate, then apply to desktop.',
     statusPastedImage: 'Pasted image from clipboard. Choose AI cutout or sticker filter as needed.',
@@ -599,11 +617,17 @@ export const STUDIO_MESSAGES: Record<PetLocale, StudioMessages> = {
     statusAppliedToDesktop: 'Applied "{name}" to desktop pet. Switch anytime in Control Center.',
     statusSelectingBuiltIn: 'Switching desktop pet to "{name}"…',
     statusSelectedBuiltIn: 'Switched desktop pet to "{name}" natively.',
-    statusTrue3DOfflinePrompt: 'Desktop overlay offline: launch or install PetPetOverlay to switch to "{name}".',
+    statusBuiltInOfflinePrompt: "Desktop offline. Start PetPet to switch to \"{name}\", or copy the AGY switch instruction into chat.",
     statusOverlayOfflineDownloaded: 'Desktop overlay not detected; downloaded {file}. Launch PetPetOverlay for 1-click hot-swap.',
+    copyAgyPromptBtn: "Copy AGY switch instruction",
+    agySwitchPrompt: "Use PetPet's select_skin tool to switch my desktop pet to \"{name}\" (ID: {id}). If PetPet is not installed, first install it from https://github.com/jimmypeng-ai/agy-petpet and verify that the desktop pet is running, then switch to this companion.",
+    statusAgyPromptCopied: "Copied. Paste and send this instruction in Antigravity chat.",
+    statusCopyPromptFailed: "Could not copy. Select and copy this instruction manually: {prompt}",
+    statusApplyUnconfirmed: "The desktop did not confirm the result. Check that PetPet is running.",
+    statusBuiltInNotAvailable: "The desktop could not find this pet. Update PetPet and retry, or copy the AGY switch instruction.",
     statusApplyFailed: 'Apply failed: {error}',
     offlineInstallBannerTitle: 'Desktop App Offline (Standalone Preview)',
-    offlineInstallBannerBody: 'Preview all 60 companions & export .zip packs offline. Launch or install PetPetOverlay for 1-click live switching:',
+    offlineInstallBannerBody: "Preview all 60 companions offline. Start PetPet to switch pets directly, or copy a switch instruction for AGY to install and select your companion:",
     offlineInstallCopyMac: 'Copy macOS Install',
     offlineInstallCopyWin: 'Copy Windows Install',
     statusInstallCmdCopied: 'Copied {os} install command to clipboard. Run it in your terminal to install PetPetOverlay.',
@@ -766,6 +790,8 @@ export const STUDIO_MESSAGES: Record<PetLocale, StudioMessages> = {
     backdropDarkDesk: 'ダークデスク',
     backdropLightDesk: 'ライトデスク',
 
+    statusImageLoadFailed: "画像を読み込めませんでした：{error}",
+    statusOfflineEdits: "デスクトップ未接続です。PetPet を起動してから変更を適用してください。",
     statusUnsupportedFile: '未対応のファイル形式です：{file}',
     statusImageLoaded: '「{file}」を読み込みました。AI切り抜き・単色透過・ステッカー・ドット化を選んで適用できます',
     statusPastedImage: 'クリップボードから画像を貼り付けました。切り抜きやフィルターを調整できます',
@@ -786,11 +812,17 @@ export const STUDIO_MESSAGES: Record<PetLocale, StudioMessages> = {
     statusAppliedToDesktop: '「{name}」をデスクトップに適用しました。コントロールセンターからいつでも切り替え可能です',
     statusSelectingBuiltIn: 'デスクトップペットを「{name}」に切り替え中…',
     statusSelectedBuiltIn: 'デスクトップペットを「{name}」にネイティブ切り替えしました',
-    statusTrue3DOfflinePrompt: 'デスクトップアプリ未接続：PetPetOverlay を起動または導入すると「{name}」に切り替えできます',
+    statusBuiltInOfflinePrompt: "デスクトップ未接続です。PetPet を起動して「{name}」に切り替えるか、AGY 用の指示をチャットに送信してください。",
     statusOverlayOfflineDownloaded: 'デスクトップアプリ未起動のため {file} をダウンロードしました。PetPetOverlay 起動中はワンクリック適用が可能です',
+    copyAgyPromptBtn: "AGY 用の切替指示をコピー",
+    agySwitchPrompt: "PetPet の select_skin ツールで、デスクトップペットを「{name}」（ID: {id}）に切り替えてください。PetPet が未導入の場合は、先に https://github.com/jimmypeng-ai/agy-petpet から導入してペットの起動を確認し、その後このペットに切り替えてください。",
+    statusAgyPromptCopied: "コピーしました。Antigravity のチャットに貼り付けて送信してください。",
+    statusCopyPromptFailed: "コピーできませんでした。以下の指示を選択して手動でコピーしてください：{prompt}",
+    statusApplyUnconfirmed: "デスクトップから適用の確認が得られませんでした。PetPet の起動を確認してください。",
+    statusBuiltInNotAvailable: "デスクトップにこのペットが見つかりません。PetPet を更新するか、AGY 用の切替指示をコピーしてください。",
     statusApplyFailed: '適用失敗: {error}',
     offlineInstallBannerTitle: 'デスクトップ未接続（スタンドアロンモード）',
-    offlineInstallBannerBody: '全60体のプレビューと .zip 書き出しが利用可能です。PetPetOverlay を起動・導入するとワンクリック適用できます：',
+    offlineInstallBannerBody: "全60種をオフラインでプレビューできます。PetPet を起動して直接切り替えるか、AGY 用の指示をコピーして導入と切替を依頼できます：",
     offlineInstallCopyMac: 'macOS 導入コマンド',
     offlineInstallCopyWin: 'Windows 導入コマンド',
     statusInstallCmdCopied: '{os} 用インストールコマンドをコピーしました。ターミナルで実行してください',

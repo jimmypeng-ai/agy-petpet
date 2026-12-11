@@ -36,6 +36,10 @@ jobs:
             bash scripts/package-release.sh
           fi
       - run: pnpm test:emitter
+      - name: Dry-run verify packaged macOS release ZIP
+        run: |
+          ZIP="$(find dist-release -maxdepth 1 -name 'PetPet-*-macos-universal.zip' -print -quit)"
+          bash scripts/quick-install.sh --local-zip "$ZIP" --dry-run
       - name: Upload macOS GitHub Release assets
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2

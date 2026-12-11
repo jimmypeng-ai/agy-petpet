@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
+import bundledSkinRegistry from '../../../skins/registry.json';
 import {
   PET_ID_REGEX,
   STARTER_TEMPLATES,
@@ -45,6 +46,19 @@ interface BuiltInCompanionEntry {
   renderMode?: string;
   is3D?: boolean;
   slots: number;
+}
+
+interface SkinRegistryEntry {
+  id: string;
+  displayName: string;
+  description: string;
+  license?: string;
+  theme?: string;
+  renderMode?: string;
+}
+
+interface SkinRegistryFile {
+  skins?: SkinRegistryEntry[];
 }
 
 const TRUE_3D_COMPANIONS: readonly BuiltInCompanionEntry[] = [
@@ -111,48 +125,50 @@ const TRUE_3D_COMPANIONS: readonly BuiltInCompanionEntry[] = [
 ];
 
 function loadBuiltInRegistryEntries(): BuiltInCompanionEntry[] {
+  const registryById = new Map<string, SkinRegistryEntry>();
+  const bundledSkins = Array.isArray(bundledSkinRegistry.skins) ? bundledSkinRegistry.skins : [];
+  for (const skin of bundledSkins) {
+    registryById.set(skin.id, skin);
+  }
+
+  // Keep the bundled catalog complete while allowing a runtime registry to override or add entries.
   const regPath = resolveSkinsRegistryPath();
-  let skins2D: BuiltInCompanionEntry[] | null = null;
   if (regPath) {
     try {
-      const parsed = JSON.parse(fs.readFileSync(regPath, 'utf8')) as {
-        skins?: Array<{
-          id: string;
-          displayName: string;
-          description: string;
-          license?: string;
-          theme?: string;
-          renderMode?: string;
-        }>;
-      };
-      if (Array.isArray(parsed.skins) && parsed.skins.length > 0) {
-        skins2D = parsed.skins.map((s) => ({
-          id: s.id,
-          displayName: s.displayName,
-          description: s.description,
-          license: s.license || 'CC0-1.0',
-          theme: s.theme,
-          renderMode: s.renderMode,
-          is3D: false,
-          slots: 1,
-        }));
+      const parsed = JSON.parse(fs.readFileSync(regPath, 'utf8')) as SkinRegistryFile;
+      if (Array.isArray(parsed.skins)) {
+        for (const runtimeSkin of parsed.skins) {
+          const existing = registryById.get(runtimeSkin.id);
+          registryById.set(runtimeSkin.id, existing ? { ...existing, ...runtimeSkin } : runtimeSkin);
+        }
       }
     } catch {
-      // Fallback to compiled STARTER_TEMPLATES
+      // Use the bundled registry when the runtime copy is missing or invalid.
     }
   }
-  if (!skins2D) {
-    skins2D = STARTER_TEMPLATES.map((t) => ({
-      id: t.manifest.id,
-      displayName: t.manifest.displayName,
-      description: t.manifest.description,
-      license: t.manifest.license,
-      theme: t.manifest.theme,
-      renderMode: t.manifest.renderMode,
-      is3D: false,
-      slots: Object.keys(t.svgs).length,
-    }));
-  }
+
+  const mergedSkins = [...registryById.values()];
+  const skins2D = mergedSkins.length > 0
+    ? mergedSkins.map((s) => ({
+        id: s.id,
+        displayName: s.displayName,
+        description: s.description,
+        license: s.license || 'CC0-1.0',
+        theme: s.theme,
+        renderMode: s.renderMode,
+        is3D: false,
+        slots: 1,
+      }))
+    : STARTER_TEMPLATES.map((t) => ({
+        id: t.manifest.id,
+        displayName: t.manifest.displayName,
+        description: t.manifest.description,
+        license: t.manifest.license,
+        theme: t.manifest.theme,
+        renderMode: t.manifest.renderMode,
+        is3D: false,
+        slots: Object.keys(t.svgs).length,
+      }));
   return [...TRUE_3D_COMPANIONS, ...skins2D];
 }
 
@@ -414,17 +430,29 @@ async function postSelectSkinHttp(
       body: JSON.stringify({ skinId }),
       signal: controller.signal,
     });
-    const json = (await res.json().catch(() => ({}))) as {
-      ok?: boolean;
-      activeSkinId?: string;
-      error?: string;
-    };
+    const body: unknown = await res.json().catch(() => null);
+    const json = typeof body === 'object' && body !== null
+      ? body as { ok?: unknown; activeSkinId?: unknown; error?: unknown }
+      : null;
+    const hasActiveSkinId = json !== null && Object.hasOwn(json, 'activeSkinId');
+    const activeSkinId = typeof json?.activeSkinId === 'string' ? json.activeSkinId : undefined;
+    const activeSkinMatches = !hasActiveSkinId ||
+      (activeSkinId !== undefined && activeSkinId.toLowerCase() === skinId.toLowerCase());
+    const ok = res.ok && json?.ok === true && activeSkinMatches;
     return {
       reachable: true,
-      ok: res.ok && json.ok !== false,
+      ok,
       status: res.status,
-      activeSkinId: json.activeSkinId,
-      error: json.error,
+      activeSkinId,
+      error: typeof json?.error === 'string'
+        ? json.error
+        : ok
+          ? undefined
+          : !res.ok
+            ? `HTTP ${res.status}`
+            : !activeSkinMatches
+              ? `Desktop app reported a different active skin${activeSkinId ? ` (${activeSkinId})` : ''}`
+              : 'Desktop app did not confirm the skin switch',
     };
   } catch (err) {
     return {
@@ -530,11 +558,12 @@ server.registerTool(
     if (httpRes.reachable) {
       const msg =
         resolvedLang === 'zh-CN'
-          ? `桌面端已收到切换请求，但未加载皮肤 "${match.id}" (${httpRes.error || `HTTP ${httpRes.status}`})。若皮肤刚导出在 ${EXPORTS_DIR}，请先通过 Studio 点击「一键换到桌面宠物」写入本地皮肤库。`
+          ? `桌面端未确认已切换到皮肤 "${match.id}" (${httpRes.error || `HTTP ${httpRes.status}`})。若皮肤刚导出在 ${EXPORTS_DIR}，请先通过 Studio 点击「一键换到桌面宠物」写入本地皮肤库。`
           : resolvedLang === 'ja'
-            ? `デスクトップアプリは応答しましたが、スキン "${match.id}" が未読み込みです (${httpRes.error || `HTTP ${httpRes.status}`})。${EXPORTS_DIR} にある場合は Studio からデスクトップへ適用してください。`
-            : `Overlay responded but could not activate "${match.id}" (${httpRes.error || `HTTP ${httpRes.status}`}). If exported to ${EXPORTS_DIR}, apply it via PetPet Studio to install into ~/.petpet/local-skins.`;
+            ? `デスクトップアプリでスキン "${match.id}" への切り替えを確認できませんでした (${httpRes.error || `HTTP ${httpRes.status}`})。${EXPORTS_DIR} にある場合は Studio からデスクトップへ適用してください。`
+            : `Desktop app did not confirm activating "${match.id}" (${httpRes.error || `HTTP ${httpRes.status}`}). If exported to ${EXPORTS_DIR}, apply it via PetPet Studio to install into ~/.petpet/local-skins.`;
       return {
+        isError: true,
         content: [{ type: 'text', text: msg }],
         structuredContent: {
           ok: false,
@@ -549,12 +578,13 @@ server.registerTool(
 
     const offlineInstructions =
       resolvedLang === 'zh-CN'
-        ? `皮肤「${displayName}」(${match.id}) 校验通过，但未检测到 PetPetOverlay 桌面端运行。请先启动桌面端（macOS: open /Applications/PetPetOverlay.app 或运行 bash <(curl -fsSL https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh)；Windows: irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex）后再切换。`
+        ? `未能通过本地 HTTP 桥接确认皮肤「${displayName}」(${match.id}) 的切换。已尝试兼容 socket 通道，但该通道不提供处理确认，切换结果未知。请检查或启动桌面端（macOS: open /Applications/PetPetOverlay.app 或运行 bash <(curl -fsSL https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh)；Windows: irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex）后重试。`
         : resolvedLang === 'ja'
-          ? `スキン「${displayName}」(${match.id}) は有効ですが、PetPetOverlay デスクトップアプリが起動していません。起動またはインストール（macOS: open /Applications/PetPetOverlay.app または quick-install.sh / Windows: quick-install.ps1）後に再実行してください。`
-          : `Skin "${displayName}" (${match.id}) is valid, but PetPetOverlay desktop app is not running yet. Launch or install it first — macOS: \`open /Applications/PetPetOverlay.app\` or \`bash <(curl -fsSL https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh)\`; Windows: \`irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex\`.`;
+          ? `ローカル HTTP ブリッジでスキン「${displayName}」(${match.id}) への切り替えを確認できませんでした。互換 socket への送信は試みましたが、処理確認が返らないため結果は不明です。デスクトップアプリを確認または起動して再試行してください。`
+          : `The local HTTP bridge did not confirm switching to "${displayName}" (${match.id}). A compatibility socket fallback was attempted, but it has no acknowledgement, so the result is unknown. Check or launch PetPetOverlay and retry.`;
 
     return {
+      isError: true,
       content: [{ type: 'text', text: offlineInstructions }],
       structuredContent: {
         ok: false,
@@ -562,7 +592,8 @@ server.registerTool(
         displayName,
         source: match.source,
         overlayConnected: false,
-        socketNotified: true,
+        socketFallbackAttempted: true,
+        error: 'The socket fallback has no acknowledgement; the skin switch could not be confirmed.',
         instructions: offlineInstructions,
       },
     };

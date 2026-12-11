@@ -29,9 +29,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/code.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/code.js
 var require_code = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/code.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/code.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.regexpCode = exports.getEsmExportName = exports.getProperty = exports.safeStringify = exports.stringify = exports.strConcat = exports.addCodeArg = exports.str = exports._ = exports.nil = exports._Code = exports.Name = exports.IDENTIFIER = exports._CodeOrName = void 0;
@@ -183,9 +183,9 @@ var require_code = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/scope.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/scope.js
 var require_scope = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/scope.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/scope.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
@@ -328,9 +328,9 @@ var require_scope = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/index.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/index.js
 var require_codegen = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/index.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.or = exports.and = exports.not = exports.CodeGen = exports.operators = exports.varKinds = exports.ValueScopeName = exports.ValueScope = exports.Scope = exports.Name = exports.regexpCode = exports.stringify = exports.getProperty = exports.nil = exports.strConcat = exports.str = exports._ = void 0;
@@ -1048,9 +1048,9 @@ var require_codegen = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/util.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/util.js
 var require_util = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/util.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/util.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.checkStrictMode = exports.getErrorPath = exports.Type = exports.useFunc = exports.setEvaluated = exports.evaluatedPropsToName = exports.mergeEvaluated = exports.eachItem = exports.unescapeJsonPointer = exports.escapeJsonPointer = exports.escapeFragment = exports.unescapeFragment = exports.schemaRefOrVal = exports.schemaHasRulesButRef = exports.schemaHasRules = exports.checkUnknownRules = exports.alwaysValidSchema = exports.toHash = void 0;
@@ -1215,9 +1215,9 @@ var require_util = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/names.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/names.js
 var require_names = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/names.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/names.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -1254,9 +1254,9 @@ var require_names = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/errors.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/errors.js
 var require_errors = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/errors.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/errors.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.extendErrors = exports.resetErrorsCount = exports.reportExtraError = exports.reportError = exports.keyword$DataError = exports.keywordError = void 0;
@@ -1376,9 +1376,9 @@ var require_errors = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/boolSchema.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/boolSchema.js
 var require_boolSchema = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/boolSchema.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/boolSchema.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.boolOrEmptySchema = exports.topBoolOrEmptySchema = void 0;
@@ -1427,9 +1427,9 @@ var require_boolSchema = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/rules.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/rules.js
 var require_rules = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/rules.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/rules.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getRules = exports.isJSONType = void 0;
@@ -1458,9 +1458,9 @@ var require_rules = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/applicability.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/applicability.js
 var require_applicability = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/applicability.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/applicability.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.shouldUseRule = exports.shouldUseGroup = exports.schemaHasRulesForType = void 0;
@@ -1481,9 +1481,9 @@ var require_applicability = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/dataType.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/dataType.js
 var require_dataType = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/dataType.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/dataType.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.reportTypeError = exports.checkDataTypes = exports.checkDataType = exports.coerceAndCheckDataType = exports.getJSONTypes = exports.getSchemaTypes = exports.DataType = void 0;
@@ -1665,9 +1665,9 @@ var require_dataType = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/defaults.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/defaults.js
 var require_defaults = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/defaults.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/defaults.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.assignDefaults = void 0;
@@ -1702,9 +1702,9 @@ var require_defaults = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/code.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/code.js
 var require_code2 = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/code.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/code.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateUnion = exports.validateArray = exports.usePattern = exports.callValidateCode = exports.schemaProperties = exports.allSchemaProperties = exports.noPropertyInData = exports.propertyInData = exports.isOwnProperty = exports.hasPropFunc = exports.reportMissingProp = exports.checkMissingProp = exports.checkReportMissingProp = void 0;
@@ -1835,9 +1835,9 @@ var require_code2 = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/keyword.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/keyword.js
 var require_keyword = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/keyword.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/keyword.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateKeywordUsage = exports.validSchemaType = exports.funcKeywordCode = exports.macroKeywordCode = void 0;
@@ -1953,9 +1953,9 @@ var require_keyword = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/subschema.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/subschema.js
 var require_subschema = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/subschema.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/subschema.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.extendSubschemaMode = exports.extendSubschemaData = exports.getSubschema = void 0;
@@ -2036,9 +2036,9 @@ var require_subschema = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/fast-deep-equal@3.1.3/node_modules/fast-deep-equal/index.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/fast-deep-equal@3.1.3/node_modules/fast-deep-equal/index.js
 var require_fast_deep_equal = __commonJS({
-  "../../node_modules/.pnpm/fast-deep-equal@3.1.3/node_modules/fast-deep-equal/index.js"(exports, module) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/fast-deep-equal@3.1.3/node_modules/fast-deep-equal/index.js"(exports, module) {
     "use strict";
     module.exports = function equal(a, b) {
       if (a === b) return true;
@@ -2071,9 +2071,9 @@ var require_fast_deep_equal = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/json-schema-traverse@1.0.0/node_modules/json-schema-traverse/index.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/json-schema-traverse@1.0.0/node_modules/json-schema-traverse/index.js
 var require_json_schema_traverse = __commonJS({
-  "../../node_modules/.pnpm/json-schema-traverse@1.0.0/node_modules/json-schema-traverse/index.js"(exports, module) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/json-schema-traverse@1.0.0/node_modules/json-schema-traverse/index.js"(exports, module) {
     "use strict";
     var traverse = module.exports = function(schema, opts, cb) {
       if (typeof opts == "function") {
@@ -2159,9 +2159,9 @@ var require_json_schema_traverse = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/resolve.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/resolve.js
 var require_resolve = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/resolve.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/resolve.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getSchemaRefs = exports.resolveUrl = exports.normalizeId = exports._getFullPath = exports.getFullPath = exports.inlineRef = void 0;
@@ -2315,9 +2315,9 @@ var require_resolve = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/index.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/index.js
 var require_validate = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/index.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getData = exports.KeywordCxt = exports.validateFunctionCode = void 0;
@@ -2823,9 +2823,9 @@ var require_validate = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/validation_error.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/validation_error.js
 var require_validation_error = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/validation_error.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/validation_error.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var ValidationError = class extends Error {
@@ -2839,9 +2839,9 @@ var require_validation_error = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/ref_error.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/ref_error.js
 var require_ref_error = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/ref_error.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/ref_error.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var resolve_1 = require_resolve();
@@ -2856,9 +2856,9 @@ var require_ref_error = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/index.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/index.js
 var require_compile = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/index.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.resolveSchema = exports.getCompilingSchema = exports.resolveRef = exports.compileSchema = exports.SchemaEnv = void 0;
@@ -3080,9 +3080,9 @@ var require_compile = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/refs/data.json
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/refs/data.json
 var require_data = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/refs/data.json"(exports, module) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/refs/data.json"(exports, module) {
     module.exports = {
       $id: "https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/data.json#",
       description: "Meta-schema for $data reference (JSON AnySchema extension proposal)",
@@ -3099,9 +3099,9 @@ var require_data = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/lib/utils.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/lib/utils.js
 var require_utils = __commonJS({
-  "../../node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/lib/utils.js"(exports, module) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/lib/utils.js"(exports, module) {
     "use strict";
     var isUUID = RegExp.prototype.test.bind(/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu);
     var isIPv4 = RegExp.prototype.test.bind(/^(?:(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)$/u);
@@ -3633,9 +3633,9 @@ var require_utils = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/lib/schemes.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/lib/schemes.js
 var require_schemes = __commonJS({
-  "../../node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/lib/schemes.js"(exports, module) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/lib/schemes.js"(exports, module) {
     "use strict";
     var { isUUID } = require_utils();
     var URN_REG = /^([\da-z][\d\-a-z]{0,31}):((?:[\w!$'()*+,\-./:;=@]|%[\da-f]{2})+)$/iu;
@@ -3844,9 +3844,9 @@ var require_schemes = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/index.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/index.js
 var require_fast_uri = __commonJS({
-  "../../node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/index.js"(exports, module) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/index.js"(exports, module) {
     "use strict";
     var { normalizeIPv6, removeDotSegments, removeDotSegmentsRelative, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, serializePathEncoding, normalizeQueryFragmentEncoding, encodeQuery, encodeFragment, reescapeHostDelimiters, isIPv4, nonSimpleDomain } = require_utils();
     var { SCHEMES, getSchemeHandler } = require_schemes();
@@ -4274,9 +4274,9 @@ var require_fast_uri = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/uri.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/uri.js
 var require_uri = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/uri.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/uri.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var uri = require_fast_uri();
@@ -4285,9 +4285,9 @@ var require_uri = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/core.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/core.js
 var require_core = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/core.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/core.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = void 0;
@@ -4896,9 +4896,9 @@ var require_core = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/id.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/id.js
 var require_id = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/id.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/id.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var def = {
@@ -4911,9 +4911,9 @@ var require_id = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/ref.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/ref.js
 var require_ref = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/ref.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/ref.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.callRef = exports.getValidate = void 0;
@@ -5033,9 +5033,9 @@ var require_ref = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/index.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/index.js
 var require_core2 = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/index.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var id_1 = require_id();
@@ -5054,9 +5054,9 @@ var require_core2 = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitNumber.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitNumber.js
 var require_limitNumber = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitNumber.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitNumber.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5086,9 +5086,9 @@ var require_limitNumber = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/multipleOf.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/multipleOf.js
 var require_multipleOf = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/multipleOf.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/multipleOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5114,9 +5114,9 @@ var require_multipleOf = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/ucs2length.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/ucs2length.js
 var require_ucs2length = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     function ucs2length(str) {
@@ -5140,9 +5140,9 @@ var require_ucs2length = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitLength.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitLength.js
 var require_limitLength = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitLength.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitLength.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5172,9 +5172,9 @@ var require_limitLength = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/pattern.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/pattern.js
 var require_pattern = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/pattern.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/pattern.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -5209,9 +5209,9 @@ var require_pattern = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitProperties.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitProperties.js
 var require_limitProperties = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitProperties.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5238,9 +5238,9 @@ var require_limitProperties = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/required.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/required.js
 var require_required = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/required.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/required.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -5320,9 +5320,9 @@ var require_required = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitItems.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitItems.js
 var require_limitItems = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitItems.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5349,9 +5349,9 @@ var require_limitItems = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/equal.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/equal.js
 var require_equal = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/equal.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/equal.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var equal = require_fast_deep_equal();
@@ -5360,9 +5360,9 @@ var require_equal = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js
 var require_uniqueItems = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var dataType_1 = require_dataType();
@@ -5427,9 +5427,9 @@ var require_uniqueItems = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/const.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/const.js
 var require_const = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/const.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/const.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5456,9 +5456,9 @@ var require_const = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/enum.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/enum.js
 var require_enum = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/enum.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/enum.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5505,9 +5505,9 @@ var require_enum = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/index.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/index.js
 var require_validation = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/index.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var limitNumber_1 = require_limitNumber();
@@ -5543,9 +5543,9 @@ var require_validation = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js
 var require_additionalItems = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateAdditionalItems = void 0;
@@ -5596,9 +5596,9 @@ var require_additionalItems = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/items.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/items.js
 var require_items = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/items.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/items.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateTuple = void 0;
@@ -5653,9 +5653,9 @@ var require_items = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js
 var require_prefixItems = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var items_1 = require_items();
@@ -5670,9 +5670,9 @@ var require_prefixItems = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/items2020.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/items2020.js
 var require_items2020 = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/items2020.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/items2020.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5705,9 +5705,9 @@ var require_items2020 = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/contains.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/contains.js
 var require_contains = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/contains.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/contains.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5799,9 +5799,9 @@ var require_contains = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/dependencies.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/dependencies.js
 var require_dependencies = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/dependencies.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/dependencies.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateSchemaDeps = exports.validatePropertyDeps = exports.error = void 0;
@@ -5893,9 +5893,9 @@ var require_dependencies = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js
 var require_propertyNames = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5936,9 +5936,9 @@ var require_propertyNames = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js
 var require_additionalProperties = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6042,9 +6042,9 @@ var require_additionalProperties = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/properties.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/properties.js
 var require_properties = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/properties.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/properties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var validate_1 = require_validate();
@@ -6100,9 +6100,9 @@ var require_properties = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js
 var require_patternProperties = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6174,9 +6174,9 @@ var require_patternProperties = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/not.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/not.js
 var require_not = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/not.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/not.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6205,9 +6205,9 @@ var require_not = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/anyOf.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/anyOf.js
 var require_anyOf = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/anyOf.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/anyOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6222,9 +6222,9 @@ var require_anyOf = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/oneOf.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/oneOf.js
 var require_oneOf = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/oneOf.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/oneOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6280,9 +6280,9 @@ var require_oneOf = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/allOf.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/allOf.js
 var require_allOf = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/allOf.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/allOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6307,9 +6307,9 @@ var require_allOf = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/if.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/if.js
 var require_if = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/if.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/if.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6376,9 +6376,9 @@ var require_if = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/thenElse.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/thenElse.js
 var require_thenElse = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/thenElse.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/thenElse.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6394,9 +6394,9 @@ var require_thenElse = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/index.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/index.js
 var require_applicator = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/index.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var additionalItems_1 = require_additionalItems();
@@ -6442,9 +6442,9 @@ var require_applicator = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/format/format.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/format/format.js
 var require_format = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/format/format.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/format/format.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6532,9 +6532,9 @@ var require_format = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/format/index.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/format/index.js
 var require_format2 = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/format/index.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/format/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var format_1 = require_format();
@@ -6543,9 +6543,9 @@ var require_format2 = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/metadata.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/metadata.js
 var require_metadata = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/metadata.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/metadata.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.contentVocabulary = exports.metadataVocabulary = void 0;
@@ -6566,9 +6566,9 @@ var require_metadata = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/draft7.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/draft7.js
 var require_draft7 = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/draft7.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/draft7.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var core_1 = require_core2();
@@ -6588,9 +6588,9 @@ var require_draft7 = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/discriminator/types.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/discriminator/types.js
 var require_types = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/discriminator/types.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/discriminator/types.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.DiscrError = void 0;
@@ -6602,9 +6602,9 @@ var require_types = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/discriminator/index.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/discriminator/index.js
 var require_discriminator = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/discriminator/index.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/discriminator/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6707,9 +6707,9 @@ var require_discriminator = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/refs/json-schema-draft-07.json
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/refs/json-schema-draft-07.json
 var require_json_schema_draft_07 = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/refs/json-schema-draft-07.json"(exports, module) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/refs/json-schema-draft-07.json"(exports, module) {
     module.exports = {
       $schema: "http://json-schema.org/draft-07/schema#",
       $id: "http://json-schema.org/draft-07/schema#",
@@ -6864,9 +6864,9 @@ var require_json_schema_draft_07 = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/ajv.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/ajv.js
 var require_ajv = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/ajv.js"(exports, module) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/ajv.js"(exports, module) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.MissingRefError = exports.ValidationError = exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = exports.Ajv = void 0;
@@ -6934,9 +6934,9 @@ var require_ajv = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/formats.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/formats.js
 var require_formats = __commonJS({
-  "../../node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/formats.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/formats.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatNames = exports.fastFormats = exports.fullFormats = void 0;
@@ -7137,9 +7137,9 @@ var require_formats = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/limit.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/limit.js
 var require_limit = __commonJS({
-  "../../node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/limit.js"(exports) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/limit.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatLimitDefinition = void 0;
@@ -7209,9 +7209,9 @@ var require_limit = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/index.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/index.js
 var require_dist = __commonJS({
-  "../../node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/index.js"(exports, module) {
+  "../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/index.js"(exports, module) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var formats_1 = require_formats();
@@ -7259,7 +7259,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/external.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/external.js
 var external_exports = {};
 __export(external_exports, {
   BRAND: () => BRAND,
@@ -7371,7 +7371,7 @@ __export(external_exports, {
   void: () => voidType
 });
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/helpers/util.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/helpers/util.js
 var util;
 (function(util2) {
   util2.assertEqual = (_) => {
@@ -7505,7 +7505,7 @@ var getParsedType = (data) => {
   }
 };
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/ZodError.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/ZodError.js
 var ZodIssueCode = util.arrayToEnum([
   "invalid_type",
   "invalid_literal",
@@ -7623,7 +7623,7 @@ ZodError.create = (issues) => {
   return error2;
 };
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/locales/en.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/locales/en.js
 var errorMap = (issue2, _ctx) => {
   let message;
   switch (issue2.code) {
@@ -7726,7 +7726,7 @@ var errorMap = (issue2, _ctx) => {
 };
 var en_default = errorMap;
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/errors.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/errors.js
 var overrideErrorMap = en_default;
 function setErrorMap(map) {
   overrideErrorMap = map;
@@ -7735,7 +7735,7 @@ function getErrorMap() {
   return overrideErrorMap;
 }
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/helpers/parseUtil.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
   const { data, path: path2, errorMaps, issueData } = params;
   const fullPath = [...path2, ...issueData.path || []];
@@ -7845,14 +7845,14 @@ var isDirty = (x) => x.status === "dirty";
 var isValid = (x) => x.status === "valid";
 var isAsync = (x) => typeof Promise !== "undefined" && x instanceof Promise;
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/helpers/errorUtil.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/helpers/errorUtil.js
 var errorUtil;
 (function(errorUtil2) {
   errorUtil2.errToObj = (message) => typeof message === "string" ? { message } : message || {};
   errorUtil2.toString = (message) => typeof message === "string" ? message : message?.message;
 })(errorUtil || (errorUtil = {}));
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/types.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
   constructor(parent, value, path2, key) {
     this._cachedPath = [];
@@ -11300,7 +11300,7 @@ var coerce = {
 };
 var NEVER = INVALID;
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/core.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/core.js
 var NEVER2 = Object.freeze({
   status: "aborted"
 });
@@ -11360,7 +11360,7 @@ function config(newConfig) {
   return globalConfig;
 }
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/util.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/util.js
 var util_exports = {};
 __export(util_exports, {
   BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -11881,7 +11881,7 @@ var Class = class {
   }
 };
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/errors.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/errors.js
 var initializer = (inst, def) => {
   inst.name = "$ZodError";
   Object.defineProperty(inst, "_zod", {
@@ -11956,7 +11956,7 @@ function formatError(error2, _mapper) {
   return fieldErrors;
 }
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/parse.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/parse.js
 var _parse = (_Err) => (schema, value, _ctx, _params) => {
   const ctx = _ctx ? Object.assign(_ctx, { async: false }) : { async: false };
   const result = schema._zod.run({ value, issues: [] }, ctx);
@@ -12008,7 +12008,7 @@ var _safeParseAsync = (_Err) => async (schema, value, _ctx) => {
 };
 var safeParseAsync = /* @__PURE__ */ _safeParseAsync($ZodRealError);
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/regexes.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/regexes.js
 var cuid = /^[cC][^\s-]{8,}$/;
 var cuid2 = /^[0-9a-z]+$/;
 var ulid = /^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$/;
@@ -12066,7 +12066,7 @@ var _null = /null/i;
 var lowercase = /^[^A-Z]*$/;
 var uppercase = /^[^a-z]*$/;
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/checks.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a2;
   inst._zod ?? (inst._zod = {});
@@ -12451,7 +12451,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/doc.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/doc.js
 var Doc = class {
   constructor(args = []) {
     this.content = [];
@@ -12487,14 +12487,14 @@ var Doc = class {
   }
 };
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/versions.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 0,
   patch: 0
 };
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/schemas.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a2;
   inst ?? (inst = {});
@@ -13732,7 +13732,7 @@ function handleRefineResult(result, payload, input, inst) {
   }
 }
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/locales/en.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/locales/en.js
 var parsedType = (data) => {
   const t = typeof data;
   switch (t) {
@@ -13850,7 +13850,7 @@ function en_default2() {
   };
 }
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/registries.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/registries.js
 var $output = Symbol("ZodOutput");
 var $input = Symbol("ZodInput");
 var $ZodRegistry = class {
@@ -13900,7 +13900,7 @@ function registry() {
 }
 var globalRegistry = /* @__PURE__ */ registry();
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/api.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/api.js
 function _string(Class2, params) {
   return new Class2({
     type: "string",
@@ -14339,7 +14339,7 @@ function _refine(Class2, fn, _params) {
   return schema;
 }
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/to-json-schema.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/core/to-json-schema.js
 var JSONSchemaGenerator = class {
   constructor(params) {
     this.counter = 0;
@@ -15106,7 +15106,7 @@ function isTransforming(_schema, _ctx) {
   throw new Error(`Unknown schema type: ${def.type}`);
 }
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/mini/schemas.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/mini/schemas.js
 var ZodMiniType = /* @__PURE__ */ $constructor("ZodMiniType", (inst, def) => {
   if (!inst._zod)
     throw new Error("Uninitialized schema in ZodMiniType.");
@@ -15152,7 +15152,7 @@ function object(shape, params) {
   return new ZodMiniObject(def);
 }
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
 function isZ4Schema(s) {
   const schema = s;
   return !!schema._zod;
@@ -15312,7 +15312,7 @@ function getLiteralValue(schema) {
   return void 0;
 }
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/classic/iso.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/classic/iso.js
 var iso_exports2 = {};
 __export(iso_exports2, {
   ZodISODate: () => ZodISODate,
@@ -15353,7 +15353,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/classic/errors.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/classic/errors.js
 var initializer2 = (inst, issues) => {
   $ZodError.init(inst, issues);
   inst.name = "ZodError";
@@ -15387,13 +15387,13 @@ var ZodRealError = $constructor("ZodError", initializer2, {
   Parent: Error
 });
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/classic/parse.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/classic/parse.js
 var parse2 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse3 = /* @__PURE__ */ _safeParse(ZodRealError);
 var safeParseAsync3 = /* @__PURE__ */ _safeParseAsync(ZodRealError);
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/classic/schemas.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/classic/schemas.js
 var ZodType2 = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
   $ZodType.init(inst, def);
   inst.def = def;
@@ -16004,10 +16004,10 @@ function preprocess(fn, schema) {
   return pipe(transform(fn), schema);
 }
 
-// ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/classic/external.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/classic/external.js
 config(en_default2());
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
 var LATEST_PROTOCOL_VERSION = "2025-11-25";
 var SUPPORTED_PROTOCOL_VERSIONS = [LATEST_PROTOCOL_VERSION, "2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07"];
 var RELATED_TASK_META_KEY = "io.modelcontextprotocol/related-task";
@@ -17538,12 +17538,12 @@ var UrlElicitationRequiredError = class extends McpError {
   }
 };
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
 function isTerminal(status) {
   return status === "completed" || status === "failed" || status === "cancelled";
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/Options.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/Options.js
 var ignoreOverride = Symbol("Let zodToJsonSchema decide on which parser to use");
 var defaultOptions = {
   name: void 0,
@@ -17577,7 +17577,7 @@ var getDefaultOptions = (options) => typeof options === "string" ? {
   ...options
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/Refs.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/Refs.js
 var getRefs = (options) => {
   const _options = getDefaultOptions(options);
   const currentPath = _options.name !== void 0 ? [..._options.basePath, _options.definitionPath, _options.name] : _options.basePath;
@@ -17598,7 +17598,7 @@ var getRefs = (options) => {
   };
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/errorMessages.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/errorMessages.js
 function addErrorMessage(res, key, errorMessage, refs) {
   if (!refs?.errorMessages)
     return;
@@ -17614,7 +17614,7 @@ function setResponseValueAndErrors(res, key, value, errorMessage, refs) {
   addErrorMessage(res, key, errorMessage, refs);
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
 var getRelativePath = (pathA, pathB) => {
   let i = 0;
   for (; i < pathA.length && i < pathB.length; i++) {
@@ -17624,7 +17624,7 @@ var getRelativePath = (pathA, pathB) => {
   return [(pathA.length - i).toString(), ...pathB.slice(i)].join("/");
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/any.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/any.js
 function parseAnyDef(refs) {
   if (refs.target !== "openAi") {
     return {};
@@ -17640,7 +17640,7 @@ function parseAnyDef(refs) {
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/array.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/array.js
 function parseArrayDef(def, refs) {
   const res = {
     type: "array"
@@ -17664,7 +17664,7 @@ function parseArrayDef(def, refs) {
   return res;
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
 function parseBigintDef(def, refs) {
   const res = {
     type: "integer",
@@ -17710,24 +17710,24 @@ function parseBigintDef(def, refs) {
   return res;
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
 function parseBooleanDef() {
   return {
     type: "boolean"
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
 function parseBrandedDef(_def, refs) {
   return parseDef(_def.type._def, refs);
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
 var parseCatchDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/date.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/date.js
 function parseDateDef(def, refs, overrideDateStrategy) {
   const strategy = overrideDateStrategy ?? refs.dateStrategy;
   if (Array.isArray(strategy)) {
@@ -17786,7 +17786,7 @@ var integerDateParser = (def, refs) => {
   return res;
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/default.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/default.js
 function parseDefaultDef(_def, refs) {
   return {
     ...parseDef(_def.innerType._def, refs),
@@ -17794,12 +17794,12 @@ function parseDefaultDef(_def, refs) {
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
 function parseEffectsDef(_def, refs) {
   return refs.effectStrategy === "input" ? parseDef(_def.schema._def, refs) : parseAnyDef(refs);
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
 function parseEnumDef(def) {
   return {
     type: "string",
@@ -17807,7 +17807,7 @@ function parseEnumDef(def) {
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
 var isJsonSchema7AllOfType = (type) => {
   if ("type" in type && type.type === "string")
     return false;
@@ -17849,7 +17849,7 @@ function parseIntersectionDef(def, refs) {
   } : void 0;
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
 function parseLiteralDef(def, refs) {
   const parsedType2 = typeof def.value;
   if (parsedType2 !== "bigint" && parsedType2 !== "number" && parsedType2 !== "boolean" && parsedType2 !== "string") {
@@ -17869,7 +17869,7 @@ function parseLiteralDef(def, refs) {
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/string.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/string.js
 var emojiRegex2 = void 0;
 var zodPatterns = {
   /**
@@ -18194,7 +18194,7 @@ function stringifyRegExpWithFlags(regex, refs) {
   return pattern;
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/record.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/record.js
 function parseRecordDef(def, refs) {
   if (refs.target === "openAi") {
     console.warn("Warning: OpenAI may not support records in schemas! Try an array of key-value pairs instead.");
@@ -18246,7 +18246,7 @@ function parseRecordDef(def, refs) {
   return schema;
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/map.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/map.js
 function parseMapDef(def, refs) {
   if (refs.mapStrategy === "record") {
     return parseRecordDef(def, refs);
@@ -18271,7 +18271,7 @@ function parseMapDef(def, refs) {
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
 function parseNativeEnumDef(def) {
   const object3 = def.values;
   const actualKeys = Object.keys(def.values).filter((key) => {
@@ -18285,7 +18285,7 @@ function parseNativeEnumDef(def) {
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/never.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/never.js
 function parseNeverDef(refs) {
   return refs.target === "openAi" ? void 0 : {
     not: parseAnyDef({
@@ -18295,7 +18295,7 @@ function parseNeverDef(refs) {
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/null.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/null.js
 function parseNullDef(refs) {
   return refs.target === "openApi3" ? {
     enum: ["null"],
@@ -18305,7 +18305,7 @@ function parseNullDef(refs) {
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/union.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/union.js
 var primitiveMappings = {
   ZodString: "string",
   ZodNumber: "number",
@@ -18373,7 +18373,7 @@ var asAnyOf = (def, refs) => {
   return anyOf.length ? { anyOf } : void 0;
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
 function parseNullableDef(def, refs) {
   if (["ZodString", "ZodNumber", "ZodBigInt", "ZodBoolean", "ZodNull"].includes(def.innerType._def.typeName) && (!def.innerType._def.checks || !def.innerType._def.checks.length)) {
     if (refs.target === "openApi3") {
@@ -18405,7 +18405,7 @@ function parseNullableDef(def, refs) {
   return base && { anyOf: [base, { type: "null" }] };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/number.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/number.js
 function parseNumberDef(def, refs) {
   const res = {
     type: "number"
@@ -18454,7 +18454,7 @@ function parseNumberDef(def, refs) {
   return res;
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/object.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/object.js
 function parseObjectDef(def, refs) {
   const forceOptionalIntoNullable = refs.target === "openAi";
   const result = {
@@ -18524,7 +18524,7 @@ function safeIsOptional(schema) {
   }
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
 var parseOptionalDef = (def, refs) => {
   if (refs.currentPath.toString() === refs.propertyPath?.toString()) {
     return parseDef(def.innerType._def, refs);
@@ -18543,7 +18543,7 @@ var parseOptionalDef = (def, refs) => {
   } : parseAnyDef(refs);
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
 var parsePipelineDef = (def, refs) => {
   if (refs.pipeStrategy === "input") {
     return parseDef(def.in._def, refs);
@@ -18563,12 +18563,12 @@ var parsePipelineDef = (def, refs) => {
   };
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
 function parsePromiseDef(def, refs) {
   return parseDef(def.type._def, refs);
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/set.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/set.js
 function parseSetDef(def, refs) {
   const items = parseDef(def.valueType._def, {
     ...refs,
@@ -18588,7 +18588,7 @@ function parseSetDef(def, refs) {
   return schema;
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
 function parseTupleDef(def, refs) {
   if (def.rest) {
     return {
@@ -18616,24 +18616,24 @@ function parseTupleDef(def, refs) {
   }
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
 function parseUndefinedDef(refs) {
   return {
     not: parseAnyDef(refs)
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
 function parseUnknownDef(refs) {
   return parseAnyDef(refs);
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
 var parseReadonlyDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/selectParser.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/selectParser.js
 var selectParser = (def, typeName, refs) => {
   switch (typeName) {
     case ZodFirstPartyTypeKind.ZodString:
@@ -18709,7 +18709,7 @@ var selectParser = (def, typeName, refs) => {
   }
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parseDef.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/parseDef.js
 function parseDef(def, refs, forceResolution = false) {
   const seenItem = refs.seen.get(def);
   if (refs.override) {
@@ -18765,7 +18765,7 @@ var addMeta = (def, refs, jsonSchema) => {
   return jsonSchema;
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
 var zodToJsonSchema = (schema, options) => {
   const refs = getRefs(options);
   let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name2, schema2]) => ({
@@ -18827,7 +18827,7 @@ var zodToJsonSchema = (schema, options) => {
   return combined;
 };
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
 function mapMiniTarget(t) {
   if (!t)
     return "draft-7";
@@ -18869,7 +18869,7 @@ function parseWithCompat(schema, data) {
   return result.data;
 }
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
 var DEFAULT_REQUEST_TIMEOUT_MSEC = 6e4;
 var Protocol = class {
   constructor(_options) {
@@ -19846,7 +19846,7 @@ function mergeCapabilities(base, additional) {
   return result;
 }
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
 var import_ajv = __toESM(require_ajv(), 1);
 var import_ajv_formats = __toESM(require_dist(), 1);
 function createDefaultAjvInstance() {
@@ -19914,7 +19914,7 @@ var AjvJsonSchemaValidator = class {
   }
 };
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
 var ExperimentalServerTasks = class {
   constructor(_server) {
     this._server = _server;
@@ -20127,7 +20127,7 @@ var ExperimentalServerTasks = class {
   }
 };
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
 function assertToolsCallTaskCapability(requests, method, entityName) {
   if (!requests) {
     throw new Error(`${entityName} does not support task creation (required for ${method})`);
@@ -20162,7 +20162,7 @@ function assertClientRequestTaskCapability(requests, method, entityName) {
   }
 }
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
 var Server = class extends Protocol {
   /**
    * Initializes this server with the given name and version information.
@@ -20533,7 +20533,7 @@ var Server = class extends Protocol {
   }
 };
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
 var COMPLETABLE_SYMBOL = Symbol.for("mcp.completable");
 function isCompletable(schema) {
   return !!schema && typeof schema === "object" && COMPLETABLE_SYMBOL in schema;
@@ -20547,7 +20547,7 @@ var McpZodTypeKind;
   McpZodTypeKind2["Completable"] = "McpCompletable";
 })(McpZodTypeKind || (McpZodTypeKind = {}));
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
 var TOOL_NAME_REGEX = /^[A-Za-z0-9._-]{1,128}$/;
 function validateToolName(name) {
   const warnings = [];
@@ -20605,7 +20605,7 @@ function validateAndWarnToolName(name) {
   return result.isValid;
 }
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
 var ExperimentalMcpServerTasks = class {
   constructor(_mcpServer) {
     this._mcpServer = _mcpServer;
@@ -20620,7 +20620,7 @@ var ExperimentalMcpServerTasks = class {
   }
 };
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
 function toolInputElementCount(value, max2) {
   let count = 0;
   const stack = [value];
@@ -21461,10 +21461,10 @@ var EMPTY_COMPLETION_RESULT = {
   }
 };
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
 var STDIO_DEFAULT_MAX_BUFFER_SIZE = 10 * 1024 * 1024;
 var ReadBuffer = class {
   constructor(options) {
@@ -21501,7 +21501,7 @@ function serializeMessage(message) {
   return JSON.stringify(message) + "\n";
 }
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@3.25.76/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 var StdioServerTransport = class {
   constructor(_stdin = process2.stdin, _stdout = process2.stdout, options) {
     this._stdin = _stdin;
@@ -21568,7 +21568,662 @@ var StdioServerTransport = class {
   }
 };
 
-// ../../packages/engine/dist/spec.js
+// ../../skins/registry.json
+var registry_default = {
+  version: 1,
+  skins: [
+    {
+      id: "ember-sprite",
+      displayName: "\u706B\u7130\u5C0F\u7CBE\u7075",
+      description: "16-bit pixel flame mascot with golden crown fire and warm belly furnace.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u5143\u7D20\u50CF\u7D20\u5E7B\u517D",
+      renderMode: "pixel",
+      mode: "1-image",
+      path: "skins/ember-sprite/pet.json",
+      previewImage: "skins/ember-sprite/default.png"
+    },
+    {
+      id: "volt-bun",
+      displayName: "\u96F7\u7535\u50CF\u7D20\u5154",
+      description: "16-bit sunny-gold pixel rabbit crackling with bright cyan cheek sparks.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u5143\u7D20\u50CF\u7D20\u5E7B\u517D",
+      renderMode: "pixel",
+      mode: "1-image",
+      path: "skins/volt-bun/pet.json",
+      previewImage: "skins/volt-bun/default.png"
+    },
+    {
+      id: "aqua-shell",
+      displayName: "\u6CE1\u6CE1\u6C34\u7075\u9F9F",
+      description: "16-bit azure pixel turtle with faceted sapphire shell and droplet tuft.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u5143\u7D20\u50CF\u7D20\u5E7B\u517D",
+      renderMode: "pixel",
+      mode: "1-image",
+      path: "skins/aqua-shell/pet.json",
+      previewImage: "skins/aqua-shell/default.png"
+    },
+    {
+      id: "sprout-dino",
+      displayName: "\u5AE9\u82BD\u5C0F\u6050\u9F99",
+      description: "16-bit mint-green pixel dinosaur topped with a fresh two-leaf sprout.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u5143\u7D20\u50CF\u7D20\u5E7B\u517D",
+      renderMode: "pixel",
+      mode: "1-image",
+      path: "skins/sprout-dino/pet.json",
+      previewImage: "skins/sprout-dino/default.png"
+    },
+    {
+      id: "star-drake",
+      displayName: "\u661F\u4E91\u5C0F\u5E7C\u9F99",
+      description: "16-bit indigo-violet baby dragon with turquoise wings and golden star horn.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u5143\u7D20\u50CF\u7D20\u5E7B\u517D",
+      renderMode: "pixel",
+      mode: "1-image",
+      path: "skins/star-drake/pet.json",
+      previewImage: "skins/star-drake/default.png"
+    },
+    {
+      id: "slime-king",
+      displayName: "\u7687\u51A0\u53F2\u83B1\u59C6",
+      description: "Glossy 16-bit cerulean RPG pixel slime wearing a jeweled gold crown.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u5143\u7D20\u50CF\u7D20\u5E7B\u517D",
+      renderMode: "pixel",
+      mode: "1-image",
+      path: "skins/slime-king/pet.json",
+      previewImage: "skins/slime-king/default.png"
+    },
+    {
+      id: "capy-zen",
+      displayName: "\u6E29\u6CC9\u5361\u76AE\u5DF4\u62C9",
+      description: "Warm Japanese picture-book gouache capybara balancing a towel and yuzu.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6CBB\u6108\u7ED8\u672C\u63D2\u753B",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/capy-zen/pet.json",
+      previewImage: "skins/capy-zen/default.png"
+    },
+    {
+      id: "shiba-coder",
+      displayName: "\u67F4\u72AC\u6253\u5DE5\u4EBA",
+      description: "Storybook gouache cream Shiba Inu with round glasses and red neckerchief.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6CBB\u6108\u7ED8\u672C\u63D2\u753B",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/shiba-coder/pet.json",
+      previewImage: "skins/shiba-coder/default.png"
+    },
+    {
+      id: "red-panda",
+      displayName: "\u62B1\u7AF9\u5C0F\u718A\u732B",
+      description: "Hand-painted picture-book red panda hugging a fresh bamboo shoot.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6CBB\u6108\u7ED8\u672C\u63D2\u753B",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/red-panda/pet.json",
+      previewImage: "skins/red-panda/default.png"
+    },
+    {
+      id: "calico-loaf",
+      displayName: "\u63E3\u624B\u4E09\u82B1\u55B5",
+      description: "Cozy storybook calico cat in a tidy tucked-paw cat-loaf crouch.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6CBB\u6108\u7ED8\u672C\u63D2\u753B",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/calico-loaf/pet.json",
+      previewImage: "skins/calico-loaf/default.png"
+    },
+    {
+      id: "matcha-frog",
+      displayName: "\u62B9\u8336\u96E8\u86D9",
+      description: "Storybook chubby matcha-green tree frog holding a miniature lotus leaf umbrella.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6CBB\u6108\u7ED8\u672C\u63D2\u753B",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/matcha-frog/pet.json",
+      previewImage: "skins/matcha-frog/default.png"
+    },
+    {
+      id: "cream-hedgehog",
+      displayName: "\u5976\u6CB9\u5C0F\u523A\u732C",
+      description: "Soft storybook cream baby hedgehog hugging a bright red strawberry.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6CBB\u6108\u7ED8\u672C\u63D2\u753B",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/cream-hedgehog/pet.json",
+      previewImage: "skins/cream-hedgehog/default.png"
+    },
+    {
+      id: "astro-bear",
+      displayName: "\u5B87\u822A\u76F2\u76D2\u718A",
+      description: "Matte vinyl designer toy bear in retro white-and-coral space suit.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6F6E\u73A9\u76F2\u76D2 3D",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/astro-bear/pet.json",
+      previewImage: "skins/astro-bear/default.png"
+    },
+    {
+      id: "cloud-bunny",
+      displayName: "\u4E91\u6735\u5154\u76F2\u76D2",
+      description: "Pastel sky-blue matte designer toy bunny with fluffy cloud ears.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6F6E\u73A9\u76F2\u76D2 3D",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/cloud-bunny/pet.json",
+      previewImage: "skins/cloud-bunny/default.png"
+    },
+    {
+      id: "mecha-duck",
+      displayName: "\u673A\u7532\u76F2\u76D2\u9E2D",
+      description: "Chubby designer vinyl duck wearing chunky white-and-tangerine mini mecha armor.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6F6E\u73A9\u76F2\u76D2 3D",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/mecha-duck/pet.json",
+      previewImage: "skins/mecha-duck/default.png"
+    },
+    {
+      id: "dream-whale",
+      displayName: "\u661F\u6D77\u5C0F\u84DD\u9CB8",
+      description: "Pastel indigo matte vinyl baby whale upright with crescent gold crown.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6F6E\u73A9\u76F2\u76D2 3D",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/dream-whale/pet.json",
+      previewImage: "skins/dream-whale/default.png"
+    },
+    {
+      id: "sakura-fox",
+      displayName: "\u6A31\u82B1\u4E5D\u5C3E\u72D0",
+      description: "Soft pink-and-ivory matte vinyl toy chibi kitsune with blossom-tipped tails.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6F6E\u73A9\u76F2\u76D2 3D",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/sakura-fox/pet.json",
+      previewImage: "skins/sakura-fox/default.png"
+    },
+    {
+      id: "honey-bee-cub",
+      displayName: "\u8702\u871C\u5C0F\u718A\u5D3D",
+      description: "Collectible vinyl bear cub in cozy bumblebee hoodie holding honey dipper.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6F6E\u73A9\u76F2\u76D2 3D",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/honey-bee-cub/pet.json",
+      previewImage: "skins/honey-bee-cub/default.png"
+    },
+    {
+      id: "cat-terminal",
+      displayName: "\u7EC8\u7AEF\u9ED1\u5BA2\u732B",
+      description: "Cel-shaded white hacker cat with glowing cyan visor hugging a mini terminal.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u8D5B\u535A\u6781\u5BA2\u642D\u5B50",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/cat-terminal/pet.json",
+      previewImage: "skins/cat-terminal/default.png"
+    },
+    {
+      id: "pixel-bot",
+      displayName: "\u8D5B\u535A\u5C0F\u673A\u5B9D",
+      description: "Cel-shaded retro CRT companion bot in slate casing with cyan happy eyes.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u8D5B\u535A\u6781\u5BA2\u642D\u5B50",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/pixel-bot/pet.json",
+      previewImage: "skins/pixel-bot/default.png"
+    },
+    {
+      id: "keycap-mech",
+      displayName: "\u673A\u68B0\u952E\u5E3D\u7075",
+      description: "Cel-shaded sentient mechanical keycap spirit with glowing cyan switch feet.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u8D5B\u535A\u6781\u5BA2\u642D\u5B50",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/keycap-mech/pet.json",
+      previewImage: "skins/keycap-mech/default.png"
+    },
+    {
+      id: "cyber-octopus",
+      displayName: "\u516B\u722A\u5E76\u53D1\u602A",
+      description: "Electric-violet cel-shaded cyber octopus wearing glowing cyan headphones.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u8D5B\u535A\u6781\u5BA2\u642D\u5B50",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/cyber-octopus/pet.json",
+      previewImage: "skins/cyber-octopus/default.png"
+    },
+    {
+      id: "gpu-furnace",
+      displayName: "\u663E\u5361\u5C0F\u7089\u7075",
+      description: "Chibi dual-fan graphics-card spirit with glowing amber-cyan cooling eyes.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u8D5B\u535A\u6781\u5BA2\u642D\u5B50",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/gpu-furnace/pet.json",
+      previewImage: "skins/gpu-furnace/default.png"
+    },
+    {
+      id: "glitch-fox",
+      displayName: "\u9713\u8679\u6570\u636E\u72D0",
+      description: "Cel-shaded cyber-fox wearing translucent magenta headset with glowing ear stripes.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u8D5B\u535A\u6781\u5BA2\u642D\u5B50",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/glitch-fox/pet.json",
+      previewImage: "skins/glitch-fox/default.png"
+    },
+    {
+      id: "boba-duck",
+      displayName: "\u73CD\u73E0\u5976\u8336\u9E2D",
+      description: "Kawaii sticker duckling peeking out of a brown-sugar boba milk tea cup.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u5143\u6C14\u751C\u54C1\u62DF\u4EBA",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/boba-duck/pet.json",
+      previewImage: "skins/boba-duck/default.png"
+    },
+    {
+      id: "onigiri-san",
+      displayName: "\u6D77\u82D4\u996D\u56E2\u541B",
+      description: "Kawaii plump Japanese rice ball mascot wearing crisp nori seaweed belt.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u5143\u6C14\u751C\u54C1\u62DF\u4EBA",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/onigiri-san/pet.json",
+      previewImage: "skins/onigiri-san/default.png"
+    },
+    {
+      id: "taiyaki-fish",
+      displayName: "\u7EA2\u8C46\u9CB7\u9C7C\u70E7",
+      description: "Golden crispy Japanese waffle taiyaki fish with sweet red-bean tail peek.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u5143\u6C14\u751C\u54C1\u62DF\u4EBA",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/taiyaki-fish/pet.json",
+      previewImage: "skins/taiyaki-fish/default.png"
+    },
+    {
+      id: "coffee-spirit",
+      displayName: "\u7EED\u547D\u62FF\u94C1\u676F",
+      description: "Kawaii ceramic latte mug with cat-ear milk foam and caramel swirl.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u5143\u6C14\u751C\u54C1\u62DF\u4EBA",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/coffee-spirit/pet.json",
+      previewImage: "skins/coffee-spirit/default.png"
+    },
+    {
+      id: "pudding-pup",
+      displayName: "\u7126\u7CD6\u5E03\u4E01\u72AC",
+      description: "Wobbly caramel custard pudding sculpted into a floppy-eared puppy.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u5143\u6C14\u751C\u54C1\u62DF\u4EBA",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/pudding-pup/pet.json",
+      previewImage: "skins/pudding-pup/default.png"
+    },
+    {
+      id: "dumpling-bun",
+      displayName: "\u5C0F\u7B3C\u5305\u56E2\u5B50",
+      description: "Plump steamed dumpling mascot wearing a tiny bamboo-steamer lid beret.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u5143\u6C14\u751C\u54C1\u62DF\u4EBA",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/dumpling-bun/pet.json",
+      previewImage: "skins/dumpling-bun/default.png"
+    },
+    {
+      id: "axolotl-axl",
+      displayName: "\u7C89\u7C89\u516D\u89D2\u9F99",
+      description: "Cel-shaded pastel-pink anime baby axolotl hugging a luminous pearl.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u4E8C\u6B21\u5143\u5947\u5E7B\u5BA0",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/axolotl-axl/pet.json",
+      previewImage: "skins/axolotl-axl/default.png"
+    },
+    {
+      id: "moon-moth",
+      displayName: "\u6708\u5149\u7ED2\u7ED2\u86FE",
+      description: "Fluffy cream-and-lavender anime Luna moth familiar with crescent wings.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u4E8C\u6B21\u5143\u5947\u5E7B\u5BA0",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/moon-moth/pet.json",
+      previewImage: "skins/moon-moth/default.png"
+    },
+    {
+      id: "witch-cat",
+      displayName: "\u9B54\u6CD5\u5C16\u5E3D\u55B5",
+      description: "Cel-shaded anime midnight-indigo kitten in oversized starry witch hat.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u4E8C\u6B21\u5143\u5947\u5E7B\u5BA0",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/witch-cat/pet.json",
+      previewImage: "skins/witch-cat/default.png"
+    },
+    {
+      id: "crystal-deer",
+      displayName: "\u7409\u7483\u5C0F\u7075\u9E7F",
+      description: "Anime chibi forest fawn with luminous turquoise crystal mini-antlers.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u4E8C\u6B21\u5143\u5947\u5E7B\u5BA0",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/crystal-deer/pet.json",
+      previewImage: "skins/crystal-deer/default.png"
+    },
+    {
+      id: "cloud-slime",
+      displayName: "\u4E91\u6735\u7CBE\u7075\u6CE5",
+      description: "Glossy pastel-mint anime spirit slime with tiny feathered angel wings.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u4E8C\u6B21\u5143\u5947\u5E7B\u5BA0",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/cloud-slime/pet.json",
+      previewImage: "skins/cloud-slime/default.png"
+    },
+    {
+      id: "lantern-spirit",
+      displayName: "\u706F\u7B3C\u706B\u72D0\u7075",
+      description: "Glowing warm-amber anime paper-lantern fox spirit with crimson tassel.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u4E8C\u6B21\u5143\u5947\u5E7B\u5BA0",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/lantern-spirit/pet.json",
+      previewImage: "skins/lantern-spirit/default.png"
+    },
+    {
+      id: "jade-dragon",
+      displayName: "\u7FE1\u7FE0\u5C0F\u745E\u9F99",
+      description: "Modern Guochao emerald-jade baby Eastern dragon hugging a golden pearl.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u56FD\u6F6E\u4E1C\u65B9\u745E\u517D",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/jade-dragon/pet.json",
+      previewImage: "skins/jade-dragon/default.png"
+    },
+    {
+      id: "lion-dance-cub",
+      displayName: "\u9192\u72EE\u840C\u56E2\u5B50",
+      description: "Festive Guochao vermilion-and-gold southern lion-dance cub mascot.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u56FD\u6F6E\u4E1C\u65B9\u745E\u517D",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/lion-dance-cub/pet.json",
+      previewImage: "skins/lion-dance-cub/default.png"
+    },
+    {
+      id: "bamboo-panda",
+      displayName: "\u56FD\u6F6E\u7AF9\u97F5\u718A",
+      description: "Modern Guochao giant panda in vermilion knot collar hugging a jade scroll.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u56FD\u6F6E\u4E1C\u65B9\u745E\u517D",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/bamboo-panda/pet.json",
+      previewImage: "skins/bamboo-panda/default.png"
+    },
+    {
+      id: "lucky-koi",
+      displayName: "\u9526\u9CA4\u597D\u8FD0\u9C7C",
+      description: "Guochao vermilion-and-ivory plump koi fish with flowing golden fins.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u56FD\u6F6E\u4E1C\u65B9\u745E\u517D",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/lucky-koi/pet.json",
+      previewImage: "skins/lucky-koi/default.png"
+    },
+    {
+      id: "cloud-qilin",
+      displayName: "\u7965\u4E91\u5C0F\u9E92\u9E9F",
+      description: "Celadon-jade and burnished-gold Guochao baby Qilin with cloud-tuft hooves.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u56FD\u6F6E\u4E1C\u65B9\u745E\u517D",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/cloud-qilin/pet.json",
+      previewImage: "skins/cloud-qilin/default.png"
+    },
+    {
+      id: "moon-rabbit",
+      displayName: "\u7389\u5154\u6363\u836F\u56E2",
+      description: "Snowy-white Guochao moon rabbit with silk ribbon hugging a golden mooncake.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u56FD\u6F6E\u4E1C\u65B9\u745E\u517D",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/moon-rabbit/pet.json",
+      previewImage: "skins/moon-rabbit/default.png"
+    },
+    {
+      id: "tamago-chick",
+      displayName: "\u62D3\u9EBB\u50CF\u7D20\u9E21",
+      description: "Chunky retro handheld pixel yellow baby chick inside polka-dot eggshell.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u590D\u53E4\u8857\u673A\u50CF\u7D20",
+      renderMode: "pixel",
+      mode: "1-image",
+      path: "skins/tamago-chick/pet.json",
+      previewImage: "skins/tamago-chick/default.png"
+    },
+    {
+      id: "chest-mimic",
+      displayName: "\u5B9D\u7BB1\u5C0F\u602A\u517D",
+      description: "16-bit RPG pixel treasure chest brimming with gold coins and cute peeking eyes.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u590D\u53E4\u8857\u673A\u50CF\u7D20",
+      renderMode: "pixel",
+      mode: "1-image",
+      path: "skins/chest-mimic/pet.json",
+      previewImage: "skins/chest-mimic/default.png"
+    },
+    {
+      id: "mushroom-kin",
+      displayName: "\u50CF\u7D20\u7EA2\u4F1E\u83C7",
+      description: "16-bit arcade pixel red-cap toadstool buddy with plump cream stem.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u590D\u53E4\u8857\u673A\u50CF\u7D20",
+      renderMode: "pixel",
+      mode: "1-image",
+      path: "skins/mushroom-kin/pet.json",
+      previewImage: "skins/mushroom-kin/default.png"
+    },
+    {
+      id: "alien-invader",
+      displayName: "\u592A\u7A7A\u50CF\u7D20\u87F9",
+      description: "16-bit neon-emerald friendly arcade space critter with tiny bobbing antennae.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u590D\u53E4\u8857\u673A\u50CF\u7D20",
+      renderMode: "pixel",
+      mode: "1-image",
+      path: "skins/alien-invader/pet.json",
+      previewImage: "skins/alien-invader/default.png"
+    },
+    {
+      id: "ghost-shell",
+      displayName: "\u5E7D\u7075\u7EC8\u7AEF\u541B",
+      description: "16-bit pastel-white pixel arcade ghost wearing tiny dark sunglasses.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u590D\u53E4\u8857\u673A\u50CF\u7D20",
+      renderMode: "pixel",
+      mode: "1-image",
+      path: "skins/ghost-shell/pet.json",
+      previewImage: "skins/ghost-shell/default.png"
+    },
+    {
+      id: "frost-pengu",
+      displayName: "\u51B0\u6676\u5C0F\u4F01\u9E45",
+      description: "16-bit icy-blue arctic baby penguin wrapped in a bright crimson scarf.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u590D\u53E4\u8857\u673A\u50CF\u7D20",
+      renderMode: "pixel",
+      mode: "1-image",
+      path: "skins/frost-pengu/pet.json",
+      previewImage: "skins/frost-pengu/default.png"
+    },
+    {
+      id: "wool-lamb",
+      displayName: "\u7F8A\u6BDB\u6BE1\u7EF5\u7F8A",
+      description: "Handmade needle-felted cream wool baby lamb figurine with sky-blue bow.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6BDB\u6BE1\u9488\u7EC7\u6CBB\u6108",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/wool-lamb/pet.json",
+      previewImage: "skins/wool-lamb/default.png"
+    },
+    {
+      id: "crochet-bear",
+      displayName: "\u94A9\u9488\u5C0F\u6CF0\u8FEA",
+      description: "Chunky handmade crochet amigurumi caramel teddy bear with striped scarf.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6BDB\u6BE1\u9488\u7EC7\u6CBB\u6108",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/crochet-bear/pet.json",
+      previewImage: "skins/crochet-bear/default.png"
+    },
+    {
+      id: "plush-seal",
+      displayName: "\u56E2\u5B50\u6D77\u8C79\u9171",
+      description: "Ultra-round snowy-white fleece plush baby harp seal with stitched blush.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6BDB\u6BE1\u9488\u7EC7\u6CBB\u6108",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/plush-seal/pet.json",
+      previewImage: "skins/plush-seal/default.png"
+    },
+    {
+      id: "felt-owl",
+      displayName: "\u6BDB\u6BE1\u732B\u5934\u9E70",
+      description: "Warm-taupe needle-felted baby owl plushie wearing miniature round gold glasses.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6BDB\u6BE1\u9488\u7EC7\u6CBB\u6108",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/felt-owl/pet.json",
+      previewImage: "skins/felt-owl/default.png"
+    },
+    {
+      id: "knit-corgi",
+      displayName: "\u9488\u7EC7\u67EF\u57FA\u56E2",
+      description: "Hand-knitted amigurumi golden-and-white corgi plushie with heart patch.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6BDB\u6BE1\u9488\u7EC7\u6CBB\u6108",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/knit-corgi/pet.json",
+      previewImage: "skins/knit-corgi/default.png"
+    },
+    {
+      id: "plush-frog-hat",
+      displayName: "\u86D9\u5E3D\u7ED2\u7ED2\u9E2D",
+      description: "Fuzzy cream plush duckling wearing a chunky knitted green frog beanie.",
+      author: "petpet",
+      license: "CC0-1.0",
+      theme: "\u6BDB\u6BE1\u9488\u7EC7\u6CBB\u6108",
+      renderMode: "smooth",
+      mode: "1-image",
+      path: "skins/plush-frog-hat/pet.json",
+      previewImage: "skins/plush-frog-hat/default.png"
+    }
+  ]
+};
+
+// ../../../../../../.gemini/antigravity/scratch/petpet/packages/engine/dist/spec.js
 var CELL_WIDTH = 192;
 var CELL_HEIGHT = 208;
 var GRID_COLS = 8;
@@ -21601,7 +22256,7 @@ function getSheetDimensions(version2) {
   };
 }
 
-// ../../packages/engine/dist/i18n.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/packages/engine/dist/i18n.js
 function resolvePetLocale(input) {
   if (!input || typeof input !== "string") {
     return "en";
@@ -21921,7 +22576,7 @@ function translateSkinName(id, locale, fallback) {
   return fallback ?? id;
 }
 
-// ../../packages/engine/dist/validator.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/packages/engine/dist/validator.js
 var PET_ID_REGEX = /^[a-z0-9][a-z0-9-]{1,47}$/;
 function validateOpenPetsManifest(manifest, actualDimensions) {
   const errors = [];
@@ -21976,7 +22631,7 @@ function validateFlatZipEntries(entryNames, spritesheetPath) {
   return { valid: errors.length === 0, errors, warnings };
 }
 
-// ../../node_modules/.pnpm/fflate@0.8.4/node_modules/fflate/esm/index.mjs
+// ../../../../../../.gemini/antigravity/scratch/petpet/node_modules/.pnpm/fflate@0.8.4/node_modules/fflate/esm/index.mjs
 import { createRequire } from "module";
 var require2 = createRequire("/");
 var _a;
@@ -22466,12 +23121,12 @@ function unzipSync(data, opts) {
   return files;
 }
 
-// ../../packages/engine/dist/zip.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/packages/engine/dist/zip.js
 function unzipPackEntries(zipBytes) {
   return unzipSync(zipBytes);
 }
 
-// ../../packages/engine/dist/templates-animals.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/packages/engine/dist/templates-animals.js
 function makeShibaCoder(mood) {
   let eyes = `
     <circle cx="63" cy="70" r="5.5" fill="#0f172a"/>
@@ -23015,7 +23670,7 @@ var ANIMAL_TEMPLATES = [
   }
 ];
 
-// ../../packages/engine/dist/templates-arcade.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/packages/engine/dist/templates-arcade.js
 function makeTamagoChick(mood) {
   let chick = `
     <rect x="48" y="42" width="64" height="54" fill="#0f172a"/>
@@ -23507,7 +24162,7 @@ var ARCADE_TEMPLATES = [
   }
 ];
 
-// ../../packages/engine/dist/templates-lifestyle.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/packages/engine/dist/templates-lifestyle.js
 function makeKeycapMech(mood) {
   let rgb = "#22d3ee";
   let capColor = "#f8fafc";
@@ -23943,7 +24598,7 @@ var LIFESTYLE_TEMPLATES = [
   }
 ];
 
-// ../../packages/engine/dist/templates-mascots.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/packages/engine/dist/templates-mascots.js
 function makeEmberSprite(mood) {
   let hoodFill = "#ea580c";
   let hoodDark = "#9a3412";
@@ -24558,7 +25213,7 @@ var MASCOT_TEMPLATES = [
   }
 ];
 
-// ../../packages/engine/dist/templates-pixel-mons.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/packages/engine/dist/templates-pixel-mons.js
 function makeVoltBun(mood) {
   let fur = "#facc15";
   let furShade = "#eab308";
@@ -25329,7 +25984,7 @@ var PIXEL_MON_TEMPLATES = [
   }
 ];
 
-// ../../packages/engine/dist/templates.js
+// ../../../../../../.gemini/antigravity/scratch/petpet/packages/engine/dist/templates.js
 function makePixelBot(mood) {
   let antennaColor = "#38bdf8";
   let visorContent = `
@@ -25710,38 +26365,44 @@ var TRUE_3D_COMPANIONS = [
   }
 ];
 function loadBuiltInRegistryEntries() {
+  const registryById = /* @__PURE__ */ new Map();
+  const bundledSkins = Array.isArray(registry_default.skins) ? registry_default.skins : [];
+  for (const skin of bundledSkins) {
+    registryById.set(skin.id, skin);
+  }
   const regPath = resolveSkinsRegistryPath();
-  let skins2D = null;
   if (regPath) {
     try {
       const parsed = JSON.parse(fs.readFileSync(regPath, "utf8"));
-      if (Array.isArray(parsed.skins) && parsed.skins.length > 0) {
-        skins2D = parsed.skins.map((s) => ({
-          id: s.id,
-          displayName: s.displayName,
-          description: s.description,
-          license: s.license || "CC0-1.0",
-          theme: s.theme,
-          renderMode: s.renderMode,
-          is3D: false,
-          slots: 1
-        }));
+      if (Array.isArray(parsed.skins)) {
+        for (const runtimeSkin of parsed.skins) {
+          const existing = registryById.get(runtimeSkin.id);
+          registryById.set(runtimeSkin.id, existing ? { ...existing, ...runtimeSkin } : runtimeSkin);
+        }
       }
     } catch {
     }
   }
-  if (!skins2D) {
-    skins2D = STARTER_TEMPLATES.map((t) => ({
-      id: t.manifest.id,
-      displayName: t.manifest.displayName,
-      description: t.manifest.description,
-      license: t.manifest.license,
-      theme: t.manifest.theme,
-      renderMode: t.manifest.renderMode,
-      is3D: false,
-      slots: Object.keys(t.svgs).length
-    }));
-  }
+  const mergedSkins = [...registryById.values()];
+  const skins2D = mergedSkins.length > 0 ? mergedSkins.map((s) => ({
+    id: s.id,
+    displayName: s.displayName,
+    description: s.description,
+    license: s.license || "CC0-1.0",
+    theme: s.theme,
+    renderMode: s.renderMode,
+    is3D: false,
+    slots: 1
+  })) : STARTER_TEMPLATES.map((t) => ({
+    id: t.manifest.id,
+    displayName: t.manifest.displayName,
+    description: t.manifest.description,
+    license: t.manifest.license,
+    theme: t.manifest.theme,
+    renderMode: t.manifest.renderMode,
+    is3D: false,
+    slots: Object.keys(t.svgs).length
+  }));
   return [...TRUE_3D_COMPANIONS, ...skins2D];
 }
 function parseDataDir() {
@@ -25979,13 +26640,18 @@ async function postSelectSkinHttp(skinId) {
       body: JSON.stringify({ skinId }),
       signal: controller.signal
     });
-    const json = await res.json().catch(() => ({}));
+    const body = await res.json().catch(() => null);
+    const json = typeof body === "object" && body !== null ? body : null;
+    const hasActiveSkinId = json !== null && Object.hasOwn(json, "activeSkinId");
+    const activeSkinId = typeof json?.activeSkinId === "string" ? json.activeSkinId : void 0;
+    const activeSkinMatches = !hasActiveSkinId || activeSkinId !== void 0 && activeSkinId.toLowerCase() === skinId.toLowerCase();
+    const ok = res.ok && json?.ok === true && activeSkinMatches;
     return {
       reachable: true,
-      ok: res.ok && json.ok !== false,
+      ok,
       status: res.status,
-      activeSkinId: json.activeSkinId,
-      error: json.error
+      activeSkinId,
+      error: typeof json?.error === "string" ? json.error : ok ? void 0 : !res.ok ? `HTTP ${res.status}` : !activeSkinMatches ? `Desktop app reported a different active skin${activeSkinId ? ` (${activeSkinId})` : ""}` : "Desktop app did not confirm the skin switch"
     };
   } catch (err2) {
     return {
@@ -26061,8 +26727,9 @@ server.registerTool(
       };
     }
     if (httpRes.reachable) {
-      const msg = resolvedLang === "zh-CN" ? `\u684C\u9762\u7AEF\u5DF2\u6536\u5230\u5207\u6362\u8BF7\u6C42\uFF0C\u4F46\u672A\u52A0\u8F7D\u76AE\u80A4 "${match.id}" (${httpRes.error || `HTTP ${httpRes.status}`})\u3002\u82E5\u76AE\u80A4\u521A\u5BFC\u51FA\u5728 ${EXPORTS_DIR}\uFF0C\u8BF7\u5148\u901A\u8FC7 Studio \u70B9\u51FB\u300C\u4E00\u952E\u6362\u5230\u684C\u9762\u5BA0\u7269\u300D\u5199\u5165\u672C\u5730\u76AE\u80A4\u5E93\u3002` : resolvedLang === "ja" ? `\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30A2\u30D7\u30EA\u306F\u5FDC\u7B54\u3057\u307E\u3057\u305F\u304C\u3001\u30B9\u30AD\u30F3 "${match.id}" \u304C\u672A\u8AAD\u307F\u8FBC\u307F\u3067\u3059 (${httpRes.error || `HTTP ${httpRes.status}`})\u3002${EXPORTS_DIR} \u306B\u3042\u308B\u5834\u5408\u306F Studio \u304B\u3089\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u3078\u9069\u7528\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : `Overlay responded but could not activate "${match.id}" (${httpRes.error || `HTTP ${httpRes.status}`}). If exported to ${EXPORTS_DIR}, apply it via PetPet Studio to install into ~/.petpet/local-skins.`;
+      const msg = resolvedLang === "zh-CN" ? `\u684C\u9762\u7AEF\u672A\u786E\u8BA4\u5DF2\u5207\u6362\u5230\u76AE\u80A4 "${match.id}" (${httpRes.error || `HTTP ${httpRes.status}`})\u3002\u82E5\u76AE\u80A4\u521A\u5BFC\u51FA\u5728 ${EXPORTS_DIR}\uFF0C\u8BF7\u5148\u901A\u8FC7 Studio \u70B9\u51FB\u300C\u4E00\u952E\u6362\u5230\u684C\u9762\u5BA0\u7269\u300D\u5199\u5165\u672C\u5730\u76AE\u80A4\u5E93\u3002` : resolvedLang === "ja" ? `\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30A2\u30D7\u30EA\u3067\u30B9\u30AD\u30F3 "${match.id}" \u3078\u306E\u5207\u308A\u66FF\u3048\u3092\u78BA\u8A8D\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F (${httpRes.error || `HTTP ${httpRes.status}`})\u3002${EXPORTS_DIR} \u306B\u3042\u308B\u5834\u5408\u306F Studio \u304B\u3089\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u3078\u9069\u7528\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : `Desktop app did not confirm activating "${match.id}" (${httpRes.error || `HTTP ${httpRes.status}`}). If exported to ${EXPORTS_DIR}, apply it via PetPet Studio to install into ~/.petpet/local-skins.`;
       return {
+        isError: true,
         content: [{ type: "text", text: msg }],
         structuredContent: {
           ok: false,
@@ -26074,8 +26741,9 @@ server.registerTool(
         }
       };
     }
-    const offlineInstructions = resolvedLang === "zh-CN" ? `\u76AE\u80A4\u300C${displayName}\u300D(${match.id}) \u6821\u9A8C\u901A\u8FC7\uFF0C\u4F46\u672A\u68C0\u6D4B\u5230 PetPetOverlay \u684C\u9762\u7AEF\u8FD0\u884C\u3002\u8BF7\u5148\u542F\u52A8\u684C\u9762\u7AEF\uFF08macOS: open /Applications/PetPetOverlay.app \u6216\u8FD0\u884C bash <(curl -fsSL https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh)\uFF1BWindows: irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex\uFF09\u540E\u518D\u5207\u6362\u3002` : resolvedLang === "ja" ? `\u30B9\u30AD\u30F3\u300C${displayName}\u300D(${match.id}) \u306F\u6709\u52B9\u3067\u3059\u304C\u3001PetPetOverlay \u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30A2\u30D7\u30EA\u304C\u8D77\u52D5\u3057\u3066\u3044\u307E\u305B\u3093\u3002\u8D77\u52D5\u307E\u305F\u306F\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\uFF08macOS: open /Applications/PetPetOverlay.app \u307E\u305F\u306F quick-install.sh / Windows: quick-install.ps1\uFF09\u5F8C\u306B\u518D\u5B9F\u884C\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : `Skin "${displayName}" (${match.id}) is valid, but PetPetOverlay desktop app is not running yet. Launch or install it first \u2014 macOS: \`open /Applications/PetPetOverlay.app\` or \`bash <(curl -fsSL https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh)\`; Windows: \`irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex\`.`;
+    const offlineInstructions = resolvedLang === "zh-CN" ? `\u672A\u80FD\u901A\u8FC7\u672C\u5730 HTTP \u6865\u63A5\u786E\u8BA4\u76AE\u80A4\u300C${displayName}\u300D(${match.id}) \u7684\u5207\u6362\u3002\u5DF2\u5C1D\u8BD5\u517C\u5BB9 socket \u901A\u9053\uFF0C\u4F46\u8BE5\u901A\u9053\u4E0D\u63D0\u4F9B\u5904\u7406\u786E\u8BA4\uFF0C\u5207\u6362\u7ED3\u679C\u672A\u77E5\u3002\u8BF7\u68C0\u67E5\u6216\u542F\u52A8\u684C\u9762\u7AEF\uFF08macOS: open /Applications/PetPetOverlay.app \u6216\u8FD0\u884C bash <(curl -fsSL https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh)\uFF1BWindows: irm https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.ps1 | iex\uFF09\u540E\u91CD\u8BD5\u3002` : resolvedLang === "ja" ? `\u30ED\u30FC\u30AB\u30EB HTTP \u30D6\u30EA\u30C3\u30B8\u3067\u30B9\u30AD\u30F3\u300C${displayName}\u300D(${match.id}) \u3078\u306E\u5207\u308A\u66FF\u3048\u3092\u78BA\u8A8D\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u4E92\u63DB socket \u3078\u306E\u9001\u4FE1\u306F\u8A66\u307F\u307E\u3057\u305F\u304C\u3001\u51E6\u7406\u78BA\u8A8D\u304C\u8FD4\u3089\u306A\u3044\u305F\u3081\u7D50\u679C\u306F\u4E0D\u660E\u3067\u3059\u3002\u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30A2\u30D7\u30EA\u3092\u78BA\u8A8D\u307E\u305F\u306F\u8D77\u52D5\u3057\u3066\u518D\u8A66\u884C\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : `The local HTTP bridge did not confirm switching to "${displayName}" (${match.id}). A compatibility socket fallback was attempted, but it has no acknowledgement, so the result is unknown. Check or launch PetPetOverlay and retry.`;
     return {
+      isError: true,
       content: [{ type: "text", text: offlineInstructions }],
       structuredContent: {
         ok: false,
@@ -26083,7 +26751,8 @@ server.registerTool(
         displayName,
         source: match.source,
         overlayConnected: false,
-        socketNotified: true,
+        socketFallbackAttempted: true,
+        error: "The socket fallback has no acknowledgement; the skin switch could not be confirmed.",
         instructions: offlineInstructions
       }
     };

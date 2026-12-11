@@ -319,13 +319,28 @@ namespace PetPetOverlay.Services
                     return;
                 }
 
-                bool found = OnSelectSkin?.Invoke(skinId.Trim()) ?? false;
-                if (!found)
+                string targetSkinId = skinId.Trim();
+                bool skinExists = (SkinsProvider?.Invoke() ?? Array.Empty<LoadedSkin>())
+                    .Any(s => string.Equals(s.Id, targetSkinId, StringComparison.OrdinalIgnoreCase));
+                if (!skinExists)
                 {
                     await WriteJsonAsync(stream, 404, origin, new Dictionary<string, object>
                     {
                         ["ok"] = false,
-                        ["error"] = $"Skin not found: {skinId}"
+                        ["error"] = $"Skin not found: {targetSkinId}"
+                    });
+                    return;
+                }
+
+                bool selected = OnSelectSkin?.Invoke(targetSkinId) ?? false;
+                string activeSkinId = ActiveSkinIdProvider?.Invoke() ?? string.Empty;
+                if (!selected || !string.Equals(activeSkinId, targetSkinId, StringComparison.OrdinalIgnoreCase))
+                {
+                    await WriteJsonAsync(stream, 409, origin, new Dictionary<string, object>
+                    {
+                        ["ok"] = false,
+                        ["error"] = $"Skin selection was not confirmed: {targetSkinId}",
+                        ["activeSkinId"] = activeSkinId
                     });
                     return;
                 }
@@ -333,7 +348,7 @@ namespace PetPetOverlay.Services
                 await WriteJsonAsync(stream, 200, origin, new Dictionary<string, object>
                 {
                     ["ok"] = true,
-                    ["activeSkinId"] = ActiveSkinIdProvider?.Invoke() ?? skinId.Trim()
+                    ["activeSkinId"] = activeSkinId
                 });
             }
             catch

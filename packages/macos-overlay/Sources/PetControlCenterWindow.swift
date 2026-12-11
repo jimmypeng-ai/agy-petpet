@@ -25,7 +25,6 @@ struct ControlCenterSnapshot {
     var showBubble: Bool
     var ambientEnabled: Bool
     var sleepEnabled: Bool
-    var clickThrough: Bool
     var isSnapEnabled: Bool
     var snapCorner: SnapCorner
     var activeArchetype: PetInteractionArchetype
@@ -144,7 +143,6 @@ final class PetControlCenterController: NSWindowController {
     var onToggleShowBubble: ((Bool) -> Void)?
     var onToggleAmbient: ((Bool) -> Void)?
     var onToggleSleep: ((Bool) -> Void)?
-    var onToggleClickThrough: ((Bool) -> Void)?
     var onToggleSnap: ((Bool) -> Void)?
     var onSelectSnapCorner: ((SnapCorner) -> Void)?
     var onSelectArchetype: ((PetInteractionArchetype) -> Void)?
@@ -601,12 +599,6 @@ final class PetControlCenterController: NSWindowController {
             isOn: snap.sleepEnabled,
             action: #selector(handleSwitchSleep(_:))
         ))
-        card2.bodyStack.addArrangedSubview(makeSwitchRow(
-            title: L10n.tr("cc.clickThroughTitle"),
-            subtitle: L10n.tr("cc.clickThroughSub"),
-            isOn: snap.clickThrough,
-            action: #selector(handleSwitchClickThrough(_:))
-        ))
         stack.addArrangedSubview(card2.box)
         card2.box.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
 
@@ -918,7 +910,6 @@ final class PetControlCenterController: NSWindowController {
     @objc private func handleSwitchShowBubble(_ sender: NSSwitch) { onToggleShowBubble?(sender.state == .on) }
     @objc private func handleSwitchAmbient(_ sender: NSSwitch) { onToggleAmbient?(sender.state == .on) }
     @objc private func handleSwitchSleep(_ sender: NSSwitch) { onToggleSleep?(sender.state == .on) }
-    @objc private func handleSwitchClickThrough(_ sender: NSSwitch) { onToggleClickThrough?(sender.state == .on) }
     @objc private func handleSwitchSnap(_ sender: NSSwitch) { onToggleSnap?(sender.state == .on) }
 
     @objc private func handleCornerSeg(_ sender: NSSegmentedControl) {

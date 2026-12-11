@@ -1,6 +1,6 @@
 {
   "name": "agy-petpet",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "Open-source native 3D & 2.5D macOS desktop pet companion for Antigravity + OpenPets/Codex Pet skin studio.",
   "license": "MIT",
@@ -15,7 +15,7 @@
   "packageManager": "pnpm@10.20.0",
   "scripts": {
     "dev": "pnpm --filter @petpet/studio dev",
-    "test": "pnpm --filter @petpet/engine test",
+    "test": "pnpm --filter @petpet/engine test && node tools/test-studio-bridge.mjs && node tools/test-companion-mcp.mjs",
     "test:emitter": "node tools/test-emit-cli.mjs",
     "typecheck": "pnpm --filter @petpet/engine typecheck && pnpm --filter @petpet/studio typecheck && pnpm --filter @petpet/mcp-server typecheck",
     "build:engine": "pnpm --filter @petpet/engine build",

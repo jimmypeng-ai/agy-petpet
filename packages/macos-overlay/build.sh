@@ -39,6 +39,7 @@ compile_target() {
 }
 
 APP_SOURCES=(
+  "${SCRIPT_DIR}/Sources/PetPointerRegion.swift"
   "${SCRIPT_DIR}/Sources/Localization.swift"
   "${SCRIPT_DIR}/Sources/SkinLoader.swift"
   "${SCRIPT_DIR}/Sources/TranscriptReader.swift"
@@ -92,7 +93,7 @@ cat > "${CONTENTS_DIR}/Info.plist" <<'PLIST'
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
-  <string>0.2.1</string>
+  <string>0.2.2</string>
   <key>CFBundleVersion</key>
   <string>1</string>
   <key>LSUIElement</key>

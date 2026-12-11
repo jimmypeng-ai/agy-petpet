@@ -83,7 +83,11 @@ namespace PetPetOverlay.Views
         private void OnWindowLoaded(object sender, RoutedEventArgs e)
         {
             _hwnd = new WindowInteropHelper(this).Handle;
-            Win32Interop.ConfigureOverlayWindowStyles(_hwnd, _stateStore.Config.ClickThrough);
+            if (_stateStore.Config.ClickThrough) {
+                _stateStore.Config.ClickThrough = false;
+                _stateStore.SaveConfig();
+            }
+            Win32Interop.ConfigureOverlayWindowStyles(_hwnd, false);
 
             HwndSource? source = HwndSource.FromHwnd(_hwnd);
             source?.AddHook(WndProc);
@@ -102,16 +106,6 @@ namespace PetPetOverlay.Views
         {
             _animTimer.Stop();
             _stateTickTimer.Stop();
-        }
-
-        public void SetClickThrough(bool enabled)
-        {
-            _stateStore.Config.ClickThrough = enabled;
-            _stateStore.SaveConfig();
-            if (_hwnd != IntPtr.Zero)
-            {
-                Win32Interop.ConfigureOverlayWindowStyles(_hwnd, enabled);
-            }
         }
 
         public void ApplyVisualPreferences()
@@ -153,12 +147,6 @@ namespace PetPetOverlay.Views
         {
             if (msg == Win32Interop.WM_NCHITTEST)
             {
-                if (_stateStore.Config.ClickThrough)
-                {
-                    handled = true;
-                    return new IntPtr(Win32Interop.HTTRANSPARENT);
-                }
-
                 var (screenX, screenY) = Win32Interop.UnpackSignedScreenPoint(lParam);
                 Point localPt = PointFromScreen(new Point(screenX, screenY));
 
@@ -173,7 +161,7 @@ namespace PetPetOverlay.Views
 
         private bool IsPointInsideInteractiveRegion(Point windowPt)
         {
-            if (IsElementHit(PetHitBox, windowPt, inflate: 6.0))
+            if (IsElementHit(PetHitBox, windowPt, inflate: 2.0))
             {
                 return true;
             }

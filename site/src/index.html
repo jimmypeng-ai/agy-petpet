@@ -144,11 +144,11 @@
                   <span class="agyStepLabel" data-i18n="guideBar.step1Label">1. Install in AGY</span>
                   <div class="installStrip">
                     <div class="osToggle" role="tablist" data-i18n-aria="guideBar.installTabsAria" aria-label="Install method">
-                      <button type="button" class="osBtn" role="tab" data-os-tab="mac" aria-selected="true" data-i18n="installBar.mac">macOS</button>
-                      <button type="button" class="osBtn" role="tab" data-os-tab="win" aria-selected="false" data-i18n="installBar.win">Windows</button>
-                      <button type="button" class="osBtn" role="tab" data-os-tab="prompt" aria-selected="false" data-i18n="installBar.prompt">AGY Prompt</button>
+                      <button type="button" id="install-tab-prompt" class="osBtn" role="tab" data-os-tab="prompt" aria-controls="install-strip-panel" aria-selected="true" data-i18n="installBar.prompt">Ask AGY</button>
+                      <button type="button" id="install-tab-mac" class="osBtn" role="tab" data-os-tab="mac" aria-controls="install-strip-panel" aria-selected="false" tabindex="-1" data-i18n="installBar.mac">macOS</button>
+                      <button type="button" id="install-tab-win" class="osBtn" role="tab" data-os-tab="win" aria-controls="install-strip-panel" aria-selected="false" tabindex="-1" data-i18n="installBar.win">Windows</button>
                     </div>
-                    <div class="installCodeWrap">
+                    <div id="install-strip-panel" class="installCodeWrap" role="tabpanel" aria-labelledby="install-tab-prompt">
                       <code id="strip-install-code" class="installCode">bash &lt;(curl -fsSL https://raw.githubusercontent.com/jimmypeng-ai/agy-petpet/main/scripts/quick-install.sh)</code>
                     </div>
                     <div class="stripActions">
@@ -157,9 +157,9 @@
                           <rect x="9" y="9" width="13" height="13" rx="2"></rect>
                           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                         </svg>
-                        <span data-i18n="installBar.copy">Copy</span>
+                        <span data-copy-label data-i18n="installBar.copy">Copy</span>
                       </button>
-                      <a class="stripMetaLink" href="https://github.com/jimmypeng-ai/agy-petpet/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="installBar.release">v0.2.1</a>
+                      <a class="stripMetaLink" href="https://github.com/jimmypeng-ai/agy-petpet/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="installBar.release">v0.2.2</a>
                     </div>
                   </div>
                 </div>
@@ -486,15 +486,36 @@
               <h1 id="install-page-title" class="editorialTitle" data-i18n="installPage.title">Install</h1>
               <p class="editorialSub" data-i18n="installPage.subhead">Install the native desktop overlay once, auto-register the petpet-studio MCP &amp; hatch-pet skill, then switch any of the 60 pets from chat.</p>
             </div>
-            <a class="btnOutline" href="https://github.com/jimmypeng-ai/agy-petpet/releases/latest" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              <span data-i18n="installPage.releaseBtn">Download Release ZIPs on GitHub</span>
-            </a>
+            <p class="installCompatibility" data-i18n="installPage.compatibility">macOS 13+ · Windows 10 / 11 (x64)</p>
           </header>
+
+          <div class="installPromptCard">
+            <div class="installPromptCopy">
+              <p class="kicker" data-i18n="installPage.agyPromptTag">START HERE · ANTIGRAVITY CHAT</p>
+              <h2 data-i18n="installPage.agyPromptTitle">Let AGY handle the setup.</h2>
+              <p data-i18n="installPage.agyPromptDesc">Copy this instruction, paste it into Antigravity, and send. AGY will install PetPet and check that your companion is running.</p>
+              <div class="installPromptAction">
+                <code id="cmd-agy-prompt" class="cmdBlock" data-i18n="installBar.promptCmd">Install agy-petpet from https://github.com/jimmypeng-ai/agy-petpet on this computer and verify the PetPet desktop overlay is running.</code>
+                <div class="installCopyRow">
+                  <button type="button" class="btnPrimary" data-copy-target="cmd-agy-prompt" data-i18n="installPage.copyPrompt">Copy install instruction</button>
+                  <span data-i18n="installPage.pasteHint">Then paste and send in AGY.</span>
+                </div>
+              </div>
+            </div>
+            <div class="installPetPreview">
+              <div class="installPetPair">
+                <button type="button" class="installPetChoice" data-card-action="inspect" data-pet-id="voxel-shiba-3d">
+                  <img src="{{ASSET_ROOT}}/skins/voxel-shiba-3d/preview.png" width="176" height="176" alt="">
+                  <span data-i18n="installPage.sampleShiba">Voxel Shiba</span>
+                </button>
+                <button type="button" class="installPetChoice" data-card-action="inspect" data-pet-id="clay-capy-3d">
+                  <img src="{{ASSET_ROOT}}/skins/clay-capy-3d/preview.png" width="176" height="176" alt="">
+                  <span data-i18n="installPage.sampleCapy">Zen Capybara</span>
+                </button>
+              </div>
+              <p data-i18n="installPage.petPreview">Two of your 60 built-in companions. Click to preview.</p>
+            </div>
+          </div>
 
           <!-- 3 Steps to Connect PetPet with Antigravity -->
           <div class="installStepsSection">
@@ -506,40 +527,35 @@
               <div class="prStepCell">
                 <span class="stepNum">01</span>
                 <div>
-                  <h4 data-i18n="installPage.step1Title">Install via AGY Prompt or script</h4>
+                  <h3 data-i18n="installPage.step1Title">Install via AGY Prompt or script</h3>
                   <p data-i18n="installPage.step1Body">Paste the AGY setup prompt into Antigravity chat, or run the macOS / Windows one-liner below.</p>
                 </div>
               </div>
               <div class="prStepCell">
                 <span class="stepNum">02</span>
                 <div>
-                  <h4 data-i18n="installPage.step2Title">Registers petpet-studio MCP &amp; skill</h4>
+                  <h3 data-i18n="installPage.step2Title">Registers petpet-studio MCP &amp; skill</h3>
                   <p data-i18n="installPage.step2Body">PetPet registers the petpet-studio MCP (list_skins, select_skin, open_studio) and the hatch-pet skill.</p>
                 </div>
               </div>
               <div class="prStepCell">
                 <span class="stepNum">03</span>
                 <div>
-                  <h4 data-i18n="installPage.step3Title">Switch or customize any pet</h4>
+                  <h3 data-i18n="installPage.step3Title">Switch or customize any pet</h3>
                   <p data-i18n="installPage.step3Body">Click "Use in AGY" on any pet card to copy a select_skin prompt, or open Local Studio to customize.</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Recommended AGY Setup Prompt Card -->
-          <div class="installPromptCard">
-            <div class="installPromptCopy">
-              <p class="kicker kicker--muted" data-i18n="installPage.agyPromptTag">RECOMMENDED · INSTALL VIA ANTIGRAVITY CHAT</p>
-              <h2 data-i18n="installPage.agyPromptTitle">Ask Antigravity to Install &amp; Verify</h2>
-              <p data-i18n="installPage.agyPromptDesc">Paste this prompt into Antigravity chat to install the overlay, register MCP tools, and verify it is running.</p>
-            </div>
-            <div class="installPromptAction">
-              <code id="cmd-agy-prompt" class="cmdBlock" data-i18n="installBar.promptCmd">Install agy-petpet from https://github.com/jimmypeng-ai/agy-petpet on this computer and verify the PetPet desktop overlay is running.</code>
-              <button type="button" class="btnPrimary" data-copy-target="cmd-agy-prompt" data-i18n="installPage.copyPrompt">Copy Prompt</button>
-            </div>
+          <div class="installNext">
+            <p data-i18n="installPage.nextHint">Once your pet appears on the desktop, pick a companion from the gallery.</p>
+            <a class="btnOutline" href="#/" data-i18n="installPage.browsePets">Browse 60 pets</a>
           </div>
 
+          <details class="installManual">
+            <summary><span data-i18n="installPage.manualTitle">Prefer to install manually?</span><span class="installManualHint" data-i18n="installPage.manualHint">Terminal commands &amp; ZIP downloads</span></summary>
+            <p class="installManualIntro" data-i18n="installPage.manualIntro">Choose the command for your computer. This is an alternative to the AGY instruction above.</p>
           <div class="installGrid">
             <div class="installOsPane">
               <p class="kicker kicker--muted" data-i18n="installPage.macTag">MACOS 13+ · UNIVERSAL (ARM64 + X86_64)</p>
@@ -563,6 +579,9 @@
               </div>
             </div>
           </div>
+
+            <a class="installReleaseLink" href="https://github.com/jimmypeng-ai/agy-petpet/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="installPage.releaseBtn">Download ZIPs on GitHub</a>
+          </details>
 
           <!-- Interactive Floating Antigravity Session Capsule Demo -->
           <div class="capsuleSection">

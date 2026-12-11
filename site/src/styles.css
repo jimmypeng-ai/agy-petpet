@@ -551,16 +551,13 @@ html:not([data-theme="dark"]) .iconSun {
   gap: 11px;
 }
 
-/* Slim 2-Column AGY Guide Bar (~76px desktop, preserves above-the-fold grid) */
+/* Compact guide keeps the pet gallery in the first viewport. */
 .agyGuideBar {
   display: grid;
   grid-template-columns: minmax(260px, 0.92fr) minmax(0, 1.38fr);
   align-items: center;
   gap: 14px 20px;
-  padding: 11px 14px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
-  background: var(--surface);
+  padding: 11px 0;
 }
 
 .agyGuideIntro {
@@ -572,7 +569,7 @@ html:not([data-theme="dark"]) .iconSun {
 
 .agyGuideKicker {
   margin: 0;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.2;
 }
 
@@ -645,18 +642,19 @@ html:not([data-theme="dark"]) .iconSun {
   color: var(--ink);
 }
 
-/* Compact 1-line Dual-OS + AGY Prompt Strip */
+/* Install methods share one readable instruction panel. */
 .installStrip {
   flex: 1;
   min-width: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  padding: 4px 6px 4px 5px;
+  gap: 8px 10px;
+  padding: 8px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border);
   background: var(--bg);
 }
+.installStrip .osToggle { grid-column: 1 / -1; justify-self: start; }
 
 .osToggle {
   display: inline-flex;
@@ -683,24 +681,12 @@ html:not([data-theme="dark"]) .iconSun {
   box-shadow: var(--shadow-sm);
 }
 
-.installCodeWrap {
-  flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.installCodeWrap::-webkit-scrollbar {
-  display: none;
-}
-
-.installCode {
-  display: block;
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--ink);
-}
+.installCodeWrap { min-width: 0; }
+.installCode { display: block; white-space: normal; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.6; color: var(--ink); }
+.osBtn:hover { color: var(--ink); background: var(--surface); }
+.osBtn:active { background: var(--surface-soft); }
+.btnPrimary:active, .stripCopyBtn:active { transform: translateY(1px); }
+.btnOutline:active { background: var(--surface-soft); }
 
 .stripActions {
   display: inline-flex;
@@ -855,7 +841,7 @@ html:not([data-theme="dark"]) .iconSun {
 
 .filterCount {
   opacity: 0.72;
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
 /* Result Summary Bar */
@@ -1050,7 +1036,7 @@ html[data-theme="dark"] .cardQuickBtn.activeSoft {
 
 .petFormatCode {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--accent-deep);
   white-space: nowrap;
@@ -1792,7 +1778,8 @@ html[data-theme="dark"] .monogramBox {
   flex-shrink: 0;
 }
 
-.prStepCell h4 {
+.prStepCell h4,
+.prStepCell h3 {
   margin: 0 0 4px;
   font-size: 15px;
   font-weight: 600;
@@ -1936,43 +1923,63 @@ html[data-theme="dark"] .rankMonogram {
 }
 
 .installPromptCard {
-  margin-top: 20px;
-  padding: 20px 24px;
+  margin: 24px 0 32px;
+  padding: clamp(22px, 3vw, 40px);
   border-radius: var(--radius-xl);
   border: 1px solid var(--border);
   background: var(--surface);
   display: grid;
-  grid-template-columns: minmax(240px, 0.9fr) minmax(0, 1.3fr);
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   align-items: center;
-  gap: 18px 24px;
+  gap: 28px 40px;
 }
 
+.installPromptCopy { min-width: 0; }
+.installPromptCopy h2, #install-page-title { text-wrap: balance; }
 .installPromptCopy h2 {
   margin: 0;
-  font-size: 19px;
+  font-family: var(--font-display);
+  font-size: clamp(23px, 2.5vw, 32px);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
   color: var(--ink);
 }
-
-.installPromptCopy p:last-child {
-  margin: 4px 0 0;
-  font-size: 13.5px;
+.installPromptCopy > p:last-of-type {
+  margin: 12px 0 18px;
+  max-width: 57ch;
+  font-size: 14px;
+  line-height: 1.65;
   color: var(--muted);
 }
-
-.installPromptAction {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.installPromptAction .cmdBlock {
-  flex: 1;
-  min-width: 0;
-  white-space: normal;
-}
+.installPromptAction { min-width: 0; display: grid; gap: 16px; }
+.installPromptAction .cmdBlock { white-space: normal; overflow-wrap: anywhere; }
+.installCopyRow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.installCopyRow > span { font-size: 12px; color: var(--muted); }
+.installPetPreview { min-width: 0; text-align: center; }
+.installPetPair { display: flex; justify-content: center; align-items: end; gap: 4px; }
+.installPetChoice { min-width: 0; flex: 1; max-width: 184px; padding: 8px 4px; border-radius: var(--radius-md); color: var(--muted); transition: background-color 160ms ease, transform 160ms ease; }
+.installPetChoice:hover { background: var(--surface-warm); transform: translateY(-4px); color: var(--ink); }
+.installPetChoice:active { transform: translateY(-1px); }
+.installPetChoice img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.installPetChoice span { display: block; margin-top: 8px; font-size: 12px; }
+.installPetPreview > p { margin: 14px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.installCompatibility { margin: 0; font-family: var(--font-mono); font-size: 11px; line-height: 1.6; color: var(--muted); white-space: nowrap; }
+.installNext { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0 24px; }
+.installNext p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.installManual { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.installManual summary { padding: 20px 0; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); }
+.installManual summary:hover { color: var(--accent-deep); }
+.installManual summary:active { color: var(--accent); }
+.installManualHint { margin-left: 16px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.installManualIntro { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.installReleaseLink { display: inline-block; margin: 18px 0 24px; color: var(--accent-deep); text-decoration: underline; text-underline-offset: 4px; font-size: 13px; }
+.installReleaseLink:hover { color: var(--ink); }
+.installManual .cmdBlock { white-space: pre-wrap; overflow-wrap: anywhere; }
+.installStepsSection .prStepsStrip { border: 0; border-radius: 0; background: transparent; }
+.installStepsSection .prStepCell { padding-left: 0; padding-right: 24px; }
+.installStepsSection .prStepCell + .prStepCell { padding-left: 24px; }
+.installStepsSection .stepNum { border: 0; background: transparent; }
 
 .installGrid {
   margin-top: 16px;
@@ -2043,15 +2050,14 @@ html[data-theme="dark"] .rankMonogram {
 /* Floating AGY Session Capsule Interactive Stage */
 .capsuleSection {
   margin-top: 28px;
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border-radius: 0;
+  border: 0;
+  background: transparent;
   overflow: hidden;
 }
 
 .capsuleHeader {
-  padding: 20px 24px;
-  border-bottom: 1px solid var(--border);
+  padding: 0 0 18px;
 }
 
 .capsuleHeader h2 {
@@ -2069,6 +2075,7 @@ html[data-theme="dark"] .rankMonogram {
 
 .capsuleStage {
   padding: 28px 24px;
+  border-radius: var(--radius-xl);
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
   align-items: center;
@@ -2103,7 +2110,7 @@ html[data-theme="dark"] .rankMonogram {
 .agyCapsuleWidget {
   min-width: 0;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
+  border: 0;
   background: var(--surface);
   padding: 16px;
   box-shadow: var(--shadow-md);
@@ -2564,17 +2571,23 @@ html[data-theme="dark"] .rankMonogram {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .installPromptAction {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
   .formatSpecCol + .formatSpecCol,
   .prStepCell + .prStepCell,
   .installOsPane + .installOsPane {
     border-left: 0;
     border-top: 1px solid var(--border);
   }
+
+  .installPromptCard { gap: 18px; margin-top: 18px; }
+  .installPetPair { max-width: 320px; margin: 0 auto; }
+  .installPetChoice { max-width: 140px; }
+  .installCompatibility { white-space: normal; }
+  .installNext { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .installManualHint { display: block; margin: 6px 0 0 18px; }
+  .installCopyRow { align-items: stretch; flex-direction: column; gap: 10px; }
+  .installPromptCopy > p:last-of-type { font-size: 14px; }
+  .installStepsSection .prStepCell + .prStepCell { padding-left: 0; }
+  .capsulePromptInput, .searchInput { font-size: 16px; }
 
   .rankThumbs {
     display: none;
@@ -2600,41 +2613,17 @@ html[data-theme="dark"] .rankMonogram {
     margin-left: 0;
   }
 
-  .installStrip {
-    flex-wrap: wrap;
-    padding: 8px;
-    gap: 8px;
-  }
-
-  .osToggle {
-    width: 100%;
-  }
-
-  .osBtn {
-    flex: 1;
-    text-align: center;
-  }
+  .installStrip { grid-template-columns: minmax(0, 1fr); }
+  .installStrip .osToggle { width: 100%; justify-self: stretch; }
+  .osBtn { flex: 1; text-align: center; }
+  .installStrip .stripActions { justify-content: flex-start; }
 
   .modalDetailCodeRow {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .installCodeWrap {
-    order: 2;
-    flex-basis: 100%;
-    padding: 7px 9px;
-    border-radius: 7px;
-    background: var(--surface-warm);
-    border: 1px solid var(--border-soft);
-  }
 
-  .stripActions {
-    order: 3;
-    width: 100%;
-    margin-left: 0;
-    justify-content: space-between;
-  }
 }
 
 @media (max-width: 520px) {

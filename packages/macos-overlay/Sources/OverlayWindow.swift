@@ -489,21 +489,25 @@ final class PetView: NSView, NSTextFieldDelegate {
     }
 
     private func interactivePetHitRect() -> NSRect {
-        let w = min(bounds.width, petVisualSize + 28)
-        return NSRect(x: (bounds.width - w) / 2, y: 38, width: w, height: bounds.height - 38)
+        return PetPointerRegion.bounds(in: bounds, visualSize: petVisualSize,
+            artwork: lastHeadMetrics.drawRect,
+            offset: CGPoint(x: lastRenderedPose.offsetX, y: lastRenderedPose.offsetY))
     }
 
-    private func petTouchZoneRect() -> NSRect {
-        let w = min(bounds.width - 8, petVisualSize * 1.28 + 20)
-        let h = min(bounds.height - 38, petVisualSize + 24)
-        return NSRect(x: (bounds.width - w) / 2, y: 38, width: w, height: h)
+    private func petTouchZoneRect() -> NSRect { interactivePetHitRect() }
+
+    func capturesPointer(atScreenPoint point: NSPoint) -> Bool {
+        guard let win = window, win.isVisible else { return false }
+        if isShowingPopupMenu || isPresentingModalPanel || dragStartMouseInScreen != nil { return true }
+        let local = convert(win.convertPoint(fromScreen: point), from: nil)
+        return isPointNearInteractiveZone(local)
     }
 
     private func isPointNearInteractiveZone(_ pt: NSPoint) -> Bool {
         if interactivePetHitRect().contains(pt) {
             return true
         }
-        if dockVisibility > 0.05 && currentAnimatedDockRect().insetBy(dx: -10, dy: -8).contains(pt) {
+        if dockVisibility > 0.05 && currentAnimatedDockRect().insetBy(dx: -2, dy: -2).contains(pt) {
             return true
         }
         return false
